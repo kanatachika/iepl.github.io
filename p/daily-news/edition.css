@@ -1193,3 +1193,233 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
     transform: none;
   }
 }
+
+/* ==========================================================================
+   柔光毛玻璃 · 报刊排版层 (feat/soft-glass-redesign)
+   与主站共用 /fonts 下的 Fraunces + Manrope（同源，符合 font-src 'self'）
+   玻璃底色按“任意照片像素”最坏情况取值，正文对比度 >= 4.5:1
+   ========================================================================== */
+
+:root,
+html[data-scheme="light"] {
+  --serif: "Fraunces", Georgia, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", serif;
+  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --ink: #181B21;
+  --quiet: #424956;
+  --body-background: #F4EFE8;
+  --card-surface: rgba(255, 255, 255, 0.68);
+  --card-surface-mobile: rgba(255, 255, 255, 0.68);
+  --chrome-surface: rgba(255, 255, 255, 0.62);
+  --surface-muted: rgba(255, 255, 255, 0.56);
+  --surface-hover: rgba(255, 255, 255, 0.86);
+  --border-subtle: rgba(27, 30, 36, 0.09);
+  --border-glass: rgba(255, 255, 255, 0.74);
+  --news-edge: rgba(255, 255, 255, 0.92);
+  --news-glass: blur(24px) saturate(180%) brightness(1.08);
+  --news-glass-lite: blur(16px) saturate(170%) brightness(1.08);
+  --shadow-card: inset 0 1px 0 var(--news-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 24px 48px -26px rgba(72, 54, 98, 0.34), 0 6px 18px -10px rgba(72, 54, 98, 0.16), 0 0 40px -18px rgba(255, 206, 160, 0.5);
+  --shadow-card-hover: inset 0 1px 0 var(--news-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 34px 64px -28px rgba(72, 54, 98, 0.4), 0 8px 22px -10px rgba(72, 54, 98, 0.18), 0 0 56px -10px rgba(255, 206, 160, 0.5);
+  --shadow-chrome: inset 0 1px 0 var(--news-edge), 0 14px 34px -20px rgba(72, 54, 98, 0.32);
+  --news-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 34%, rgba(255, 255, 255, 0) 58%);
+  --region-domestic-bg: rgba(255, 255, 255, 0.62);
+  --region-intl-bg: rgba(255, 255, 255, 0.62);
+  --light-a: rgba(255, 214, 170, 0.62);
+  --light-b: rgba(178, 208, 255, 0.46);
+  --light-c: rgba(255, 246, 232, 0.50);
+  --light-beam: rgba(255, 250, 240, 0.30);
+  --soft-light-max: rgba(255, 236, 214, 0.40);
+}
+
+html[data-scheme="dark"] {
+  --ink: #F1F3F8;
+  --quiet: #BCC3CF;
+  --body-background: #0E1117;
+  --card-surface: rgba(17, 20, 28, 0.62);
+  --card-surface-mobile: rgba(17, 20, 28, 0.62);
+  --chrome-surface: rgba(15, 18, 26, 0.60);
+  --surface-muted: rgba(6, 8, 14, 0.40);
+  --surface-hover: rgba(6, 8, 14, 0.62);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-glass: rgba(255, 255, 255, 0.13);
+  --news-edge: rgba(255, 255, 255, 0.16);
+  --news-glass: blur(24px) saturate(160%) brightness(0.82);
+  --news-glass-lite: blur(16px) saturate(150%) brightness(0.82);
+  --shadow-card: inset 0 1px 0 var(--news-edge), 0 26px 56px -26px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42), 0 0 44px -20px rgba(140, 170, 255, 0.22);
+  --shadow-card-hover: inset 0 1px 0 var(--news-edge), 0 34px 66px -28px rgba(0, 0, 0, 0.7), 0 0 58px -12px rgba(140, 170, 255, 0.22);
+  --shadow-chrome: inset 0 1px 0 var(--news-edge), 0 14px 34px -20px rgba(0, 0, 0, 0.6);
+  --news-sheen: none;
+  --region-domestic-bg: rgba(6, 8, 14, 0.40);
+  --region-intl-bg: rgba(6, 8, 14, 0.40);
+  --light-a: rgba(132, 156, 255, 0.16);
+  --light-b: rgba(255, 170, 140, 0.10);
+  --light-c: rgba(170, 190, 255, 0.10);
+  --light-beam: rgba(200, 214, 255, 0.06);
+  --soft-light-max: rgba(170, 190, 255, 0.16);
+}
+
+/* 晨雾面纱（亮）/ 夜色面纱（暗） */
+html[data-season="spring"][data-scheme="light"],
+html[data-season="spring"]:not([data-scheme="dark"]) { --veil-top: rgba(253, 246, 244, 0.46); --veil-bottom: rgba(253, 246, 244, 0.58); }
+html[data-season="summer"][data-scheme="light"],
+html[data-season="summer"]:not([data-scheme="dark"]) { --veil-top: rgba(244, 251, 247, 0.46); --veil-bottom: rgba(244, 251, 247, 0.58); }
+html[data-season="autumn"][data-scheme="light"],
+html[data-season="autumn"]:not([data-scheme="dark"]) { --veil-top: rgba(253, 247, 240, 0.46); --veil-bottom: rgba(253, 247, 240, 0.58); }
+html[data-season="winter"][data-scheme="light"],
+html[data-season="winter"]:not([data-scheme="dark"]) { --veil-top: rgba(245, 248, 253, 0.46); --veil-bottom: rgba(245, 248, 253, 0.58); }
+html[data-season="spring"][data-scheme="dark"] { --veil-top: rgba(18, 14, 18, 0.60); --veil-bottom: rgba(18, 14, 18, 0.72); }
+html[data-season="summer"][data-scheme="dark"] { --veil-top: rgba(12, 18, 17, 0.60); --veil-bottom: rgba(12, 18, 17, 0.72); }
+html[data-season="autumn"][data-scheme="dark"] { --veil-top: rgba(20, 15, 13, 0.60); --veil-bottom: rgba(20, 15, 13, 0.72); }
+html[data-season="winter"][data-scheme="dark"] { --veil-top: rgba(13, 17, 23, 0.60); --veil-bottom: rgba(13, 17, 23, 0.72); }
+html:not([data-season]) { --veil-top: rgba(253, 246, 244, 0.46); --veil-bottom: rgba(253, 246, 244, 0.58); }
+html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60); --veil-bottom: rgba(18, 14, 18, 0.72); }
+
+/* 柔光层：暖阳在左上，天光在右下，一道淡光斜穿；缓慢漂移 */
+.season-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 32% at 16% 12%, var(--light-a) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(34% 30% at 86% 82%, var(--light-b) 0%, rgba(255, 255, 255, 0) 74%),
+    radial-gradient(46% 36% at 64% 26%, var(--light-c) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, var(--light-beam) 44%, rgba(255, 255, 255, 0) 58%);
+  animation: soft-light-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* 毛玻璃面：手机端同样保留模糊 */
+.masthead-card,
+.story-card,
+.colophon-card {
+  background-color: var(--card-surface);
+  background-image: var(--news-sheen);
+  -webkit-backdrop-filter: var(--news-glass);
+  backdrop-filter: var(--news-glass);
+  border-radius: 24px;
+}
+
+.news-topbar,
+.news-filters,
+.section-head,
+#site-backtop.news-backtop {
+  background-color: var(--chrome-surface);
+  -webkit-backdrop-filter: var(--news-glass-lite);
+  backdrop-filter: var(--news-glass-lite);
+}
+
+.news-topbar {
+  border-bottom-color: var(--border-glass);
+}
+
+.news-brand-badge {
+  background: var(--surface-muted);
+  box-shadow: inset 0 0 0 1px var(--accent-border, rgba(158, 52, 80, 0.24));
+}
+
+.news-filter-btn[aria-pressed="true"] .news-filter-count {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.story-card .region {
+  justify-self: start;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.story-card:hover {
+  border-color: var(--news-edge);
+}
+
+@media (max-width: 767px) {
+  .story-card,
+  .colophon-card {
+    background: var(--card-surface-mobile);
+    -webkit-backdrop-filter: var(--news-glass-lite);
+    backdrop-filter: var(--news-glass-lite);
+    border-radius: 20px;
+  }
+
+  .masthead-card {
+    -webkit-backdrop-filter: var(--news-glass-lite);
+    backdrop-filter: var(--news-glass-lite);
+    border-radius: 20px;
+  }
+}
+
+/* 报刊排版：大号报头、斜体数字、紧凑字距 */
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(40px, 3.2vw + 26px, 76px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.masthead-kicker {
+  letter-spacing: 0.2em;
+}
+
+.dateline,
+.section-head .count,
+.news-filter-count {
+  font-family: var(--serif);
+  font-style: italic;
+  font-synthesis: weight;
+  letter-spacing: 0.02em;
+}
+
+.section-head h2 {
+  font-size: clamp(22px, 1vw + 18px, 28px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.story-card h3 {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 100;
+  font-weight: 750;
+  letter-spacing: -0.005em;
+  line-height: 1.36;
+}
+
+.story-card .number {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+.colophon-card h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* 不支持 backdrop-filter：换成近乎不透明的面 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  html[data-scheme="light"] {
+    --card-surface: rgba(255, 255, 255, 0.95);
+    --card-surface-mobile: rgba(255, 255, 255, 0.95);
+    --chrome-surface: rgba(255, 255, 255, 0.94);
+  }
+
+  html[data-scheme="dark"] {
+    --card-surface: rgba(19, 22, 30, 0.95);
+    --card-surface-mobile: rgba(19, 22, 30, 0.95);
+    --chrome-surface: rgba(17, 20, 28, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-backdrop::after {
+    animation: none;
+    transform: none;
+  }
+}
