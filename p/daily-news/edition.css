@@ -1195,87 +1195,100 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 }
 
 /* ==========================================================================
-   柔光毛玻璃 · 报刊排版层 (feat/soft-glass-redesign)
-   与主站共用 /fonts 下的 Fraunces + Manrope（同源，符合 font-src 'self'）
-   玻璃底色按“任意照片像素”最坏情况取值，正文对比度 >= 4.5:1
+   巴洛克 · 毛玻璃报刊层 (feat/soft-glass-redesign)
+   与主站共用 /fonts 下的 Playfair Display / EB Garamond / Cinzel（同源，符合 font-src 'self'）
+   配色：酒红、古金、象牙白；玻璃底色按“任意照片像素”最坏情况取值，正文对比度 >= 4.5:1
    ========================================================================== */
 
 :root,
 html[data-scheme="light"] {
-  --serif: "Fraunces", Georgia, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", serif;
-  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --ink: #181B21;
-  --quiet: #424956;
-  --body-background: #F4EFE8;
+  --serif: "Playfair Display", Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: "EB Garamond", Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --caps: "Cinzel", "Playfair Display", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  --ink: #2A1118;
+  --quiet: #4A2C33;
+  --body-background: #EFE4CF;
   --card-surface: rgba(255, 255, 255, 0.68);
   --card-surface-mobile: rgba(255, 255, 255, 0.68);
   --chrome-surface: rgba(255, 255, 255, 0.62);
   --surface-muted: rgba(255, 255, 255, 0.56);
   --surface-hover: rgba(255, 255, 255, 0.86);
-  --border-subtle: rgba(27, 30, 36, 0.09);
+  --border-subtle: rgba(122, 29, 45, 0.12);
   --border-glass: rgba(255, 255, 255, 0.74);
+  --rule: rgba(180, 138, 58, 0.45);
   --news-edge: rgba(255, 255, 255, 0.92);
-  --news-glass: blur(24px) saturate(180%) brightness(1.08);
-  --news-glass-lite: blur(16px) saturate(170%) brightness(1.08);
+  --news-glass: blur(16px) saturate(180%) brightness(1.08);
+  --news-glass-lite: blur(12px) saturate(170%) brightness(1.08);
   --shadow-card: inset 0 1px 0 var(--news-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 24px 48px -26px rgba(72, 54, 98, 0.34), 0 6px 18px -10px rgba(72, 54, 98, 0.16), 0 0 40px -18px rgba(255, 206, 160, 0.5);
+    0 24px 48px -26px rgba(74, 22, 34, 0.34), 0 6px 18px -10px rgba(74, 22, 34, 0.16), 0 0 40px -18px rgba(214, 170, 90, 0.42);
   --shadow-card-hover: inset 0 1px 0 var(--news-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.3),
-    0 34px 64px -28px rgba(72, 54, 98, 0.4), 0 8px 22px -10px rgba(72, 54, 98, 0.18), 0 0 56px -10px rgba(255, 206, 160, 0.5);
-  --shadow-chrome: inset 0 1px 0 var(--news-edge), 0 14px 34px -20px rgba(72, 54, 98, 0.32);
+    0 34px 64px -28px rgba(74, 22, 34, 0.4), 0 8px 22px -10px rgba(74, 22, 34, 0.18), 0 0 56px -10px rgba(214, 170, 90, 0.42);
+  --shadow-chrome: inset 0 1px 0 var(--news-edge), 0 14px 34px -20px rgba(74, 22, 34, 0.32);
   --news-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 34%, rgba(255, 255, 255, 0) 58%);
+  --region-domestic-fg: #7A1D2D;
   --region-domestic-bg: rgba(255, 255, 255, 0.62);
+  --region-intl-fg: #6B4E16;
   --region-intl-bg: rgba(255, 255, 255, 0.62);
-  --light-a: rgba(255, 214, 170, 0.62);
-  --light-b: rgba(178, 208, 255, 0.46);
-  --light-c: rgba(255, 246, 232, 0.50);
-  --light-beam: rgba(255, 250, 240, 0.30);
-  --soft-light-max: rgba(255, 236, 214, 0.40);
+  --light-a: rgba(255, 206, 140, 0.55);
+  --light-b: rgba(214, 140, 150, 0.26);
+  --light-c: rgba(255, 240, 214, 0.45);
+  --light-beam: rgba(255, 236, 200, 0.26);
+  --soft-light-max: rgba(255, 226, 180, 0.40);
 }
 
 html[data-scheme="dark"] {
-  --ink: #F1F3F8;
-  --quiet: #BCC3CF;
-  --body-background: #0E1117;
+  --ink: #F5ECD8;
+  --quiet: #DCCBB0;
+  --body-background: #12070A;
   --card-surface: rgba(17, 20, 28, 0.62);
   --card-surface-mobile: rgba(17, 20, 28, 0.62);
   --chrome-surface: rgba(15, 18, 26, 0.60);
   --surface-muted: rgba(6, 8, 14, 0.40);
   --surface-hover: rgba(6, 8, 14, 0.62);
-  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(216, 184, 110, 0.14);
   --border-glass: rgba(255, 255, 255, 0.13);
+  --rule: rgba(216, 184, 110, 0.32);
   --news-edge: rgba(255, 255, 255, 0.16);
-  --news-glass: blur(24px) saturate(160%) brightness(0.82);
-  --news-glass-lite: blur(16px) saturate(150%) brightness(0.82);
-  --shadow-card: inset 0 1px 0 var(--news-edge), 0 26px 56px -26px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42), 0 0 44px -20px rgba(140, 170, 255, 0.22);
-  --shadow-card-hover: inset 0 1px 0 var(--news-edge), 0 34px 66px -28px rgba(0, 0, 0, 0.7), 0 0 58px -12px rgba(140, 170, 255, 0.22);
+  --news-glass: blur(16px) saturate(160%) brightness(0.82);
+  --news-glass-lite: blur(12px) saturate(150%) brightness(0.82);
+  --shadow-card: inset 0 1px 0 var(--news-edge), 0 26px 56px -26px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42), 0 0 44px -20px rgba(214, 170, 90, 0.18);
+  --shadow-card-hover: inset 0 1px 0 var(--news-edge), 0 34px 66px -28px rgba(0, 0, 0, 0.7), 0 0 58px -12px rgba(214, 170, 90, 0.18);
   --shadow-chrome: inset 0 1px 0 var(--news-edge), 0 14px 34px -20px rgba(0, 0, 0, 0.6);
   --news-sheen: none;
+  --region-domestic-fg: #F0B8C0;
   --region-domestic-bg: rgba(6, 8, 14, 0.40);
+  --region-intl-fg: #D8B86E;
   --region-intl-bg: rgba(6, 8, 14, 0.40);
-  --light-a: rgba(132, 156, 255, 0.16);
-  --light-b: rgba(255, 170, 140, 0.10);
-  --light-c: rgba(170, 190, 255, 0.10);
-  --light-beam: rgba(200, 214, 255, 0.06);
-  --soft-light-max: rgba(170, 190, 255, 0.16);
+  --light-a: rgba(214, 170, 90, 0.14);
+  --light-b: rgba(150, 30, 52, 0.22);
+  --light-c: rgba(230, 200, 150, 0.08);
+  --light-beam: rgba(240, 214, 160, 0.05);
+  --soft-light-max: rgba(214, 170, 90, 0.16);
 }
 
-/* 晨雾面纱（亮）/ 夜色面纱（暗） */
-html[data-season="spring"][data-scheme="light"],
-html[data-season="spring"]:not([data-scheme="dark"]) { --veil-top: rgba(253, 246, 244, 0.46); --veil-bottom: rgba(253, 246, 244, 0.58); }
-html[data-season="summer"][data-scheme="light"],
-html[data-season="summer"]:not([data-scheme="dark"]) { --veil-top: rgba(244, 251, 247, 0.46); --veil-bottom: rgba(244, 251, 247, 0.58); }
-html[data-season="autumn"][data-scheme="light"],
-html[data-season="autumn"]:not([data-scheme="dark"]) { --veil-top: rgba(253, 247, 240, 0.46); --veil-bottom: rgba(253, 247, 240, 0.58); }
-html[data-season="winter"][data-scheme="light"],
-html[data-season="winter"]:not([data-scheme="dark"]) { --veil-top: rgba(245, 248, 253, 0.46); --veil-bottom: rgba(245, 248, 253, 0.58); }
-html[data-season="spring"][data-scheme="dark"] { --veil-top: rgba(18, 14, 18, 0.60); --veil-bottom: rgba(18, 14, 18, 0.72); }
-html[data-season="summer"][data-scheme="dark"] { --veil-top: rgba(12, 18, 17, 0.60); --veil-bottom: rgba(12, 18, 17, 0.72); }
-html[data-season="autumn"][data-scheme="dark"] { --veil-top: rgba(20, 15, 13, 0.60); --veil-bottom: rgba(20, 15, 13, 0.72); }
-html[data-season="winter"][data-scheme="dark"] { --veil-top: rgba(13, 17, 23, 0.60); --veil-bottom: rgba(13, 17, 23, 0.72); }
-html:not([data-season]) { --veil-top: rgba(253, 246, 244, 0.46); --veil-bottom: rgba(253, 246, 244, 0.58); }
-html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60); --veil-bottom: rgba(18, 14, 18, 0.72); }
+/* 四季共用一套巴洛克色：亮色酒红墨、暗色古金墨；面纱为象牙白晨雾或酒红夜色 */
+html[data-season][data-scheme="light"],
+html[data-season]:not([data-scheme="dark"]),
+html:not([data-season]) {
+  --accent-color: #7A1D2D;
+  --accent-color-darker: #5A1220;
+  --accent-color-text: #FBF4E4;
+  --accent-soft: rgba(255, 247, 232, 0.66);
+  --veil-top: rgba(250, 243, 228, 0.46);
+  --veil-bottom: rgba(250, 243, 228, 0.58);
+}
 
-/* 柔光层：暖阳在左上，天光在右下，一道淡光斜穿；缓慢漂移 */
+html[data-season][data-scheme="dark"],
+html[data-scheme="dark"]:not([data-season]) {
+  --accent-color: #D8B86E;
+  --accent-color-darker: #ECD39A;
+  --accent-color-text: #24090F;
+  --accent-soft: rgba(40, 10, 18, 0.45);
+  --veil-top: rgba(22, 8, 12, 0.60);
+  --veil-bottom: rgba(22, 8, 12, 0.72);
+}
+
+/* 烛光层：分步漂移（约每秒两次），上方毛玻璃不必每帧重算模糊 */
 .season-backdrop::after {
   content: "";
   position: absolute;
@@ -1286,11 +1299,11 @@ html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60)
     radial-gradient(34% 30% at 86% 82%, var(--light-b) 0%, rgba(255, 255, 255, 0) 74%),
     radial-gradient(46% 36% at 64% 26%, var(--light-c) 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, var(--light-beam) 44%, rgba(255, 255, 255, 0) 58%);
-  animation: soft-light-drift 46s ease-in-out infinite alternate;
+  animation: soft-light-drift 46s steps(46) infinite alternate;
   will-change: transform;
 }
 
-/* 毛玻璃面：手机端同样保留模糊 */
+/* 毛玻璃大面：手机端同样保留模糊 */
 .masthead-card,
 .story-card,
 .colophon-card {
@@ -1301,22 +1314,27 @@ html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60)
   border-radius: 24px;
 }
 
-.news-topbar,
+.news-topbar {
+  background-color: var(--chrome-surface);
+  -webkit-backdrop-filter: var(--news-glass-lite);
+  backdrop-filter: var(--news-glass-lite);
+  border-bottom-color: var(--border-glass);
+}
+
+/* 小块玻璃只留底色和亮边，不再单独模糊（实测每块都多一遍背景模糊） */
 .news-filters,
 .section-head,
 #site-backtop.news-backtop {
   background-color: var(--chrome-surface);
-  -webkit-backdrop-filter: var(--news-glass-lite);
-  backdrop-filter: var(--news-glass-lite);
-}
-
-.news-topbar {
-  border-bottom-color: var(--border-glass);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .news-brand-badge {
   background: var(--surface-muted);
-  box-shadow: inset 0 0 0 1px var(--accent-border, rgba(158, 52, 80, 0.24));
+  box-shadow: inset 0 0 0 1px rgba(180, 138, 58, 0.55);
+  font-family: var(--caps);
+  letter-spacing: 0.14em;
 }
 
 .news-filter-btn[aria-pressed="true"] .news-filter-count {
@@ -1326,10 +1344,44 @@ html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60)
 .story-card .region {
   justify-self: start;
   box-shadow: inset 0 0 0 1px currentColor;
+  font-family: var(--caps);
 }
 
 .story-card:hover {
   border-color: var(--news-edge);
+}
+
+/* 金色内框与卷草角饰（复用主站 CSS 里的纹样变量） */
+.masthead-card::after,
+.story-card::after,
+.colophon-card::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border: 1px solid rgba(180, 138, 58, 0.36);
+  border-radius: 18px;
+  background:
+    var(--orn-corner-tl) left top / 28px 28px no-repeat,
+    var(--orn-corner-tr) right top / 28px 28px no-repeat,
+    var(--orn-corner-bl) left bottom / 28px 28px no-repeat,
+    var(--orn-corner-br) right bottom / 28px 28px no-repeat;
+}
+
+.story-card,
+.colophon-card {
+  position: relative;
+}
+
+/* 报头：双金线代替顶部色条 */
+.masthead-card::before {
+  height: 7px;
+  background: none;
+  border-top: 1px solid rgba(180, 138, 58, 0.75);
+  border-bottom: 1px solid rgba(180, 138, 58, 0.75);
+  top: 12px;
+  left: 40px;
+  right: 40px;
 }
 
 @media (max-width: 767px) {
@@ -1346,59 +1398,100 @@ html[data-scheme="dark"]:not([data-season]) { --veil-top: rgba(18, 14, 18, 0.60)
     backdrop-filter: var(--news-glass-lite);
     border-radius: 20px;
   }
+
+  .masthead-card::after,
+  .story-card::after,
+  .colophon-card::after {
+    inset: 5px;
+    border-radius: 15px;
+    background-size: 20px 20px;
+  }
+
+  .masthead-card::before {
+    left: 26px;
+    right: 26px;
+  }
 }
 
-/* 报刊排版：大号报头、斜体数字、紧凑字距 */
+/* 报刊排版：古典衬线报头、罗马体小标、斜体数字 */
 .masthead h1 {
   font-family: var(--serif);
+  font-synthesis: none;
   font-size: clamp(40px, 3.2vw + 26px, 76px);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
   margin-bottom: 14px;
 }
 
+.masthead h1::after {
+  content: "";
+  display: block;
+  width: 160px;
+  max-width: 60%;
+  height: 16px;
+  margin-top: 12px;
+  background: var(--orn-fleuron) left center / contain no-repeat;
+}
+
+.masthead-kicker,
+.section-head h2,
+.colophon-card h2 {
+  font-family: var(--caps);
+}
+
 .masthead-kicker {
-  letter-spacing: 0.2em;
+  letter-spacing: 0.24em;
+}
+
+.masthead-kicker::before {
+  background: rgba(180, 138, 58, 0.9);
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 
 .dateline,
 .section-head .count,
 .news-filter-count {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-style: italic;
-  font-synthesis: weight;
+  font-synthesis: none;
   letter-spacing: 0.02em;
 }
 
 .section-head h2 {
-  font-size: clamp(22px, 1vw + 18px, 28px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: clamp(20px, 1vw + 16px, 26px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 .story-card h3 {
   font-family: var(--serif);
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 100;
-  font-weight: 750;
-  letter-spacing: -0.005em;
-  line-height: 1.36;
+  font-synthesis: none;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.38;
 }
 
 .story-card .number {
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "SOFT" 100;
+  font-weight: 500;
   font-size: 17px;
   letter-spacing: 0.02em;
+  border-color: rgba(216, 184, 110, 0.6);
+  color: #F5E6C4;
+}
+
+.story-card .summary,
+.deck {
+  font-size: 16px;
 }
 
 .colophon-card h2 {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
 /* 不支持 backdrop-filter：换成近乎不透明的面 */
