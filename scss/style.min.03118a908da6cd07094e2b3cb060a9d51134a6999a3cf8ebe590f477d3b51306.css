@@ -1322,3 +1322,1301 @@ body.no-waifu #site-backtop {
         animation-duration: 2s;
     }
 }
+
+/* ==========================================================================
+   Baroque & Frosted Glass Layer (feat/soft-glass-redesign)
+   - Baroque palette (burgundy, antique gold, ivory), classical serifs, gold ornaments
+   - Frosted glass surfaces kept: translucent tint + backdrop blur, sized for >= 4.5:1 text
+     contrast over ANY photo pixel
+   - Candle-light layer over the season photo, stepped drift (few repaints), off under reduced motion
+   - First-visit envelope intro (js/envelope.js builds it; no JS = nothing shown)
+   - @supports fallback: near-solid surfaces where backdrop-filter is missing
+   ========================================================================== */
+
+/* ---------- A. Fonts (OFL 1.1, see /fonts/OFL-*.txt). Latin subset only: CJK never downloads them ---------- */
+@font-face {
+    font-family: "Playfair Display";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Playfair Display";
+    font-style: italic;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(../fonts/playfair-display-latin-wght-italic.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url(../fonts/eb-garamond-latin-wght-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    font-style: italic;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url(../fonts/eb-garamond-latin-wght-italic.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Cinzel";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(../fonts/cinzel-latin-wght-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- B. Tokens: light (ivory, burgundy, gold) ---------- */
+:root,
+:root[data-scheme="light"] {
+    --soft-glass: 1;
+    --zh-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+    --zh-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+    --ja-serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Noto Serif JP", serif;
+    --font-display: "Playfair Display", Georgia, var(--zh-serif);
+    --font-body: "EB Garamond", Georgia, var(--zh-serif);
+    --font-caps: "Cinzel", "Playfair Display", var(--zh-serif);
+    --base-font-family: var(--font-body);
+    --article-font-family: var(--font-body);
+
+    /* ornaments: one antique gold, readable on ivory glass and on night glass */
+    --gold: #b48a3a;
+    --gold-rule: rgba(180, 138, 58, 0.72);
+    --gold-faint: rgba(180, 138, 58, 0.36);
+    --orn-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b48a3a' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 38V13C2 7 7 2 13 2h25'/%3E%3Cpath d='M6.5 34V15c0-4.7 3.8-8.5 8.5-8.5h19'/%3E%3Cpath d='M13 2c0 6.5-4.5 11-11 11'/%3E%3Cpath d='M15.5 11.5c3.3 0 5.6 2.3 5.6 5.1s-2.2 4.7-4.6 4.7-3.8-1.7-3.8-3.7 1.5-3.1 3-3.1'/%3E%3Cpath d='M22 6.5c4 0 6.2 2.8 9 2.8s5.2-1.8 7-3.8M6.5 22c0 4 2.8 6.2 2.8 9s-1.8 5.2-3.8 7'/%3E%3Ccircle cx='9.6' cy='9.6' r='1.7' fill='%23b48a3a' stroke='none'/%3E%3C/svg%3E");
+    --orn-corner-tl: var(--orn-corner);
+    --orn-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b48a3a' stroke-width='1.3' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cpath d='M2 38V13C2 7 7 2 13 2h25'/%3E%3Cpath d='M6.5 34V15c0-4.7 3.8-8.5 8.5-8.5h19'/%3E%3Cpath d='M13 2c0 6.5-4.5 11-11 11'/%3E%3Cpath d='M15.5 11.5c3.3 0 5.6 2.3 5.6 5.1s-2.2 4.7-4.6 4.7-3.8-1.7-3.8-3.7 1.5-3.1 3-3.1'/%3E%3Cpath d='M22 6.5c4 0 6.2 2.8 9 2.8s5.2-1.8 7-3.8M6.5 22c0 4 2.8 6.2 2.8 9s-1.8 5.2-3.8 7'/%3E%3Ccircle cx='9.6' cy='9.6' r='1.7' fill='%23b48a3a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --orn-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b48a3a' stroke-width='1.3' stroke-linecap='round'%3E%3Cg transform='matrix(1 0 0 -1 0 40)'%3E%3Cpath d='M2 38V13C2 7 7 2 13 2h25'/%3E%3Cpath d='M6.5 34V15c0-4.7 3.8-8.5 8.5-8.5h19'/%3E%3Cpath d='M13 2c0 6.5-4.5 11-11 11'/%3E%3Cpath d='M15.5 11.5c3.3 0 5.6 2.3 5.6 5.1s-2.2 4.7-4.6 4.7-3.8-1.7-3.8-3.7 1.5-3.1 3-3.1'/%3E%3Cpath d='M22 6.5c4 0 6.2 2.8 9 2.8s5.2-1.8 7-3.8M6.5 22c0 4 2.8 6.2 2.8 9s-1.8 5.2-3.8 7'/%3E%3Ccircle cx='9.6' cy='9.6' r='1.7' fill='%23b48a3a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --orn-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b48a3a' stroke-width='1.3' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 -1 40 40)'%3E%3Cpath d='M2 38V13C2 7 7 2 13 2h25'/%3E%3Cpath d='M6.5 34V15c0-4.7 3.8-8.5 8.5-8.5h19'/%3E%3Cpath d='M13 2c0 6.5-4.5 11-11 11'/%3E%3Cpath d='M15.5 11.5c3.3 0 5.6 2.3 5.6 5.1s-2.2 4.7-4.6 4.7-3.8-1.7-3.8-3.7 1.5-3.1 3-3.1'/%3E%3Cpath d='M22 6.5c4 0 6.2 2.8 9 2.8s5.2-1.8 7-3.8M6.5 22c0 4 2.8 6.2 2.8 9s-1.8 5.2-3.8 7'/%3E%3Ccircle cx='9.6' cy='9.6' r='1.7' fill='%23b48a3a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' fill='none' stroke='%23b48a3a' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M4 6.5h48M4 9.5h48M108 6.5h48M108 9.5h48'/%3E%3Cpath d='M54 8c6-6 12-6 16 0-4 6-10 6-16 0zM106 8c-6-6-12-6-16 0 4 6 10 6 16 0z'/%3E%3Cpath d='M80 1.5c3.2 3.2 3.2 9.8 0 13-3.2-3.2-3.2-9.8 0-13z' fill='%23b48a3a'/%3E%3Ccircle cx='71' cy='8' r='1.4' fill='%23b48a3a' stroke='none'/%3E%3Ccircle cx='89' cy='8' r='1.4' fill='%23b48a3a' stroke='none'/%3E%3C/svg%3E");
+    --orn-swash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' fill='none' stroke='%23b48a3a' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 8c20-7 36 4 56 1s34-9 52-3c3 1 6 3 8 5'/%3E%3Cpath d='M30 10.5c10 2 22 2 34-1'/%3E%3Ccircle cx='60' cy='9' r='1.5' fill='%23b48a3a' stroke='none'/%3E%3C/svg%3E");
+    --orn-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1c3 3 3 11 0 14-3-3-3-11 0-14z' fill='%23b48a3a'/%3E%3Cpath d='M1 8c3-2 5-2 7 0-2 2-4 2-7 0zM15 8c-3-2-5-2-7 0 2 2 4 2 7 0z' fill='%23b48a3a' opacity='.7'/%3E%3C/svg%3E");
+
+    --body-background: #efe4cf;
+    --card-background: rgba(255, 255, 255, 0.68);
+    --card-background-solid: rgba(255, 255, 255, 0.94);
+    --glass-sidebar-bg: rgba(255, 255, 255, 0.64);
+    --glass-subtle-bg: rgba(255, 255, 255, 0.58);
+    --glass-chip-bg: rgba(255, 255, 255, 0.58);
+    --glass-chip-hover: rgba(255, 255, 255, 0.86);
+    --glass-border: rgba(255, 255, 255, 0.74);
+    --glass-edge: rgba(255, 255, 255, 0.92);
+    --glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 34%, rgba(255, 255, 255, 0) 58%);
+    /* 16px measured cheaper than 24px with the same frosted read */
+    --glass-filter: blur(16px) saturate(180%) brightness(1.08);
+    --glass-filter-lite: blur(12px) saturate(170%) brightness(1.08);
+    --glow-warm: rgba(214, 170, 90, 0.42);
+    --glass-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        0 24px 48px -26px rgba(74, 22, 34, 0.34), 0 6px 18px -10px rgba(74, 22, 34, 0.16), 0 0 40px -18px var(--glow-warm);
+    --glass-shadow-hover: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+        0 34px 64px -28px rgba(74, 22, 34, 0.40), 0 8px 22px -10px rgba(74, 22, 34, 0.18), 0 0 56px -10px var(--glow-warm);
+    --mark-bg: rgba(226, 190, 110, 0.55);
+    --quote-bg: rgba(255, 250, 238, 0.50);
+
+    /* candle light: gold glow top-left, rose glow bottom-right, a pale beam across */
+    --light-a: rgba(255, 206, 140, 0.55);
+    --light-b: rgba(214, 140, 150, 0.26);
+    --light-c: rgba(255, 240, 214, 0.45);
+    --light-beam: rgba(255, 236, 200, 0.26);
+    --soft-light-max: rgba(255, 226, 180, 0.40);
+
+    --card-text-color-main: #2a1118;
+    --card-text-color-secondary: #4a2c33;
+    --card-text-color-tertiary: #563a40;
+    --body-text-color: #3a2026;
+    --card-separator-color: rgba(122, 29, 45, 0.14);
+    --heading-border-size: 0px;
+    --card-border-radius: 22px;
+    --article-font-size: 1.8rem;
+}
+
+/* ---------- C. Tokens: dark (burgundy-black, gold) ---------- */
+:root[data-scheme="dark"] {
+    --body-background: #12070a;
+    --card-background: rgba(17, 20, 28, 0.62);
+    --card-background-solid: rgba(19, 22, 30, 0.94);
+    --glass-sidebar-bg: rgba(15, 18, 26, 0.60);
+    --glass-subtle-bg: rgba(15, 18, 26, 0.56);
+    --glass-chip-bg: rgba(6, 8, 14, 0.40);
+    --glass-chip-hover: rgba(6, 8, 14, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-sheen: none;
+    --glass-filter: blur(16px) saturate(160%) brightness(0.82);
+    --glass-filter-lite: blur(12px) saturate(150%) brightness(0.82);
+    --glow-warm: rgba(214, 170, 90, 0.18);
+    --glass-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 26px 56px -26px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42), 0 0 44px -20px var(--glow-warm);
+    --glass-shadow-hover: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 34px 66px -28px rgba(0, 0, 0, 0.7), 0 8px 22px -10px rgba(0, 0, 0, 0.46), 0 0 58px -12px var(--glow-warm);
+    --mark-bg: rgba(122, 29, 45, 0.62);
+    --quote-bg: rgba(6, 8, 14, 0.30);
+
+    --light-a: rgba(214, 170, 90, 0.14);
+    --light-b: rgba(150, 30, 52, 0.22);
+    --light-c: rgba(230, 200, 150, 0.08);
+    --light-beam: rgba(240, 214, 160, 0.05);
+    --soft-light-max: rgba(214, 170, 90, 0.16);
+
+    --card-text-color-main: #f5ecd8;
+    --card-text-color-secondary: #dccbb0;
+    --card-text-color-tertiary: #cdb894;
+    --body-text-color: #e6dac2;
+    --card-separator-color: rgba(216, 184, 110, 0.16);
+}
+
+/* One palette for every season (the season photos still change): burgundy ink on ivory, gold ink at night.
+   The veil is an ivory haze (light) or a burgundy-black night (dark). */
+html[data-season],
+html[data-season][data-scheme="light"],
+:root:not([data-season]) {
+    --accent-color: #7a1d2d;
+    --accent-color-darker: #5a1220;
+    --accent-color-text: #fbf4e4;
+    --accent-soft: rgba(255, 247, 232, 0.66);
+    --accent-border: rgba(180, 138, 58, 0.58);
+    --season-veil-top: rgba(250, 243, 228, 0.46);
+    --season-veil-bottom: rgba(250, 243, 228, 0.58);
+}
+
+html[data-season][data-scheme="dark"],
+:root[data-scheme="dark"]:not([data-season]) {
+    --accent-color: #d8b86e;
+    --accent-color-darker: #ecd39a;
+    --accent-color-text: #24090f;
+    --accent-soft: rgba(40, 10, 18, 0.45);
+    --accent-border: rgba(216, 184, 110, 0.45);
+    --season-veil-top: rgba(22, 8, 12, 0.60);
+    --season-veil-bottom: rgba(22, 8, 12, 0.72);
+}
+
+::selection {
+    background-color: rgba(180, 138, 58, 0.34);
+}
+
+/* ---------- D. Candle-light layer (above the veil, under every card) ---------- */
+/* steps(): the glow moves about twice a second, so the glass above it is re-blurred twice a second,
+   not on every frame (measured: per-frame drift was the idle jank on the news page) */
+#season-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: -16%;
+    pointer-events: none;
+    background:
+        radial-gradient(36% 32% at 16% 12%, var(--light-a) 0%, rgba(255, 255, 255, 0) 72%),
+        radial-gradient(34% 30% at 86% 82%, var(--light-b) 0%, rgba(255, 255, 255, 0) 74%),
+        radial-gradient(46% 36% at 64% 26%, var(--light-c) 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, var(--light-beam) 44%, rgba(255, 255, 255, 0) 58%);
+    animation: soft-light-drift 46s steps(46) infinite alternate;
+    will-change: transform;
+}
+
+@keyframes soft-light-drift {
+    0% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+    50% { transform: translate3d(1.5%, 1.2%, 0) scale(1.05); }
+    100% { transform: translate3d(3%, -1%, 0) scale(1.02); }
+}
+
+/* while the intro plays, the light holds still */
+html.envelope-open #season-backdrop::after,
+html.envelope-open .season-backdrop::after {
+    animation-play-state: paused;
+}
+
+/* ---------- E. Frosted glass surfaces (desktop and phones alike) ---------- */
+.article-list > article,
+.article-page .main-article,
+.article-list--compact,
+.section-card,
+.not-found-card,
+.widget--toc,
+.widget.archives .widget-archive--list,
+.pagination,
+.search-form p,
+footer.site-footer,
+.sidebar.left-sidebar,
+.sidebar.left-sidebar.sticky {
+    background-color: var(--card-background);
+    background-image: var(--glass-sheen);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+}
+
+.sidebar.left-sidebar,
+.sidebar.left-sidebar.sticky {
+    background-color: var(--glass-sidebar-bg);
+}
+
+/* the search box: the paragraph is the glass, the input and its floating label sit on it */
+.search-form p {
+    border-radius: var(--card-border-radius);
+}
+
+.search-form input,
+.search-form input:focus {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.search-form p:focus-within {
+    box-shadow: var(--glass-shadow-hover), 0 0 0 2px var(--accent-border);
+}
+
+.search-form label {
+    color: var(--card-text-color-tertiary);
+    font-family: var(--font-caps);
+    letter-spacing: 0.16em;
+}
+
+/* small glass: pills, chips and controls keep tint, rim and sheen; no backdrop blur of their own
+   (measured: each small blurred surface adds a full backdrop pass per frame) */
+.section-title,
+.widget .widget-title.section-title,
+.widget .widget-icon,
+.tagCloud .tagCloud-tags a,
+#site-backtop {
+    background-color: var(--glass-subtle-bg);
+    background-image: var(--glass-sheen);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 8px 22px -12px rgba(40, 12, 20, 0.30);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+@media (max-width: 767.98px) {
+    .article-list > article,
+    .article-page .main-article,
+    .article-list--compact,
+    .section-card,
+    .not-found-card,
+    .widget--toc,
+    .widget.archives .widget-archive--list,
+    .pagination,
+    .search-form p,
+    footer.site-footer,
+    .sidebar.left-sidebar {
+        background-color: var(--card-background);
+        -webkit-backdrop-filter: var(--glass-filter-lite);
+        backdrop-filter: var(--glass-filter-lite);
+    }
+
+    .sidebar.left-sidebar {
+        background-color: var(--glass-sidebar-bg);
+    }
+
+    #site-backtop,
+    body.waifu-collapsed #site-backtop {
+        background-color: var(--glass-subtle-bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* a glass child never blurs again: one backdrop per stack */
+.article-list--compact article,
+.widget.archives .widget-archive--list *,
+.main-article .work-item,
+.left-sidebar #main-menu,
+.left-sidebar .sidebar-controls-row li {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.article-list > article:hover {
+    box-shadow: var(--glass-shadow-hover);
+    border-color: var(--glass-edge);
+}
+
+/* chips: lighter glass in light mode, deeper glass in dark mode; burgundy or gold ink, gold rim */
+.article-list article:nth-child(5n+1) .article-category a,
+.article-list article:nth-child(5n+2) .article-category a,
+.article-list article:nth-child(5n+3) .article-category a,
+.article-list article:nth-child(5n+4) .article-category a,
+.article-list article:nth-child(5n+5) .article-category a,
+.article-category a,
+.article-tags a {
+    background-color: var(--glass-chip-bg);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-color);
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.12em;
+}
+
+.article-list article:nth-child(5n+1) .article-category a:hover,
+.article-list article:nth-child(5n+2) .article-category a:hover,
+.article-list article:nth-child(5n+3) .article-category a:hover,
+.article-list article:nth-child(5n+4) .article-category a:hover,
+.article-list article:nth-child(5n+5) .article-category a:hover,
+.article-category a:hover,
+.article-tags a:hover,
+.tagCloud .tagCloud-tags a:hover {
+    background-color: var(--accent-color);
+    color: var(--accent-color-text);
+    border-color: var(--accent-color);
+}
+
+#main-menu > li > a:hover,
+#main-menu > li.current > a,
+.pagination .page-link:hover,
+.pagination .page-link.current,
+.widget.archives .archives-year a:hover,
+.article-list--compact article > a:hover {
+    background-color: var(--glass-chip-hover);
+    color: var(--accent-color);
+}
+
+#main-menu > li.current > a {
+    box-shadow: inset 2px 0 0 var(--gold-rule);
+}
+
+#main-menu li#season-toggle,
+#main-menu li#scheme-toggle {
+    background-color: var(--glass-chip-bg);
+    border-color: var(--accent-border);
+    color: var(--accent-color);
+}
+
+mark,
+.search-result mark,
+html[data-scheme="dark"] mark,
+html[data-scheme="dark"] .search-result mark {
+    background-color: var(--mark-bg);
+    color: var(--card-text-color-main);
+    box-shadow: none;
+}
+
+/* tile captions over photos become frosted plates
+   (!important beats the inline gradient Stack's main.js paints from the image colour) */
+.article-list--tile article.has-image .article-details {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    height: auto;
+    width: auto;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background-color: rgba(18, 8, 12, 0.56) !important;
+    background-image: none !important;
+    border: 1px solid rgba(216, 184, 110, 0.35);
+    -webkit-backdrop-filter: blur(12px) saturate(160%) brightness(0.8);
+    backdrop-filter: blur(12px) saturate(160%) brightness(0.8);
+}
+
+.subsection-list .article-list--tile article .article-details {
+    padding: 10px 14px;
+}
+
+/* ---------- F. Baroque frames on the big cards: inner gold rule and scrollwork corners ---------- */
+.article-list > article,
+.article-page .main-article,
+.section-card,
+.not-found-card {
+    position: relative;
+}
+
+.article-list > article::after,
+.article-page .main-article::after,
+.section-card::after,
+.not-found-card::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    z-index: 3;
+    pointer-events: none;
+    border: 1px solid var(--gold-faint);
+    border-radius: calc(var(--card-border-radius) - 5px);
+    background:
+        var(--orn-corner-tl) left top / 30px 30px no-repeat,
+        var(--orn-corner-tr) right top / 30px 30px no-repeat,
+        var(--orn-corner-bl) left bottom / 30px 30px no-repeat,
+        var(--orn-corner-br) right bottom / 30px 30px no-repeat;
+}
+
+@media (max-width: 767.98px) {
+    .article-list > article::after,
+    .article-page .main-article::after,
+    .section-card::after,
+    .not-found-card::after {
+        inset: 5px;
+        background-size: 22px 22px;
+    }
+}
+
+/* ---------- G. Typography: classical serifs, engraved capitals ---------- */
+body {
+    font-family: var(--font-body);
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+}
+
+.article-title,
+.section-card .section-term,
+.archives-date,
+.site-name,
+.daily-news-hero__title {
+    font-family: var(--font-display);
+    font-synthesis: none;
+}
+
+.article-list article .article-title {
+    font-size: clamp(2.4rem, 1.6rem + 1.4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.005em;
+}
+
+.article-list--compact article .article-title,
+.article-list--tile article .article-title {
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.article-page .main-article .article-title {
+    font-size: clamp(3.2rem, 2rem + 2.6vw, 5.6rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+/* the article header is set like a title page: centred, with a fleuron under it */
+.article-page .main-article .article-header .article-details {
+    text-align: center;
+    align-items: center;
+}
+
+.article-page .main-article .article-header .article-category,
+.article-page .main-article .article-header .article-time,
+.article-page .main-article .article-header .article-time > div {
+    justify-content: center;
+}
+
+.article-page .main-article .article-header .article-details::after {
+    content: "";
+    display: block;
+    width: 160px;
+    max-width: 70%;
+    height: 16px;
+    margin: 6px auto 0;
+    background: var(--orn-fleuron) center / contain no-repeat;
+}
+
+.article-subtitle,
+.not-found-card .article-subtitle {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-synthesis: none;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 1.5rem + 0.5vw, 2.2rem);
+    line-height: 1.45;
+    color: var(--card-text-color-secondary);
+}
+
+.article-time time,
+.article-time a {
+    font-family: var(--font-caps);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+/* oversized issue numerals on list cards, with a gold swash under them */
+.article-list {
+    counter-reset: soft-card;
+    gap: clamp(22px, 2.4vw, 36px);
+}
+
+.article-list > article {
+    counter-increment: soft-card;
+}
+
+.article-list > article .article-details::before {
+    content: counter(soft-card, decimal-leading-zero);
+    display: block;
+    width: fit-content;
+    padding-bottom: 12px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(4.8rem, 3.4rem + 2.6vw, 7.4rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    color: var(--accent-color);
+    background: var(--orn-swash) center bottom / 100% 12px no-repeat;
+}
+
+@media (min-width: 1024px) {
+    /* wide cards: the numeral hangs in its own left column */
+    .article-list > article .article-details {
+        position: relative;
+        padding-left: calc(var(--card-padding) + 112px);
+        min-height: 150px;
+    }
+
+    .article-list > article .article-details::before {
+        position: absolute;
+        left: var(--card-padding);
+        top: calc(var(--card-padding) + 4px);
+        width: 92px;
+    }
+}
+
+/* sidebar masthead */
+.site-name {
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0;
+    padding-bottom: 10px;
+    background: var(--orn-swash) left bottom / 96px 11px no-repeat;
+}
+
+.site-name a {
+    color: var(--card-text-color-main);
+}
+
+.site-name a:hover {
+    color: var(--accent-color);
+}
+
+@media (min-width: 768px) {
+    .sidebar.left-sidebar header .site-name {
+        font-size: 2.8rem;
+        line-height: 1.05;
+    }
+}
+
+.site-description {
+    font-style: italic;
+    letter-spacing: 0.04em;
+}
+
+#main-menu > li > a {
+    font-size: 1.6rem;
+}
+
+/* section labels: engraved capitals between two gold leaves */
+.section-title,
+.widget .widget-title.section-title {
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding-left: 32px;
+    padding-right: 32px;
+    background-image: var(--orn-leaf), var(--orn-leaf), var(--glass-sheen);
+    background-position: 12px center, right 12px center, 0 0;
+    background-size: 12px 12px, 12px 12px, auto;
+    background-repeat: no-repeat;
+}
+
+/* archive years: oversized numerals on a glass tab ringed in gold */
+.archives-date.section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(4.4rem, 3.2rem + 3vw, 7.6rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    padding: 0.08em 0.4em 0.14em;
+    border-radius: 24px;
+    margin: 12px 0 18px;
+    color: var(--card-text-color-main);
+    font-variant-numeric: lining-nums;
+    background-image: var(--glass-sheen);
+    background-size: auto;
+    outline: 1px solid var(--gold-rule);
+    outline-offset: 4px;
+}
+
+.widget.archives .archives-year .year {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+}
+
+/* taxonomy headers */
+.section-card .section-term {
+    font-size: clamp(3.4rem, 2.4rem + 2.6vw, 6rem);
+    font-weight: 700;
+    line-height: 1.02;
+}
+
+.section-card .section-count {
+    font-family: var(--font-caps);
+    letter-spacing: 0.2em;
+}
+
+/* 404 */
+.not-found-card .article-title {
+    font-size: clamp(4.4rem, 3rem + 4vw, 8.8rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 0.95;
+}
+
+/* pagination numerals */
+.pagination .page-link {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 500;
+}
+
+.pagination .page-link.current {
+    box-shadow: inset 0 -2px 0 var(--gold-rule);
+}
+
+/* footer: a fleuron instead of the accent bar */
+footer.site-footer {
+    text-align: center;
+}
+
+footer.site-footer:before {
+    width: 160px;
+    height: 16px;
+    margin: 0 auto 12px;
+    border-radius: 0;
+    background: var(--orn-fleuron) center / contain no-repeat;
+    opacity: 1;
+}
+
+footer.site-footer .copyright {
+    font-family: var(--font-caps);
+    letter-spacing: 0.12em;
+}
+
+/* ---------- H. Reading surface: drop caps, cartouche headings, fleurons, pull quotes ---------- */
+.article-content {
+    counter-reset: soft-h2;
+}
+
+.article-content > p:first-of-type::first-letter {
+    float: left;
+    margin: 0.06em 0.14em 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.6em;
+    line-height: 0.8;
+    color: var(--accent-color);
+    text-shadow: 1px 1px 0 var(--gold-faint);
+}
+
+.article-content h2,
+.article-content h3 {
+    font-family: var(--font-display);
+    font-synthesis: none;
+    border-inline-start: 0;
+}
+
+.article-content h2 {
+    counter-increment: soft-h2;
+    font-size: clamp(2.5rem, 2rem + 1.2vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.18;
+    margin-top: 1.8em;
+}
+
+/* cartouche: a Roman numeral in a double gold ring */
+.article-content h2::before {
+    content: counter(soft-h2, upper-roman);
+    display: block;
+    width: fit-content;
+    margin: 0 0 0.6em 4px;
+    padding: 0.2em 0.9em 0.16em;
+    border: 1px solid var(--gold-rule);
+    border-radius: 999px;
+    outline: 1px solid var(--gold-faint);
+    outline-offset: 3px;
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 0.42em;
+    letter-spacing: 0.06em;
+    color: var(--accent-color);
+}
+
+.article-content h2::after {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 12px;
+    margin-top: 0.45em;
+    background: var(--orn-swash) left center / contain no-repeat;
+}
+
+.article-content h3 {
+    font-size: clamp(2rem, 1.8rem + 0.5vw, 2.4rem);
+    font-weight: 600;
+    font-style: italic;
+}
+
+@media (min-width: 1024px) {
+    /* offset: section headings hang 16px into the card margin, the text column stays put */
+    .article-content h2 {
+        padding-inline-start: max(0px, calc(var(--card-padding) - 16px));
+    }
+}
+
+.article-content hr {
+    height: 16px;
+    margin: 2.4em auto;
+    border: 0;
+    background: var(--orn-fleuron) center / 160px 16px no-repeat;
+}
+
+.article-content blockquote {
+    border-inline-start: 0;
+    border-top: 3px double var(--gold-rule);
+    border-bottom: 3px double var(--gold-rule);
+    border-radius: 0;
+    padding: 1.5em var(--card-padding) 1.5em calc(var(--card-padding) + 3.6rem);
+    background-color: var(--quote-bg);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-synthesis: none;
+    font-size: 1.1em;
+    line-height: 1.7;
+    color: var(--card-text-color-main);
+}
+
+.article-content blockquote::before {
+    content: "\201C";
+    position: absolute;
+    left: calc(var(--card-padding) - 0.6rem);
+    top: 0.12em;
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 7.2rem;
+    line-height: 1;
+    color: var(--gold);
+    pointer-events: none;
+}
+
+.article-content blockquote .cite {
+    font-family: var(--font-caps);
+    font-style: normal;
+    letter-spacing: 0.1em;
+}
+
+.article-content p,
+.article-content li {
+    line-height: 1.85;
+}
+
+.article-content a.link {
+    box-shadow: 0 -1px var(--gold-rule) inset;
+}
+
+.article-content table th {
+    font-family: var(--font-caps);
+    letter-spacing: 0.08em;
+    border-bottom: 3px double var(--gold-rule);
+}
+
+/* guestbook paper headings reset their margin inline; drop the padding that was paired with it */
+.guestbook-page .guestbook-paper-heading h3,
+.guestbook-page .guestbook-afterword h3 {
+    padding-inline-start: 0;
+}
+
+/* Waline word counter: its stock pure red is too faint on glass.
+   !important because waline.css loads later from unpkg with its own selector. */
+.guestbook-waline .wl-text-number .illegal {
+    color: #a4161a !important;
+}
+
+html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal {
+    color: #ff9e94 !important;
+}
+
+/* ---------- I. First-visit envelope intro (built by js/envelope.js) ---------- */
+.envelope-intro {
+    --env-w: clamp(220px, 25vw, 330px);
+    --letter-w: clamp(300px, 38vw, 540px);
+    --gap: clamp(28px, 4vw, 64px);
+    --wax: #8e1b26;
+    --ink: #3b1a12;
+    --parchment: #f2e4c4;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    cursor: pointer;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-intro__veil {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 249, 236, 0.92) 0%, rgba(236, 219, 190, 0.96) 60%, rgba(214, 190, 152, 0.98) 100%);
+    opacity: 0;
+    animation: env-fade-in 0.45s ease forwards;
+}
+
+html[data-scheme="dark"] .envelope-intro__veil {
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 45%, rgba(58, 14, 24, 0.94) 0%, rgba(26, 6, 11, 0.97) 60%, rgba(10, 3, 6, 0.99) 100%);
+}
+
+.envelope-intro__stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--env-w) var(--letter-w);
+    column-gap: var(--gap);
+    align-items: center;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    animation: env-stage-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+/* .env makes no stacking context of its own, so the letter can sit between its back and its front */
+.envelope-intro .env {
+    grid-row: 1;
+    grid-column: 1;
+    position: relative;
+    width: var(--env-w);
+}
+
+.envelope-intro .env-part {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.envelope-intro .env-back {
+    position: relative;
+    z-index: 1;
+}
+
+.envelope-intro .env-front {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    z-index: 3;
+}
+
+.envelope-intro .env-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    aspect-ratio: 300 / 124;
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+    animation: env-flap-open 0.75s cubic-bezier(0.45, 0, 0.2, 1) 1.05s forwards;
+}
+
+.envelope-intro .env-flap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.envelope-intro .env-flap .flap-inside {
+    transform: rotateX(180deg);
+}
+
+.envelope-intro .env-seal {
+    position: absolute;
+    z-index: 5;
+    left: 40%;
+    top: calc(var(--env-w) * 0.413 - var(--env-w) * 0.1);
+    width: 20%;
+    aspect-ratio: 1;
+}
+
+.envelope-intro .seal-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 30%, rgba(255, 190, 170, 0.55) 0%, rgba(255, 190, 170, 0) 32%),
+        radial-gradient(circle at 50% 50%, #a52a35 0%, var(--wax) 58%, #5a0d16 100%);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 220, 200, 0.25), 0 3px 8px rgba(30, 0, 6, 0.45);
+    display: grid;
+    place-items: center;
+    color: #5c0f18;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: calc(var(--env-w) * 0.1);
+    line-height: 1;
+    text-shadow: 0 1px 0 rgba(255, 200, 190, 0.35), 0 -1px 0 rgba(40, 0, 6, 0.4);
+}
+
+.envelope-intro .seal-half::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(60, 6, 12, 0.45);
+    box-shadow: 0 0 0 1px rgba(255, 200, 190, 0.18);
+}
+
+.envelope-intro .seal-left {
+    clip-path: polygon(0 0, 53% 0, 46% 26%, 55% 50%, 45% 74%, 52% 100%, 0 100%);
+    animation: env-seal-left 0.55s cubic-bezier(0.5, 0, 0.75, 0) 0.6s forwards;
+}
+
+.envelope-intro .seal-right {
+    clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 45% 74%, 55% 50%, 46% 26%);
+    animation: env-seal-right 0.55s cubic-bezier(0.5, 0, 0.75, 0) 0.6s forwards;
+}
+
+/* the letter: parchment, folded once, slides out of the envelope and opens to the right */
+.envelope-intro .env-letter {
+    grid-row: 1;
+    grid-column: 2;
+    z-index: 2;
+    position: relative;
+    width: var(--letter-w);
+    opacity: 0;
+    transform: translateX(calc(-0.5 * var(--env-w) - var(--gap) - 0.25 * var(--letter-w))) scale(0.6);
+    animation: env-letter-out 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+}
+
+.envelope-intro .letter-fold {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.envelope-intro .letter-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+}
+
+.envelope-intro .letter-half--left { left: 0; }
+
+.envelope-intro .letter-half--right {
+    left: 50%;
+    transform-origin: 0 50%;
+    transform: perspective(1400px) rotateY(-180deg);
+    transform-style: preserve-3d;
+    overflow: visible;
+    animation: env-letter-unfold 0.75s cubic-bezier(0.45, 0, 0.2, 1) 2.35s forwards;
+}
+
+.envelope-intro .letter-half--right .letter-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.envelope-intro .letter-half--right .letter-clip .letter-face {
+    margin-left: -100%;
+}
+
+.envelope-intro .letter-half .letter-face {
+    width: 200%;
+}
+
+.envelope-intro .letter-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    background-color: #ead8b2;
+    background-image:
+        linear-gradient(90deg, rgba(90, 50, 20, 0.16), rgba(90, 50, 20, 0) 30%),
+        radial-gradient(circle at 60% 40%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%);
+    border-radius: 0 6px 6px 0;
+}
+
+.envelope-intro .letter-crease {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 18px);
+    width: 36px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(90, 50, 20, 0) 0%, rgba(90, 50, 20, 0.14) 50%, rgba(90, 50, 20, 0) 100%);
+    opacity: 1;
+    animation: env-fade-out 0.6s ease 3.1s forwards;
+}
+
+/* the readable face: shown whole once the fold is open (the halves are aria-hidden copies) */
+.envelope-intro .letter-face {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(30px, 3.4vw, 44px) clamp(26px, 3.2vw, 46px) clamp(26px, 3vw, 38px);
+    border-radius: 6px;
+    background-color: var(--parchment);
+    background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 252, 240, 0.75) 0%, rgba(255, 252, 240, 0) 45%),
+        radial-gradient(ellipse at 86% 90%, rgba(150, 100, 40, 0.22) 0%, rgba(150, 100, 40, 0) 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0) 60%, rgba(120, 76, 30, 0.22) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    box-shadow:
+        inset 0 0 0 12px var(--parchment),
+        inset 0 0 0 13px #b48a3a,
+        inset 0 0 0 16px var(--parchment),
+        inset 0 0 0 17px rgba(180, 138, 58, 0.8),
+        0 18px 40px -14px rgba(50, 20, 10, 0.55);
+    color: var(--ink);
+    text-align: center;
+}
+
+.envelope-intro .letter-face--real {
+    opacity: 0;
+    animation: env-show 0.01s linear 3.1s forwards;
+}
+
+.envelope-intro .letter-fold {
+    animation: env-fade-out 0.01s linear 3.1s forwards;
+}
+
+.envelope-intro .letter-corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    background: var(--orn-corner) center / contain no-repeat;
+    pointer-events: none;
+}
+
+.envelope-intro .letter-corner--tl { top: 20px; left: 20px; }
+.envelope-intro .letter-corner--tr { top: 20px; right: 20px; transform: scaleX(-1); }
+.envelope-intro .letter-corner--bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+.envelope-intro .letter-corner--br { bottom: 20px; right: 20px; transform: scale(-1, -1); }
+
+.envelope-intro .letter-kicker {
+    margin: 0 0 14px;
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: #7a1d2d;
+}
+
+.envelope-intro .letter-zh {
+    margin: 0;
+    font-family: var(--zh-kai);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(21px, 2.1vw, 30px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: #5a1220;
+}
+
+.envelope-intro .letter-drop {
+    display: inline-block;
+    margin-right: 0.04em;
+    font-size: 1.7em;
+    line-height: 1;
+    vertical-align: -0.12em;
+    color: #7a1d2d;
+    text-shadow: 1px 1px 0 rgba(180, 138, 58, 0.55);
+}
+
+.envelope-intro .letter-fleuron {
+    width: 150px;
+    max-width: 70%;
+    height: 15px;
+    margin: 14px auto;
+    background: var(--orn-fleuron) center / contain no-repeat;
+}
+
+.envelope-intro .letter-ja {
+    margin: 0 0 8px;
+    font-family: var(--ja-serif);
+    font-size: clamp(16px, 1.45vw, 20px);
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+}
+
+.envelope-intro .letter-en {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.5;
+    color: #5a1220;
+}
+
+.envelope-intro .letter-en .letter-drop {
+    font-size: 1.9em;
+    vertical-align: -0.18em;
+}
+
+.envelope-intro .letter-enter {
+    margin-top: 22px;
+    padding: 9px 26px 8px;
+    border: 1px solid #b48a3a;
+    border-radius: 999px;
+    outline: 1px solid rgba(180, 138, 58, 0.55);
+    outline-offset: 3px;
+    background: #6d1626;
+    color: #fbf4e4;
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    cursor: pointer;
+    opacity: 0;
+    animation: env-show 0.4s ease 3.15s forwards;
+}
+
+.envelope-intro .letter-enter:hover {
+    background: #85202f;
+}
+
+.envelope-intro .letter-enter:focus-visible {
+    outline: 2px solid #b48a3a;
+    outline-offset: 4px;
+}
+
+.envelope-intro.is-closing {
+    pointer-events: none;
+}
+
+.envelope-intro.is-closing .envelope-intro__veil,
+.envelope-intro.is-closing .envelope-intro__stage {
+    animation: env-close 0.45s ease forwards;
+}
+
+@keyframes env-fade-in { to { opacity: 1; } }
+@keyframes env-fade-out { to { opacity: 0; } }
+@keyframes env-show { to { opacity: 1; } }
+@keyframes env-stage-in { to { opacity: 1; transform: none; } }
+@keyframes env-flap-open { to { transform: perspective(900px) rotateX(180deg); } }
+@keyframes env-seal-left { to { opacity: 0; transform: translate(-18px, 14px) rotate(-26deg); } }
+@keyframes env-seal-right { to { opacity: 0; transform: translate(18px, 16px) rotate(24deg); } }
+@keyframes env-letter-out {
+    0% { opacity: 0; transform: translateX(calc(-0.5 * var(--env-w) - var(--gap) - 0.25 * var(--letter-w))) scale(0.6); }
+    25% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes env-letter-unfold { to { transform: perspective(1400px) rotateY(0deg); } }
+@keyframes env-close { to { opacity: 0; transform: translateY(-12px) scale(0.985); } }
+
+/* narrow screens: the letter comes out below the envelope */
+@media (max-width: 720px) {
+    .envelope-intro {
+        --env-w: min(62vw, 240px);
+        --letter-w: min(90vw, 340px);
+        --gap: 18px;
+    }
+
+    .envelope-intro__stage {
+        grid-template-columns: var(--letter-w);
+        row-gap: var(--gap);
+        justify-items: center;
+    }
+
+    .envelope-intro .env {
+        grid-column: 1;
+    }
+
+    .envelope-intro .env-letter {
+        grid-row: 2;
+        grid-column: 1;
+        transform: translateY(-70%) scale(0.6);
+    }
+
+    @keyframes env-letter-out {
+        0% { opacity: 0; transform: translateY(-70%) scale(0.6); }
+        25% { opacity: 1; }
+        100% { opacity: 1; transform: none; }
+    }
+
+    .envelope-intro .letter-face {
+        padding: 28px 22px 24px;
+    }
+
+    .envelope-intro .letter-zh { font-size: 20px; letter-spacing: 0.02em; }
+    .envelope-intro .letter-ja { font-size: 14px; letter-spacing: 0.02em; }
+    .envelope-intro .letter-en { font-size: 16px; }
+
+    .envelope-intro .letter-corner {
+        width: 26px;
+        height: 26px;
+    }
+
+    .envelope-intro .letter-corner--tl { top: 18px; left: 18px; }
+    .envelope-intro .letter-corner--tr { top: 18px; right: 18px; }
+    .envelope-intro .letter-corner--bl { bottom: 18px; left: 18px; }
+    .envelope-intro .letter-corner--br { bottom: 18px; right: 18px; }
+}
+
+@media (max-height: 560px) and (max-width: 720px) {
+    .envelope-intro {
+        --env-w: min(40vw, 150px);
+    }
+}
+
+/* ---------- J. Fallback: no backdrop-filter, near-solid surfaces ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root,
+    :root[data-scheme="light"] {
+        --card-background: rgba(255, 255, 255, 0.95);
+        --card-background-solid: rgba(255, 255, 255, 0.95);
+        --glass-sidebar-bg: rgba(255, 255, 255, 0.94);
+        --glass-subtle-bg: rgba(255, 255, 255, 0.92);
+        --glass-chip-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    :root[data-scheme="dark"] {
+        --card-background: rgba(19, 22, 30, 0.95);
+        --card-background-solid: rgba(19, 22, 30, 0.95);
+        --glass-sidebar-bg: rgba(17, 20, 28, 0.94);
+        --glass-subtle-bg: rgba(17, 20, 28, 0.92);
+        --glass-chip-bg: rgba(8, 10, 16, 0.90);
+    }
+
+    .article-list--tile article.has-image .article-details {
+        background-color: rgba(18, 8, 12, 0.86) !important;
+    }
+}
+
+/* ---------- K. Reduced motion: the light stays, the drift stops; the intro shows its last frame ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #season-backdrop::after {
+        animation: none;
+        transform: none;
+    }
+
+    .envelope-intro *,
+    .envelope-intro {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+    }
+}
