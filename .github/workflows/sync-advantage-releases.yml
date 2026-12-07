@@ -1,0 +1,48 @@
+name: Sync advantage zip releases
+'on':
+  release:
+    types: [published, edited, deleted, released]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: advantage-releases-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -B -m unittest discover -s tools -p 'test_advantage*.py'
+      - run: node --test tools/advantage-vault.test.cjs
+      - name: Generate Releases snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/sync_advantage_releases.py --repo "$GITHUB_REPOSITORY" --manifest p/advantage/files.json --output "$RUNNER_TEMP/releases-cache.json"
+      - name: Commit snapshot and trigger Pages build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/releases-cache.json"
+          out=p/advantage/releases-cache.json
+          api="repos/$GITHUB_REPOSITORY/pages/builds"
+          if [[ -f "$out" ]] && jq -es '.[0].repo == .[1].repo and .[0].items == .[1].items' "$out" "$candidate" >/dev/null; then
+            echo 'Advantage release snapshot unchanged'
+            exit 0
+          fi
+          cp -- "$candidate" "$out"
+          git add -- "$out"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync advantage zip releases' -- "$out"
+          git push origin HEAD:refs/heads/main
+          gh api --method POST -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' "$api"
