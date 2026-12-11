@@ -15,7 +15,8 @@
 
 	var sessionSeason = '';
 	var canvas = null, ctx = null, width = 0, height = 0, dpr = 1;
-	var rafId = 0, lastTime = 0, sceneKey = '', schemeKey = '', paused = false;
+	var rafId = 0, lastTime = 0, lastDraw = 0, sceneKey = '', schemeKey = '', paused = false;
+	var FRAME_MS = 1000 / 30; // 限帧 30fps：dt 物理积分不变，143Hz 屏全屏绘制开销降至约 1/5
 	var particles = [], sprites = {}, fadeTimer = null, resizeTimer = null;
 
 	function byMonth(m) {
@@ -235,7 +236,9 @@
 
 	function tick(now) {
 		if (!canvas || !ctx || paused) { rafId = 0; return; }
-		if (!lastTime) lastTime = now;
+		if (!lastTime) { lastTime = now; lastDraw = 0; }
+		if (lastDraw && now - lastDraw < FRAME_MS - 1.5) { rafId = window.requestAnimationFrame(tick); return; } // -1.5ms 容差: 60Hz 下 2 帧间隔 33.33ms 恰好过门槛, 稳定 30fps 而非掉到 20fps
+		lastDraw = now;
 		var dt = Math.min(2.5, Math.max(0.25, (now - lastTime) / 16.6667));
 		lastTime = now;
 		ctx.clearRect(0, 0, width, height);
@@ -364,6 +367,7 @@
 		canvas = ctx = null;
 		particles = [];
 		lastTime = 0;
+		lastDraw = 0;
 	}
 
 	function applyScene(season, smooth) {
@@ -378,6 +382,7 @@
 			el.setAttribute('data-season', season);
 			particles = buildParticles(season, dark);
 			lastTime = 0;
+			lastDraw = 0;
 			if (!rafId && !paused) rafId = window.requestAnimationFrame(tick);
 			window.requestAnimationFrame(function () { if (canvas) canvas.style.opacity = '1'; });
 		};
@@ -420,6 +425,7 @@
 			if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
 		} else if (canvas && !isReduced() && !rafId) {
 			lastTime = 0;
+			lastDraw = 0;
 			rafId = window.requestAnimationFrame(tick);
 		}
 	});
