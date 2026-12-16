@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-cn" dir="ltr">
     <head><meta charset='utf-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持约 1 GB 以内文件分卷取用与 SHA-256 校验。">
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持 2 GB 以内文件直链取用与 SHA-256 校验。">
 <title>优势在我 · 归档藏阁</title>
 <link rel="icon" href="/iepl.github.io/favicon.ico">
 <link rel='canonical' href='https://kanatachika.github.io/iepl.github.io/p/advantage/'>
@@ -9,12 +9,12 @@
 <link rel="stylesheet" href="/iepl.github.io/scss/style.min.03118a908da6cd07094e2b3cb060a9d51134a6999a3cf8ebe590f477d3b51306.css">
 <link rel="stylesheet" href="./advantage.css">
 <meta property='og:title' content="优势在我 · 归档藏阁">
-<meta property='og:description' content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持约 1 GB 以内文件分卷取用与 SHA-256 校验。">
+<meta property='og:description' content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持 2 GB 以内文件直链取用与 SHA-256 校验。">
 <meta property='og:url' content='https://kanatachika.github.io/iepl.github.io/p/advantage/'>
 <meta property='og:site_name' content='tachika'>
 <meta property='og:type' content='article'><meta property='article:section' content='Page' />
 <meta name="twitter:title" content="优势在我 · 归档藏阁">
-<meta name="twitter:description" content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持约 1 GB 以内文件分卷取用与 SHA-256 校验。">
+<meta name="twitter:description" content="优势在我：大体积 ZIP 压缩包归档与直链下载，支持 2 GB 以内文件直链取用与 SHA-256 校验。">
     <link rel="shortcut icon" href="/iepl.github.io/favicon.ico" />
     <script src="/iepl.github.io/js/envelope.js" defer></script>
     </head>
@@ -214,14 +214,14 @@
 
         <section class="article-content advantage-content">
             <div class="advantage-intro">
-                <p>筹码在手，从容取用。这里收纳站主整理并封存的 ZIP 压缩归档（单卷支持约 1 GB 以内，依托 GitHub Releases 分发），点选即可直链下载，无需注册或登录。</p>
+                <p>筹码在手，从容取用。这里收纳站主整理并封存的 ZIP 压缩归档（单卷支持 2 GB 以内，依托 GitHub Releases 分发），点选即可直链下载，无需注册或登录。</p>
             </div>
 
             <section id="advantage-app" class="advantage-vault" data-repo="kanatachika/iepl.github.io" aria-labelledby="advantage-vault-title">
                 <div class="advantage-seal" aria-hidden="true">
                     <span>TACHIKA</span>
                     <strong>ZIP</strong>
-                    <small>≤ 1 GB</small>
+                    <small>≤ 2 GB</small>
                 </div>
 
                 <header class="advantage-vault-heading">
@@ -308,13 +308,13 @@
 
             <section class="advantage-afterword" aria-labelledby="advantage-afterword-title">
                 <h3 id="advantage-afterword-title">取卷须知</h3>
-                <p>大体积压缩包（数百 MB 至约 1 GB）受跨境链路影响偶有波动，建议直接点击下载，或点击卡片上的「复制直链」后粘贴至支持断点续传的下载工具（如 Motrix、IDM、aria2）。</p>
+                <p>大体积压缩包（数百 MB 至约 2 GB）受跨境链路影响偶有波动，建议直接点击下载，或点击卡片上的「复制直链」后粘贴至支持断点续传的下载工具（如 Motrix、IDM、aria2）。</p>
                 <p>若卡片附有 <code>SHA-256</code> 校验指纹，下载完毕后可在 Windows PowerShell 中执行 <code>Get-FileHash 文件名.zip -Algorithm SHA256</code> 核对文件完整无损。</p>
 
                 <details class="advantage-guide">
-                    <summary>站主上传与维护指引（支持 1 GB 以内 ZIP 文件）</summary>
+                    <summary>站主上传与维护指引（支持 2 GB 以内 ZIP 文件）</summary>
                     <div class="advantage-guide__body">
-                        <p>GitHub 普通 Git 仓库禁止直接提交超过 100 MB 的单文件，而 <strong>GitHub Releases</strong> 原生支持单文件最高 <strong>2 GB</strong> 且免费高速分发，最适合承载约 1 GB 以内的 ZIP 压缩包。</p>
+                        <p>GitHub 普通 Git 仓库禁止直接提交超过 100 MB 的单文件，而 <strong>GitHub Releases</strong> 原生支持单文件最高 <strong>2 GB</strong> 且免费高速分发，最适合承载大体积 ZIP 压缩包。</p>
                         <h4>方式一（推荐 · 零改代码自动上架）：通过 GitHub Releases 上传</h4>
                         <ol>
                             <li>打开仓库的 <a href="https://github.com/kanatachika/iepl.github.io/releases/new" target="_blank" rel="noopener noreferrer">新建 Release 页面</a>。</li>

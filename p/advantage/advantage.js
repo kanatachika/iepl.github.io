@@ -130,6 +130,12 @@
         }
     }
 
+    function normalizeProgress(value) {
+        if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+        var clamped = Math.min(100, Math.max(0, value));
+        return Math.round(clamped * 10) / 10;
+    }
+
     function normalizeManualItem(raw) {
         if (!raw || typeof raw !== 'object') return null;
         if (!isSafeHttpsUrl(raw.url)) return null;
@@ -158,6 +164,8 @@
             tags: cleanTags(raw.tags),
             mirrors: cleanMirrors(raw.mirrors),
             pinned: raw.pinned === true,
+            progress: normalizeProgress(raw.progress),
+            progressLabel: cleanString(raw.progressLabel) || '已完成进度',
             source: cleanString(raw.source) || '站内登记'
         };
     }
@@ -266,6 +274,8 @@
                     tags: cleanTags((manual.tags || []).concat(base.tags || [])),
                     mirrors: cleanMirrors((manual.mirrors || []).concat(base.mirrors || [])),
                     pinned: manual.pinned || base.pinned,
+                    progress: manual.progress !== null && manual.progress !== undefined ? manual.progress : (base.progress !== undefined ? base.progress : null),
+                    progressLabel: (manual.progress !== null && manual.progress !== undefined ? manual.progressLabel : base.progressLabel) || '已完成进度',
                     source: base.source
                 };
             } else {
@@ -552,6 +562,28 @@
         }
 
         body.appendChild(actions);
+
+        if (typeof item.progress === 'number' && Number.isFinite(item.progress)) {
+            var pct = normalizeProgress(item.progress);
+            var progLabel = cleanString(item.progressLabel) || '已完成进度';
+            var progWrap = makeEl('div', 'advantage-progress');
+            var progHead = makeEl('div', 'advantage-progress__head');
+            progHead.appendChild(makeEl('span', 'advantage-progress__label', progLabel));
+            progHead.appendChild(makeEl('strong', 'advantage-progress__value', pct + '%'));
+            var progTrack = makeEl('div', 'advantage-progress__track');
+            progTrack.setAttribute('role', 'progressbar');
+            progTrack.setAttribute('aria-label', progLabel);
+            progTrack.setAttribute('aria-valuemin', '0');
+            progTrack.setAttribute('aria-valuemax', '100');
+            progTrack.setAttribute('aria-valuenow', String(pct));
+            var progFill = makeEl('div', 'advantage-progress__fill');
+            progFill.style.width = pct + '%';
+            progTrack.appendChild(progFill);
+            progWrap.appendChild(progHead);
+            progWrap.appendChild(progTrack);
+            body.appendChild(progWrap);
+        }
+
         li.appendChild(idxCol);
         li.appendChild(body);
         return li;

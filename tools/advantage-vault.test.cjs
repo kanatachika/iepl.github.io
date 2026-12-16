@@ -138,6 +138,8 @@ test('mergeArchiveItems deduplicates snapshot + live API and enriches with manua
       url,
       tags: ['完整包'],
       pinned: true,
+      progress: 11,
+      progressLabel: '已完成进度',
       mirrors: [{ label: '备用线路', url: 'https://mirror.example.com/advantage-pack.zip' }]
     })
   ];
@@ -147,6 +149,8 @@ test('mergeArchiveItems deduplicates snapshot + live API and enriches with manua
   assert.equal(merged[0].title, '精编中文包名');
   assert.equal(merged[0].downloads, 55);
   assert.equal(merged[0].pinned, true);
+  assert.equal(merged[0].progress, 11);
+  assert.equal(merged[0].progressLabel, '已完成进度');
   assert.deepEqual(merged[0].tags, ['完整包']);
   assert.equal(merged[0].mirrors.length, 1);
 });

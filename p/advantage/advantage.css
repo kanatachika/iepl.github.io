@@ -669,6 +669,65 @@ html[data-scheme="light"] .advantage-page .advantage-badge--pinned {
     border-color: var(--accent-color);
 }
 
+/* 归档卡片下载按钮下方的完成进度条 */
+.advantage-page .advantage-progress {
+    margin-top: 0.6rem;
+    padding: 1rem 1.3rem 1.15rem;
+    border-radius: 12px;
+    background: var(--card-background-solid);
+    border: 1px solid var(--gold-faint);
+}
+
+.advantage-page .advantage-progress__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+}
+
+.advantage-page .advantage-progress__label {
+    font-family: var(--font-body);
+    font-size: 1.36rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--card-text-color-secondary);
+}
+
+.advantage-page .advantage-progress__value {
+    font-family: var(--font-display);
+    font-size: 1.72rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-color);
+    font-variant-numeric: lining-nums;
+}
+
+.advantage-page .advantage-progress__track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--gold-faint);
+    overflow: hidden;
+}
+
+html[data-scheme="dark"] .advantage-page .advantage-progress__track {
+    background: rgba(6, 8, 14, 0.56);
+}
+
+.advantage-page .advantage-progress__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-color) 0%, #9f2d40 68%, var(--gold) 100%);
+    box-shadow: 0 0 10px -2px var(--gold-rule);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-scheme="dark"] .advantage-page .advantage-progress__fill {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--accent-color-darker) 100%);
+}
+
 /* 空状态牌匾：沉静典雅的巴洛克藏阁等待态 */
 .advantage-page .advantage-empty {
     position: relative;
@@ -855,6 +914,7 @@ html.is-theme-switching .advantage-page .advantage-seal,
 html.is-theme-switching .advantage-page .advantage-intro,
 html.is-theme-switching .advantage-page .advantage-status,
 html.is-theme-switching .advantage-page .advantage-card,
+html.is-theme-switching .advantage-page .advantage-progress,
 html.is-theme-switching .advantage-page .advantage-empty,
 html.is-theme-switching .advantage-page .advantage-guide {
     transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
@@ -931,6 +991,7 @@ html.is-theme-switching .advantage-page .advantage-guide {
     .advantage-page .advantage-btn-primary,
     .advantage-page .advantage-btn-secondary,
     .advantage-page .advantage-btn-link,
+    .advantage-page .advantage-progress__fill,
     .advantage-page .advantage-pill-btn.is-spinning svg {
         transition: none !important;
         animation: none !important;
