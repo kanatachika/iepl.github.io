@@ -1,19 +1,19 @@
 {
   "repo": "kanatachika/iepl.github.io",
-  "syncedAt": "2026-12-16T12:30:23Z",
+  "syncedAt": "2026-12-19T01:45:00Z",
   "items": [
     {
-      "id": "gh-890364039",
-      "title": "优势在我 Win64 EasyTier 联机整合包 (20261216)",
-      "filename": "YouShiZaiWo_Win64_EasyTier_20261216.zip",
-      "url": "https://github.com/kanatachika/iepl.github.io/releases/download/advantage-20261216/YouShiZaiWo_Win64_EasyTier_20261216.zip",
-      "releaseUrl": "https://github.com/kanatachika/iepl.github.io/releases/tag/advantage-20261216",
-      "version": "advantage-20261216",
-      "sizeBytes": 1411704780,
-      "updatedAt": "2026-12-16T12:30:20Z",
+      "id": "gh-903934562",
+      "title": "优势在我 Win64 EasyTier 联机整合包 (20261219)",
+      "filename": "YouShiZaiWo_Win64_EasyTier_20261219.zip",
+      "url": "https://github.com/kanatachika/iepl.github.io/releases/download/advantage-20261219/YouShiZaiWo_Win64_EasyTier_20261219.zip",
+      "releaseUrl": "https://github.com/kanatachika/iepl.github.io/releases/tag/advantage-20261219",
+      "version": "advantage-20261219",
+      "sizeBytes": 655799970,
+      "updatedAt": "2026-12-19T01:43:00Z",
       "downloads": 0,
-      "sha256": "4f33f5e9c9ec7fecb2f6866762f6ab8d3883b358c71f86ccdebf5adcf8239916",
-      "description": "Windows 64 位 EasyTier 联机整合包（2026-12-16 构建，解压即用，已完成进度 11%）。",
+      "sha256": "1e6e51c5df4b6b00516a47f2a2f2e27300d72637ab8234f8871eecb3888135f4",
+      "description": "Windows 64 位 EasyTier 联机整合包（2026-12-19 构建 · 房间码联机，解压即用，已完成进度 11%）。",
       "tags": [],
       "source": "GitHub Releases"
     }
