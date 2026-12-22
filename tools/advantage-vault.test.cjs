@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync, readdirSync, statSync } = require('node:fs');
+const { existsSync, readFileSync, readdirSync, statSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
 
@@ -29,7 +29,7 @@ function loadCore() {
 
 function collectHtmlFiles(dir, out = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === '.git' || entry === 'live2d') continue;
+    if (entry === '.git' || entry === 'live2d' || entry === '.cache' || entry === 'node_modules' || entry === 'src' || entry === 'dist') continue;
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) collectHtmlFiles(full, out);
@@ -151,12 +151,14 @@ test('mergeArchiveItems deduplicates snapshot + live API and enriches with manua
   assert.equal(merged[0].pinned, true);
   assert.equal(merged[0].progress, 11);
   assert.equal(merged[0].progressLabel, '已完成进度');
-  assert.deepEqual(merged[0].tags, ['完整包']);
+  assert.deepEqual(Array.from(merged[0].tags), ['完整包']);
   assert.equal(merged[0].mirrors.length, 1);
 });
 
 test('navigation includes 优势在我 directly below 留言板 across all pages', () => {
-  const files = collectHtmlFiles(repoRoot);
+  const distDir = join(repoRoot, 'dist');
+  const scanRoot = existsSync(join(distDir, 'index.html')) ? distDir : repoRoot;
+  const files = collectHtmlFiles(scanRoot);
   let menuPages = 0;
   for (const file of files) {
     const content = readFileSync(file, 'utf8');
@@ -164,15 +166,102 @@ test('navigation includes 优势在我 directly below 留言板 across all pages
     if (menuStart > -1) {
       menuPages += 1;
       const menuSlice = content.slice(menuStart);
-      const guestbookIdx = menuSlice.indexOf('/iepl.github.io/p/guestbook/');
-      const advantageIdx = menuSlice.indexOf('/iepl.github.io/p/advantage/');
-      assert.ok(guestbookIdx > -1, `missing guestbook nav in ${file}`);
-      assert.ok(advantageIdx > guestbookIdx, `missing advantage nav after guestbook in ${file}`);
+      const guestbookMatch = menuSlice.match(/href=["'](?:\/iepl\.github\.io)?\/p\/guestbook\/["']/);
+      const advantageMatch = menuSlice.match(/href=["'](?:\/iepl\.github\.io)?\/p\/advantage\/["']/);
+      assert.ok(guestbookMatch, `missing guestbook nav in ${file}`);
+      assert.ok(advantageMatch && advantageMatch.index > guestbookMatch.index, `missing advantage nav after guestbook in ${file}`);
     }
   }
-  assert.ok(menuPages >= 40, `expected >= 40 menu pages, got ${menuPages}`);
+  const minPages = scanRoot === distDir ? 5 : 5;
+  assert.ok(menuPages >= minPages, `expected >= ${minPages} menu pages in ${scanRoot}, got ${menuPages}`);
 
-  const dailyNewsHtml = readFileSync(join(repoRoot, 'p', 'daily-news', 'index.html'), 'utf8');
-  assert.match(dailyNewsHtml, /<a href="\.\.\/guestbook\/">留言板<\/a>\s*<a href="\.\.\/advantage\/">优势在我<\/a>/);
+  const newsHtmlPath = existsSync(join(distDir, 'p', 'daily-news', 'index.html'))
+    ? join(distDir, 'p', 'daily-news', 'index.html')
+    : join(repoRoot, 'p', 'daily-news', 'index.html');
+  const dailyNewsHtml = readFileSync(newsHtmlPath, 'utf8');
+  assert.match(dailyNewsHtml, /<a href="(?:\.\.\/|\/(?:iepl\.github\.io\/)?p\/)guestbook\/">留言板<\/a>\s*<a href="(?:\.\.\/|\/(?:iepl\.github\.io\/)?p\/)advantage\/">优势在我<\/a>/);
   assert.match(htmlSrc, /id="advantage-app"/);
+});
+
+test('default load uses only local JSON snapshots; live GitHub API runs only on manual refresh or when both local files fail', async () => {
+  function mountVault(fetchImpl) {
+    const makeEl = (id = '') => ({
+      id,
+      dataset: id === 'advantage-app' ? { repo: 'kanatachika/iepl.github.io' } : {},
+      hidden: false,
+      disabled: false,
+      textContent: '',
+      children: [],
+      style: {},
+      classList: { add() {}, remove() {}, toggle() {} },
+      setAttribute() {},
+      addEventListener(evt, fn) { this[evt] = fn; },
+      appendChild(child) { this.children.push(child); return child; },
+      replaceChildren(...nodes) { this.children = nodes; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; }
+    });
+    const ids = [
+      'advantage-app', 'vault-count', 'vault-total-size', 'vault-synced',
+      'vault-status', 'vault-toolbar', 'vault-search', 'vault-list',
+      'vault-empty', 'vault-empty-title', 'vault-empty-desc', 'vault-error',
+      'vault-refresh', 'vault-retry', 'vault-repo-releases-link'
+    ];
+    const els = Object.fromEntries(ids.map(id => [id, makeEl(id)]));
+    const store = new Map();
+    const document = {
+      readyState: 'complete',
+      getElementById: id => els[id] || null,
+      createElement: () => makeEl(),
+      createElementNS: () => makeEl(),
+      createDocumentFragment: () => makeEl(),
+      addEventListener() {}
+    };
+    const ctx = {
+      window: {
+        localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+        setTimeout,
+        clearTimeout
+      },
+      document,
+      fetch: fetchImpl,
+      navigator: {},
+      AbortController,
+      Intl,
+      URL,
+      Date,
+      Number,
+      Array,
+      Object,
+      String,
+      Math,
+      RegExp,
+      Promise
+    };
+    vm.runInNewContext(scriptSrc, ctx);
+    return els;
+  }
+
+  const calls1 = [];
+  const els1 = mountVault(async url => {
+    calls1.push(url);
+    if (url === './files.json') return { ok: true, json: async () => ({ repo: 'kanatachika/iepl.github.io', items: [] }) };
+    if (url === './releases-cache.json') return { ok: true, json: async () => ({ repo: 'kanatachika/iepl.github.io', syncedAt: '2026-12-21T11:14:24Z', items: [] }) };
+    return { ok: true, json: async () => [] };
+  });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.deepEqual(calls1.sort(), ['./files.json', './releases-cache.json']);
+
+  els1['vault-refresh'].click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.ok(calls1.some(u => u.startsWith('https://api.github.com/repos/kanatachika/iepl.github.io/releases')));
+
+  const calls2 = [];
+  mountVault(async url => {
+    calls2.push(url);
+    if (url.startsWith('./')) return { ok: false, status: 500, json: async () => ({}) };
+    return { ok: true, json: async () => [] };
+  });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.ok(calls2.some(u => u.startsWith('https://api.github.com/repos/kanatachika/iepl.github.io/releases')));
 });

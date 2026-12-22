@@ -1,0 +1,291 @@
+/* ==========================================================================
+   tachika Live2D (Rice) — Compact Gilded Renaissance Dock
+   - Strictly <=210px wide on desktop bottom-right so it NEVER overlaps
+     the right sidebar Tag Cloud at 1280x712.
+   - Styles both #waifu-toggle and .waifu-badge collapsed medallion pill.
+   ========================================================================== */
+
+#waifu {
+    position: fixed;
+    right: 6px;
+    bottom: 0;
+    margin-bottom: 0;
+    line-height: 0;
+    z-index: 50;
+    pointer-events: none;
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease;
+}
+
+#waifu.waifu-entering {
+    opacity: 0;
+    transform: translateY(28px);
+}
+
+#waifu.waifu-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(18px) !important;
+}
+
+#waifu.waifu-dragging {
+    transition: none !important;
+}
+
+#live2d {
+    display: block;
+    position: relative;
+    width: 196px;
+    height: 196px;
+    cursor: grab;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#live2d:active {
+    cursor: grabbing;
+}
+
+#waifu-tips {
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 68px;
+    width: 204px;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background-color: var(--glass-sidebar-bg, rgba(245, 238, 223, 0.94));
+    border: 1px solid var(--gold-rule, rgba(180, 138, 58, 0.68));
+    box-shadow: var(--glass-shadow, 0 12px 28px rgba(24, 16, 18, 0.24));
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    color: var(--card-text-color-main, #241216);
+    font-family: var(--font-body, Georgia, serif);
+    font-size: 13px;
+    line-height: 1.46;
+    word-break: break-word;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    z-index: 3;
+}
+
+#waifu-tips.waifu-tips-active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#waifu-tips span {
+    color: var(--accent-color, #7a1d2d);
+    font-weight: 700;
+}
+
+#waifu-tool {
+    position: absolute;
+    right: 4px;
+    top: 12px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 0.22s ease;
+}
+
+@media (min-width: 768px) and (max-height: 780px) {
+    #live2d {
+        width: 146px;
+        height: 146px;
+    }
+
+    #waifu-tips {
+        bottom: 66px;
+        width: 210px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+    }
+
+    #waifu-tool {
+        right: 2px;
+        top: 6px;
+        gap: 3px;
+    }
+
+    #waifu-tool .waifu-tool-btn {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+#waifu:hover #waifu-tool,
+#live2d:hover + #waifu-tool,
+#waifu-tool:hover,
+#waifu-tool:focus-within {
+    opacity: 1;
+}
+
+#waifu.waifu-hidden #waifu-tool {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#waifu-tool .waifu-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--gold-rule, rgba(180, 138, 58, 0.65));
+    background-color: var(--card-background-solid, #f4ecdc);
+    color: var(--card-text-color-secondary, #4a2a31);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+#waifu-tool .waifu-tool-btn:hover {
+    background-color: var(--accent-color, #7a1d2d);
+    color: var(--accent-color-text, #f8f1e4);
+    transform: scale(1.08);
+}
+
+#waifu-tool .waifu-tool-btn:focus-visible,
+#waifu-toggle:focus-visible,
+.waifu-badge:focus-visible {
+    outline: 2px solid var(--gold-leaf, #c9a45a);
+    outline-offset: 2px;
+}
+
+#waifu-tool .waifu-tool-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    pointer-events: none;
+}
+
+/* Collapsed gilded medallion pill (#waifu-toggle / .waifu-badge) */
+#waifu-toggle,
+.waifu-badge {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--gold-rule, rgba(180, 138, 58, 0.72));
+    background-color: var(--glass-sidebar-bg, rgba(245, 238, 223, 0.92));
+    color: var(--accent-color, #7a1d2d);
+    font-family: var(--font-caps, "Playfair Display", serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    box-shadow: var(--glass-shadow, 0 8px 22px rgba(24, 16, 18, 0.22));
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    cursor: pointer;
+    user-select: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.94);
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+#waifu-toggle.waifu-toggle-active,
+.waifu-badge.waifu-toggle-active,
+.waifu-badge.is-visible,
+.waifu-badge:not(.waifu-hidden) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.waifu-badge.waifu-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+#waifu-toggle:hover,
+.waifu-badge:hover {
+    background-color: var(--accent-color, #7a1d2d);
+    color: var(--accent-color-text, #f8f1e4);
+}
+
+#waifu-toggle svg,
+.waifu-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #waifu-tips,
+    #waifu-toggle,
+    .waifu-badge {
+        background-color: var(--card-background-solid, #f4ecdc);
+    }
+}
+
+@media (max-width: 767.98px) {
+    #waifu { right: 4px; margin-bottom: -4px; }
+    #live2d { width: 148px; height: 148px; }
+    #waifu-tips {
+        right: 12px;
+        bottom: 118px;
+        width: 152px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        background-color: var(--card-background-solid, #f4ecdc);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    #waifu-tool { right: 2px; top: 4px; opacity: 0.92; }
+    #waifu-tool .waifu-tool-btn { width: 24px; height: 24px; }
+    #waifu-toggle,
+    .waifu-badge {
+        right: 16px;
+        bottom: 16px;
+        height: 34px;
+        padding: 0 12px;
+        font-size: 12px;
+        background-color: var(--card-background-solid, #f4ecdc);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (hover: none) {
+    #waifu-tool { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #waifu,
+    #waifu-tips,
+    #waifu-tool,
+    #waifu-tool .waifu-tool-btn,
+    #waifu-toggle,
+    .waifu-badge {
+        transition: none !important;
+    }
+}

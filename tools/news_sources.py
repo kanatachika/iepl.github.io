@@ -202,14 +202,22 @@ def _report(row, now):
     urls = dict.fromkeys(urljoin(row['url'], path) for path in article.photos)
     for url in [u for u in urls if photo_url(source, u)][:2]:
         try:
-            return [row | dict(summary=summary, image=snapshot(source, url), image_source=url)]
+            photo = snapshot(source, url)
+            return [row | dict(
+                summary=summary,
+                image=f'./media/{photo.sha256}.webp',
+                image_width=photo.width,
+                image_height=photo.height,
+                image_bytes=photo.data,
+                image_source=url,
+            )]
         except ERRORS:
             continue
     return []
 
 
 def collect(now):
-    """Return only reports with a decoded, locally embeddable article photo."""
+    """Return only reports with a decoded, locally stored WebP article photo."""
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError('now must be timezone-aware')
     now = now.astimezone(BJ)

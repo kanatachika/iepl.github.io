@@ -1,7 +1,8 @@
 """Fetch only publisher-owned assets; keep normalized pixels, never publisher metadata."""
-import base64
+import hashlib
 from io import BytesIO
 import re
+from typing import NamedTuple
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -19,6 +20,14 @@ PHOTO_PATHS = {
 UNSUITABLE = re.compile(r'logo|default|qrcode|qr[-_]?code|erweima|favicon|placeholder|video|poster|banner|advert|二维码|扫一扫|广告|视频截图|视频封面|AI生成', re.I)
 MAX_INPUT = 4 * 1024 * 1024
 MAX_OUTPUT = 120 * 1024
+MAX_DIMENSION = 640
+
+
+class NormalizedImage(NamedTuple):
+    data: bytes
+    sha256: str
+    width: int
+    height: int
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -60,13 +69,15 @@ def normalize(raw):
             raise ValueError('ineligible photo dimensions')
         original.load()  # Identify by bytes and decode every scanline before use.
         img = ImageOps.exif_transpose(original).convert('RGB')
-        img.thumbnail((640, 640), Image.Resampling.LANCZOS)
+        img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.Resampling.LANCZOS)
         img.info.clear()
-        for quality in (82, 68, 50, 36):
+        for quality in (75, 65, 50, 36):
             dest = BytesIO()
-            img.save(dest, 'JPEG', quality=quality, optimize=True)
+            img.save(dest, 'WEBP', quality=quality, method=6)
             if dest.tell() <= MAX_OUTPUT:
-                return 'data:image/jpeg;base64,' + base64.b64encode(dest.getvalue()).decode('ascii')
+                data = dest.getvalue()
+                digest = hashlib.sha256(data).hexdigest()[:12]
+                return NormalizedImage(data=data, sha256=digest, width=img.width, height=img.height)
     raise ValueError('oversize normalized photo')
 
 

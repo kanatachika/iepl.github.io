@@ -1,0 +1,5 @@
+# Cloudflare Pages root-path mode compatibility redirects.
+# GitHub Pages subpath (/iepl.github.io/*) deploys via `python3 build.py --base-path /iepl.github.io/`.
+# Cloudflare Pages root domain (/) deploys via `python3 build.py --base-path /`, so map legacy
+# subpath links cleanly to root without introducing trailing-slash redirect loops.
+/iepl.github.io/*  /:splat  301

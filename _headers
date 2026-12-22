@@ -1,0 +1,41 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/live2d/Resources/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: public, max-age=60, must-revalidate
+
+/*/
+  Cache-Control: public, max-age=60, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=60, must-revalidate
+
+/p/daily-news/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+
+/p/daily-news/edition.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/p/daily-news/preview.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/p/daily-news/media/*
+  Cache-Control: public, max-age=86400, immutable
+
+/p/advantage/releases-cache.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/p/advantage/files.json
+  Cache-Control: public, max-age=60, must-revalidate

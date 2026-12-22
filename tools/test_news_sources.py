@@ -1,4 +1,4 @@
-import base64
+import hashlib
 from io import BytesIO
 import json
 import os
@@ -61,15 +61,36 @@ class SourceTests(unittest.TestCase):
             report, = ns._report(row, self.now)
         fetch.assert_called_once_with(src, ni.MAX_INPUT, image=True)
         self.assertEqual((report['image_source'], report['summary']), (src, s))
-        raw = base64.b64decode(report['image'].removeprefix('data:image/jpeg;base64,'), validate=True)
+        raw = report['image_bytes']
+        digest = hashlib.sha256(raw).hexdigest()[:12]
+        self.assertEqual(report['image'], f'./media/{digest}.webp')
         self.assertLessEqual(len(raw), 120*1024)
         with Image.open(BytesIO(raw)) as photo:
             photo.load()
-            self.assertEqual((photo.format, max(photo.size)), ('JPEG', 640))
+            self.assertEqual((photo.format, max(photo.size)), ('WEBP', 640))
+            self.assertEqual((report['image_width'], report['image_height']), photo.size)
         nested = body.replace(f'<img src="{src}">', '').replace('<video ', '<div class="video-player"><video ').replace('</video>', '</video></div>')
         with patch.object(ns, '_get', return_value=nested), patch.object(ni, '_read') as fetch:
             self.assertEqual(ns._report(dict(row, card=src), self.now), [])
             fetch.assert_not_called()
+
+    def test_normalize_deduplicates_and_strips_exif(self):
+        buf1 = BytesIO()
+        buf2 = BytesIO()
+        im = Image.new('RGB', (800, 400), 'teal')
+        exif = im.getexif()
+        exif[274] = 1
+        exif[305] = 'SecretCameraModel'
+        im.save(buf1, 'JPEG', exif=exif)
+        im.save(buf2, 'JPEG')
+        n1 = ni.normalize(buf1.getvalue())
+        n2 = ni.normalize(buf2.getvalue())
+        self.assertEqual(n1.sha256, n2.sha256)
+        self.assertEqual(n1.data, n2.data)
+        self.assertEqual((n1.width, n1.height), (640, 320))
+        with Image.open(BytesIO(n1.data)) as out:
+            self.assertEqual(out.format, 'WEBP')
+            self.assertEqual(len(out.getexif()), 0)
 
     def test_no_broken_or_oversize_photos(self):
         for raw in (b'\xff\xd8bogus', b'x' * (ni.MAX_INPUT + 1)):
@@ -103,12 +124,13 @@ class SourceTests(unittest.TestCase):
         for row in rows:
             self.assertTrue(ni.photo_url(row['source'], row['image_source']))
             self.assertEqual(ns._summary(row['title'], [row['summary']]), row['summary'])
-            self.assertTrue(row['image'].startswith('data:image/jpeg;base64,'))
-            raw = base64.b64decode(row['image'].split(',')[1], validate=True)
+            raw = row['image_bytes']
+            digest = hashlib.sha256(raw).hexdigest()[:12]
+            self.assertEqual(row['image'], f'./media/{digest}.webp')
             self.assertLessEqual(len(raw), ni.MAX_OUTPUT)
             with Image.open(BytesIO(raw)) as photo:
                 photo.load()
-                self.assertEqual(photo.format, 'JPEG')
+                self.assertEqual(photo.format, 'WEBP')
                 self.assertLessEqual(max(photo.size), 640)
 
     def test_rolling_order_never_becomes_rank(self):

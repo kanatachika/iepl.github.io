@@ -4,6 +4,7 @@
   const root = document.documentElement;
   const SEASON_KEY = 'TachikaSeason';
   const SCHEME_KEY = 'StackColorScheme';
+  const SOUND_KEY = 'TachikaSound';
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   const SEASON_LABELS = {
     spring: '春',
@@ -12,14 +13,15 @@
     winter: '冬'
   };
   const SEASON_NAMES = {
-    spring: '春 · 绯桃',
-    summer: '夏 · 竹青',
-    autumn: '秋 · 丹枫',
-    winter: '冬 · 霁青'
+    spring: '芙洛拉 · 春',
+    summer: '阿波罗 · 夏',
+    autumn: '狄俄尼索斯 · 秋',
+    winter: '海波利亚 · 冬'
   };
 
   const seasonBtn = document.getElementById('news-season-toggle');
   const schemeBtn = document.getElementById('news-scheme-toggle');
+  const soundBtn = document.getElementById('news-sound-toggle');
   const filterBtns = Array.from(document.querySelectorAll('.news-filter-btn[data-filter]'));
   const sectionsEl = document.getElementById('sections');
   const progressEl = document.getElementById('news-progress');
@@ -121,7 +123,32 @@
     } catch {}
   }
 
-  /* 1. 四季与明暗初始化及交互 */
+  function syncSoundUI(sound) {
+    if (!soundBtn) return;
+    const isOn = sound === 'on';
+    const labelEl = soundBtn.querySelector('.news-sound-label');
+    if (labelEl) labelEl.textContent = '音韵';
+    soundBtn.classList.toggle('is-sound-on', isOn);
+    const desc = isOn ? '关闭音韵音效（当前：开启）' : '开启音韵音效（当前：静音）';
+    soundBtn.setAttribute('aria-pressed', String(isOn));
+    soundBtn.setAttribute('aria-label', desc);
+    soundBtn.setAttribute('title', desc);
+  }
+
+  function applySound(sound, persist, playConfirm) {
+    const next = sound === 'on' ? 'on' : 'off';
+    root.dataset.sound = next;
+    if (persist) writeStorage(SOUND_KEY, next);
+    syncSoundUI(next);
+    try {
+      window.dispatchEvent(new CustomEvent('tachika:soundchange', { detail: { sound: next } }));
+    } catch {}
+    if (next === 'on' && playConfirm && window.TachikaFX && typeof window.TachikaFX.play === 'function') {
+      window.TachikaFX.play('chord');
+    }
+  }
+
+  /* 1. 四季、明暗与音韵初始化及交互 */
   const initialSeason = resolveSeason();
   root.dataset.season = initialSeason;
   syncSeasonUI(initialSeason);
@@ -129,6 +156,10 @@
   const initialScheme = resolveScheme(readStorage(SCHEME_KEY));
   root.dataset.scheme = initialScheme;
   syncSchemeUI(initialScheme);
+
+  const initialSound = readStorage(SOUND_KEY) === 'on' ? 'on' : 'off';
+  root.dataset.sound = initialSound;
+  syncSoundUI(initialSound);
 
   if (seasonBtn) {
     seasonBtn.addEventListener('click', () => {
@@ -147,11 +178,20 @@
     });
   }
 
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      const cur = root.dataset.sound === 'on' ? 'on' : 'off';
+      applySound(cur === 'on' ? 'off' : 'on', true, true);
+    });
+  }
+
   window.addEventListener('storage', event => {
     if (event.key === SEASON_KEY && isValidSeason(event.newValue)) {
       applySeason(event.newValue, false, false);
     } else if (event.key === SCHEME_KEY) {
       applyScheme(resolveScheme(event.newValue), false, false);
+    } else if (event.key === SOUND_KEY) {
+      applySound(event.newValue === 'on' ? 'on' : 'off', false, false);
     }
   });
 

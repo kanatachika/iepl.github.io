@@ -1,0 +1,115 @@
+<div class="advantage-intro">
+                <p>筹码在手，从容取用。这里收纳站主整理并封存的 ZIP 压缩归档（单卷支持 2 GB 以内，依托 GitHub Releases 分发），点选即可直链下载，无需注册或登录。</p>
+            </div>
+
+            <section id="advantage-app" class="advantage-vault" data-repo="kanatachika/iepl.github.io" aria-labelledby="advantage-vault-title">
+                <div class="advantage-seal" aria-hidden="true">
+                    <span>TACHIKA</span>
+                    <strong>ZIP</strong>
+                    <small>≤ 2 GB</small>
+                </div>
+
+                <header class="advantage-vault-heading">
+                    <p class="advantage-kicker">ARCHIVE VAULT · 档案封存</p>
+                    <h3 id="advantage-vault-title">可下载归档名录</h3>
+                    <p class="advantage-rule">站主发布的新卷会自动汇入下方名录；大体积文件可直接点击下载，也可一键复制 HTTPS 直链交由支持断点续传的下载工具拉取。</p>
+                </header>
+
+                <div class="advantage-ledger">
+                    <ul class="advantage-stats" aria-label="藏阁统计">
+                        <li>
+                            <span class="stat-label">收录卷数</span>
+                            <strong id="vault-count" class="stat-value">0 卷</strong>
+                        </li>
+                        <li>
+                            <span class="stat-label">总计体积</span>
+                            <strong id="vault-total-size" class="stat-value">—</strong>
+                        </li>
+                        <li>
+                            <span class="stat-label">最近核对</span>
+                            <strong id="vault-synced" class="stat-value">读取中…</strong>
+                        </li>
+                    </ul>
+                    <button id="vault-refresh" class="advantage-pill-btn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+                            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+                        </svg>
+                        <span>刷新名录</span>
+                    </button>
+                </div>
+
+                <div id="vault-toolbar" class="advantage-toolbar" hidden>
+                    <label class="advantage-search-wrap" aria-label="检索归档">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7" />
+                            <line x1="21" y1="21" x2="15" y2="15" />
+                        </svg>
+                        <input id="vault-search" class="advantage-search-input" type="search" placeholder="按文件名、标题或标签检索…" autocomplete="off" />
+                    </label>
+                    <div class="advantage-sort-group" role="group" aria-label="排序方式">
+                        <button class="advantage-sort-btn" type="button" data-sort="latest" aria-pressed="true">最新</button>
+                        <button class="advantage-sort-btn" type="button" data-sort="size" aria-pressed="false">体积</button>
+                        <button class="advantage-sort-btn" type="button" data-sort="name" aria-pressed="false">名称</button>
+                    </div>
+                </div>
+
+                <p id="vault-status" class="advantage-status" role="status" aria-live="polite" hidden></p>
+
+                <ol id="vault-list" class="advantage-list" hidden></ol>
+
+                <div id="vault-empty" class="advantage-empty" hidden>
+                    <div class="advantage-empty__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="4" rx="2" />
+                            <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+                            <line x1="10" y1="12" x2="14" y2="12" />
+                        </svg>
+                    </div>
+                    <h4 id="vault-empty-title" class="advantage-empty__title">档案阁静候封存</h4>
+                    <div class="advantage-empty__fleuron" aria-hidden="true"></div>
+                    <p id="vault-empty-desc" class="advantage-empty__desc">当前尚未上架可下载的 ZIP 文件。待站主上传压缩包后，此处会自动陈列文件体积、更新日期与直链下载入口。</p>
+                    <div class="advantage-empty__actions">
+                        <a id="vault-repo-releases-link" class="advantage-btn-link" href="https://github.com/kanatachika/iepl.github.io/releases" target="_blank" rel="noopener noreferrer">
+                            <span>查看仓库 Releases</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M11 7h-5a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-5" />
+                                <line x1="10" y1="14" x2="20" y2="4" />
+                                <polyline points="15 4 20 4 20 9" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="vault-error" class="advantage-error" role="alert" hidden>
+                    <p>归档名录暂未能载入，请检查网络连接后重试。</p>
+                    <button id="vault-retry" class="advantage-pill-btn" type="button">重新读取</button>
+                </div>
+
+                <noscript>
+                    <p class="advantage-status">需要启用 JavaScript 才能自动读取归档名录；你也可以直接前往 <a href="https://github.com/kanatachika/iepl.github.io/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 获取压缩包。</p>
+                </noscript>
+            </section>
+
+            <section class="advantage-afterword" aria-labelledby="advantage-afterword-title">
+                <h3 id="advantage-afterword-title">取卷须知</h3>
+                <p>大体积压缩包（数百 MB 至约 2 GB）受跨境链路影响偶有波动，建议直接点击下载，或点击卡片上的「复制直链」后粘贴至支持断点续传的下载工具（如 Motrix、IDM、aria2）。</p>
+                <p>若卡片附有 <code>SHA-256</code> 校验指纹，下载完毕后可在 Windows PowerShell 中执行 <code>Get-FileHash 文件名.zip -Algorithm SHA256</code> 核对文件完整无损。</p>
+
+                <details class="advantage-guide">
+                    <summary>站主上传与维护指引（支持 2 GB 以内 ZIP 文件）</summary>
+                    <div class="advantage-guide__body">
+                        <p>GitHub 普通 Git 仓库禁止直接提交超过 100 MB 的单文件，而 <strong>GitHub Releases</strong> 原生支持单文件最高 <strong>2 GB</strong> 且免费高速分发，最适合承载大体积 ZIP 压缩包。</p>
+                        <h4>方式一（推荐 · 零改代码自动上架）：通过 GitHub Releases 上传</h4>
+                        <ol>
+                            <li>打开仓库的 <a href="https://github.com/kanatachika/iepl.github.io/releases/new" target="_blank" rel="noopener noreferrer">新建 Release 页面</a>。</li>
+                            <li>新建或选择一个标签（如 <code>v1.0</code> 或 <code>advantage-2026</code>），填写标题与压缩包说明。</li>
+                            <li>将准备好的 <code>.zip</code> 文件（单个最高 2 GB）直接拖入页面下方的 <strong>Attach binaries</strong> 上传框并等待传完。</li>
+                            <li>点击 <strong>Publish release</strong>。仓库内的同步工作流会自动刷新同源快照，页面也会实时拉取，无需修改任何网页代码即可在此处显示下载卡片。</li>
+                        </ol>
+                        <h4>方式二（外链 / 备用镜像 / 定制文案）：编辑 <code>p/advantage/files.json</code></h4>
+                        <p>若需挂载 Cloudflare R2、对象存储、网盘直链，或为已发布的 Release 补充中文标题、标签、置顶与备用下载线路，可直接编辑仓库中的 <code>p/advantage/files.json</code> 并在 <code>items</code> 数组中登记条目。</p>
+                    </div>
+                </details>
+            </section>
+        

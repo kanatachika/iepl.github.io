@@ -7,7 +7,6 @@
 			"Rice.2048/texture_01.webp"
 		],
 		"Physics": "Rice.physics3.json",
-		"DisplayInfo": "Rice.cdi3.json",
 		"Motions": {
 			"Idle": [
 				{

@@ -12,10 +12,10 @@
 	var STATE_KEY = 'tachika:waifu-state';
 	var PRIORITY_KEY = 'waifu-text';
 	var DEFAULT_SEASON_LINES = {
-		spring: '樱花开了呢～换上<span>春季</span>的模样，一起看书吧。',
-		summer: '进入<span>夏日</span>竹影了，记得多喝水避暑哦。',
-		autumn: '满院丹枫与银杏～<span>秋天</span>最适合慢慢读文章了。',
-		winter: '下雪啦～换上<span>冬日</span>雪景，注意保暖哦。'
+		spring: '芙洛拉的<span>春庭</span>醒来啦～玫瑰与月桂正伴着书香呢。',
+		summer: '阿波罗的<span>盛夏</span>金光洒进柱廊了，记得多喝水避暑哦。',
+		autumn: '狄俄尼索斯的<span>秋宴</span>亮起烛火啦～正适合慢慢读文章。',
+		winter: '极北的<span>冬夜</span>星盘降下初雪，注意保暖哦。'
 	};
 
 	var messageTimer = null;
@@ -352,8 +352,8 @@
 			startY = ev.clientY;
 			originLeft = rect.left;
 			originTop = rect.top;
-			boxWidth = rect.width || canvas.clientWidth || 300;
-			boxHeight = rect.height || canvas.clientHeight || 300;
+			boxWidth = rect.width || canvas.clientWidth || 220;
+			boxHeight = rect.height || canvas.clientHeight || 220;
 		});
 
 		window.addEventListener('mousemove', function (ev) {
@@ -543,11 +543,13 @@
 		}
 		removeSession(PRIORITY_KEY);
 
+		var dpr = Math.min(window.devicePixelRatio || 1, 2);
+		var bufSize = Math.round(220 * dpr);
 		document.body.insertAdjacentHTML(
 			'beforeend',
 			'<div id="waifu" class="waifu-entering">' +
 				'<div id="waifu-tips" role="status" aria-live="polite"></div>' +
-				'<canvas id="live2d" width="800" height="800"></canvas>' +
+				'<canvas id="live2d" width="' + bufSize + '" height="' + bufSize + '"></canvas>' +
 				'<div id="waifu-tool"></div>' +
 			'</div>'
 		);
@@ -670,25 +672,33 @@
 			toggle = document.createElement('button');
 			toggle.type = 'button';
 			toggle.id = 'waifu-toggle';
+			toggle.className = 'waifu-badge';
 			toggle.setAttribute('aria-label', '展开看板娘 Rice');
 			toggle.setAttribute('title', '召唤看板娘 Rice');
 			toggle.innerHTML = ICONS.toggle + '<span>Rice</span>';
 			document.body.appendChild(toggle);
+		} else {
+			toggle.classList.add('waifu-badge');
+		}
+		toggle.hidden = false;
+
+		if (!toggle.dataset.waifuBound) {
+			toggle.dataset.waifuBound = '1';
+			toggle.addEventListener('click', function () {
+				if (!widgetMounted) {
+					writeSession(STATE_KEY, 'open');
+					document.body.classList.remove('waifu-collapsed');
+					toggle.classList.remove('waifu-toggle-active');
+					mountWaifu(config);
+				} else {
+					setCollapsedState(false, false);
+				}
+			});
 		}
 
-		toggle.addEventListener('click', function () {
-			if (!widgetMounted) {
-				writeSession(STATE_KEY, 'open');
-				document.body.classList.remove('waifu-collapsed');
-				toggle.classList.remove('waifu-toggle-active');
-				mountWaifu(config);
-			} else {
-				setCollapsedState(false, false);
-			}
-		});
-
-		// 跨页若本会话处于 collapsed，只展示迷你胶囊并延后初始化（防 0x0 死画布）
-		if (readSession(STATE_KEY) === 'collapsed') {
+		// 跨页若本会话处于 collapsed/hidden，只展示迷你胶囊并延后初始化（防 0x0 死画布）
+		var savedState = readSession(STATE_KEY);
+		if (savedState === 'collapsed' || savedState === 'hidden') {
 			collapsed = true;
 			document.body.classList.add('waifu-collapsed');
 			toggle.classList.add('waifu-toggle-active');

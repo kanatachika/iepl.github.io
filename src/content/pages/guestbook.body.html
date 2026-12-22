@@ -1,0 +1,49 @@
+<p class="guestbook-intro">写下一句此刻想说的话。它会被寄成一张公开纸片，但不会被许诺为永久存档。</p>
+
+            <section class="guestbook-paper" aria-labelledby="guestbook-paper-title">
+                <div class="guestbook-postmark" aria-hidden="true">
+                    <span>TACHIKA</span>
+                    <strong>24H</strong>
+                    <small>阅后到期</small>
+                </div>
+                <header class="guestbook-paper-heading">
+                    <p class="guestbook-kicker">今日来信</p>
+                    <h3 id="guestbook-paper-title">此刻想说的话</h3>
+                    <p class="guestbook-rule">每条留言自服务端发布时间起满 24 小时后不再公开；计时从发布开始，不是从某一位访客阅读开始。</p>
+                </header>
+
+                <ol class="guestbook-time-scale" aria-label="留言公开周期，从零小时到二十四小时">
+                    <li><span>0h</span><small>寄出</small></li>
+                    <li><span>6h</span><small>展开</small></li>
+                    <li><span>12h</span><small>过半</small></li>
+                    <li><span>18h</span><small>将晚</small></li>
+                    <li><span>24h</span><small>到期</small></li>
+                </ol>
+
+                <div id="guestbook-app" class="guestbook-app" data-server-url="https://tachika-guestbook-server.vercel.app" data-turnstile-key="" data-path="/p/guestbook/">
+                    <div id="guestbook-unconfigured" class="guestbook-unconfigured">
+                        <p id="guestbook-service-status" class="guestbook-status" role="status" aria-live="polite"><strong>留言服务尚未配置。</strong> 当前只能预览纸面，不能提交；配置服务端地址后才会载入留言客户端。</p>
+                        <form class="guestbook-form" aria-describedby="guestbook-service-status">
+                            <label for="guestbook-nick">昵称（可选）</label>
+                            <input id="guestbook-nick" name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="无名来客" disabled>
+                            <label for="guestbook-message">留言</label>
+                            <textarea id="guestbook-message" name="comment" maxlength="500" required placeholder="一张不必永久保存的纸条……" aria-describedby="guestbook-service-status" disabled></textarea>
+                            <button id="guestbook-submit" class="guestbook-submit" type="submit" disabled>寄出纸片</button>
+                        </form>
+                    </div>
+                    <p id="guestbook-loading" class="guestbook-status" role="status" aria-live="polite" hidden>正在铺开信纸…</p>
+                    <div id="guestbook-error" class="guestbook-error" role="alert" hidden>
+                        <p>纸片没有寄达。留言客户端未能载入，请检查网络或服务端配置后重试。</p>
+                        <button id="guestbook-retry" class="guestbook-retry" type="button">重新载入</button>
+                    </div>
+                    <div id="waline" class="guestbook-waline"></div>
+                </div>
+                <noscript><p class="guestbook-status">需要启用 JavaScript 才能读取或寄出纸片。当前页面没有替你提交任何内容。</p></noscript>
+            </section>
+
+            <section class="guestbook-afterword" aria-labelledby="guestbook-afterword-title">
+                <h3 id="guestbook-afterword-title">纸片离开时</h3>
+                <p>没有留言时，这里会保留一张空白信纸。旧纸片到期后由服务端停止公开，不依赖访客浏览器里的倒计时。</p>
+                <p>无需注册或登录；昵称可留空。请把网址、邮箱等联系方式留在纸外，也不要提交隐私或敏感信息。</p>
+            </section>
+        

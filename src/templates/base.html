@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="site-base" content="{{base_path}}">
+  <meta name="theme-color" content="#0b1325">
+  <meta name="description" content="{{description}}">
+  <title>{{page_title}}</title>
+  <link rel="icon" href="{{base}}favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{{base}}favicon.ico" sizes="32x32">
+  <link rel="canonical" href="{{canonical}}">
+  <link rel="alternate" type="application/rss+xml" title="tachika" href="{{base}}index.xml">
+  <meta property="og:title" content="{{og_title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:site_name" content="tachika">
+  <meta property="og:type" content="{{og_type}}">{{extra_meta}}
+  <script src="{{js_theme_init}}"></script>
+  <link rel="stylesheet" href="{{css_href}}">
+</head>
+<body class="{{body_class}}">
+  <div id="season-backdrop" class="season-backdrop" aria-hidden="true">
+    <div class="season-bg"></div>
+    <div class="season-veil"></div>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress__bar"></div></div>
+  {{sprites_svg}}
+  <div class="container main-container flex on-phone--column extended">
+    <aside class="sidebar left-sidebar sticky">
+      <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单" aria-expanded="false" aria-controls="main-menu">
+        <span class="hamburger-box">
+          <span class="hamburger-inner"></span>
+        </span>
+      </button>
+
+      <header>
+        <figure class="site-avatar">
+          <a href="{{base}}" aria-label="tachika 主页">
+            <img src="{{base}}assets/img/avatar-160.webp" srcset="{{base}}assets/img/avatar-160.webp 1x, {{base}}assets/img/avatar-320.webp 2x" width="120" height="120" class="site-logo" decoding="async" alt="tachika">
+          </a>
+          <span class="emoji" aria-hidden="true">🫵</span>
+        </figure>
+        <div class="site-meta">
+          <h1 class="site-name"><a href="{{base}}">tachika</a></h1>
+          <h2 class="site-description">来点有意思的</h2>
+        </div>
+      </header>
+
+      <ol class="menu-social" aria-label="社交链接">
+        <li>
+          <a href="https://space.bilibili.com/227479506?spm_id_from=333.1007.0.0" target="_blank" title="Bilibili" rel="me noopener noreferrer" aria-label="Bilibili">
+            <svg width="22" height="22" aria-hidden="true"><use href="#icon-bilibili"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/kanatachika" target="_blank" title="GitHub" rel="me noopener noreferrer" aria-label="GitHub">
+            <svg width="22" height="22" aria-hidden="true"><use href="#icon-github"/></svg>
+          </a>
+        </li>
+      </ol>
+
+      <ol class="menu" id="main-menu">
+        {{nav_items_html}}
+        <li class="menu-bottom-section">
+          <ol class="menu menu-capsules" aria-label="界面偏好">
+            <li id="season-toggle" class="capsule-item" role="button" tabindex="0" title="切换四季神域" aria-label="切换四季神域">
+              <span class="season-toggle-icon" aria-hidden="true">
+                <svg class="season-sun" width="20" height="20"><use href="#icon-season"/></svg>
+              </span>
+              <span class="capsule-label">神域<b class="season-current-label"></b></span>
+            </li>
+            <li id="scheme-toggle" class="capsule-item" role="button" tabindex="0" title="切换明暗模式" aria-label="切换明暗模式">
+              <span class="scheme-toggle-icon" aria-hidden="true">
+                <svg class="scheme-icon scheme-icon--light" width="20" height="20"><use href="#icon-sun"/></svg>
+                <svg class="scheme-icon scheme-icon--dark" width="20" height="20"><use href="#icon-moon"/></svg>
+              </span>
+              <span class="capsule-label scheme-label-text">明暗</span>
+            </li>
+            <li id="sound-toggle" class="capsule-item" role="button" tabindex="0" aria-pressed="false" title="切换音韵反馈（默认静音）" aria-label="切换音韵反馈">
+              <span class="sound-toggle-icon" aria-hidden="true">
+                <svg class="sound-icon sound-icon--off" width="20" height="20"><use href="#icon-sound-off"/></svg>
+                <svg class="sound-icon sound-icon--on" width="20" height="20"><use href="#icon-sound-on"/></svg>
+              </span>
+              <span class="capsule-label sound-label-text">音韵</span>
+            </li>
+          </ol>
+        </li>
+      </ol>
+    </aside>
+
+    {{right_sidebar_html}}
+
+    <main class="main full-width">
+      {{main_html}}
+      <footer class="site-footer">
+        <div class="footer-ornament" aria-hidden="true">
+          <svg width="160" height="18"><use href="#ornament-fleuron"/></svg>
+        </div>
+        <section class="copyright">&copy; 2025–2026 立川-TA · tachika</section>
+        <section class="powerby">典藏手卷 · 静态精造</section>
+      </footer>
+    </main>
+  </div>
+
+  <button id="site-backtop" class="site-backtop" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg class="site-backtop__ring" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+      <circle class="site-backtop__track" cx="20" cy="20" r="18" fill="none" stroke-width="1.5"/>
+      <circle class="site-backtop__progress" cx="20" cy="20" r="18" fill="none" stroke-width="1.8"/>
+    </svg>
+    <svg class="site-backtop__arrow" width="18" height="18" aria-hidden="true"><use href="#icon-arrow-up"/></svg>
+  </button>
+
+  <script src="{{js_season}}" defer></script>
+  <script src="{{js_sakura}}" defer></script>
+  <script src="{{js_fx}}" defer></script>
+  <script src="{{js_envelope}}" defer></script>
+  <script src="{{js_main}}" defer></script>
+  <script src="{{base}}live2d/loader.js" data-live2d-base="{{base}}live2d/" defer></script>
+  {{extra_scripts}}
+</body>
+</html>

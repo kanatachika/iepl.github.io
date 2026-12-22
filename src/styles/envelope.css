@@ -1,0 +1,455 @@
+/* ==========================================================================
+   tachika — First-Visit Renaissance Wax-Seal Envelope & Folded Letter Intro
+   - Exact 300x200 coordinate lock: .env-flap anchored flush at top:0,
+     height:62% (124/200), transform-origin:50% 0% — fixes detached top flap.
+   - Pure px/clamp/% units so it works identically on main site & news reader.
+   ========================================================================== */
+
+.envelope-intro {
+    --env-w: clamp(224px, 26vw, 336px);
+    --letter-w: clamp(300px, 38vw, 530px);
+    --gap: clamp(26px, 4vw, 60px);
+    --wax: #8e1b26;
+    --env-ink: #341612;
+    --parchment: #f4e8cb;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    cursor: pointer;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-intro__veil {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 249, 236, 0.94) 0%, rgba(235, 217, 186, 0.97) 58%, rgba(208, 182, 142, 0.99) 100%);
+    opacity: 0;
+    animation: env-fade-in 0.42s ease forwards;
+}
+
+html[data-scheme="dark"] .envelope-intro__veil {
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(62, 16, 26, 0.95) 0%, rgba(20, 8, 13, 0.98) 58%, rgba(8, 4, 7, 0.99) 100%);
+}
+
+html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(20, 33, 61, 0.95) 0%, rgba(11, 19, 37, 0.98) 58%, rgba(5, 9, 20, 0.99) 100%);
+}
+
+.envelope-intro__stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--env-w) var(--letter-w);
+    column-gap: var(--gap);
+    align-items: center;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    animation: env-stage-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+/* Envelope shell locked to exact 300x200 SVG ratio */
+.envelope-intro .env {
+    grid-row: 1;
+    grid-column: 1;
+    position: relative;
+    width: var(--env-w);
+    aspect-ratio: 300 / 200;
+    filter: drop-shadow(0 18px 28px rgba(24, 6, 10, 0.42));
+}
+
+.envelope-intro .env-part {
+    position: absolute;
+    display: block;
+    width: 100%;
+    pointer-events: none;
+}
+
+.envelope-intro .env-back {
+    inset: 0;
+    height: 100%;
+    z-index: 1;
+}
+
+.envelope-intro .env-front {
+    inset: 0;
+    height: 100%;
+    z-index: 3;
+}
+
+/* Flush top-anchored triangular flap matching viewBox 0 0 300 124 (124/200 = 62%) */
+.envelope-intro .env-flap {
+    top: 1px;
+    left: 0;
+    right: 0;
+    height: 62%;
+    z-index: 4;
+    transform-origin: 50% 0%;
+    transform-style: preserve-3d;
+    animation: env-flap-open 0.72s cubic-bezier(0.45, 0, 0.2, 1) 1.02s forwards;
+}
+
+.envelope-intro .env-flap svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.envelope-intro .env-flap .flap-inside {
+    transform: rotateY(180deg);
+}
+
+/* Wax seal centered directly over the flap tip (y=117/200 = 58.5%) */
+.envelope-intro .env-seal {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 58.5%;
+    width: 20%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+}
+
+.envelope-intro .seal-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 28%, rgba(255, 214, 178, 0.56) 0%, rgba(255, 214, 178, 0) 34%),
+        radial-gradient(circle at 50% 50%, #aa2936 0%, var(--wax) 58%, #520c15 100%);
+    box-shadow:
+        inset 0 -3px 6px rgba(0, 0, 0, 0.38),
+        inset 0 2px 3px rgba(255, 224, 198, 0.28),
+        0 4px 10px rgba(26, 0, 6, 0.52);
+    display: grid;
+    place-items: center;
+    color: #e5cb8b;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: calc(var(--env-w) * 0.095);
+    line-height: 1;
+    text-shadow: 0 1px 1px rgba(32, 0, 6, 0.72), 0 -1px 0 rgba(255, 230, 178, 0.28);
+}
+
+.envelope-intro .seal-half::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(229, 203, 139, 0.52);
+    box-shadow: 0 0 0 1px rgba(60, 6, 12, 0.45);
+}
+
+.envelope-intro .seal-left {
+    clip-path: polygon(0 0, 53% 0, 46% 26%, 55% 50%, 45% 74%, 52% 100%, 0 100%);
+    animation: env-seal-left 0.54s cubic-bezier(0.5, 0, 0.75, 0) 0.58s forwards;
+}
+
+.envelope-intro .seal-right {
+    clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 45% 74%, 55% 50%, 46% 26%);
+    animation: env-seal-right 0.54s cubic-bezier(0.5, 0, 0.75, 0) 0.58s forwards;
+}
+
+/* Folded parchment letter */
+.envelope-intro .env-letter {
+    grid-row: 1;
+    grid-column: 2;
+    z-index: 2;
+    position: relative;
+    width: var(--letter-w);
+    opacity: 0;
+    transform: translateX(calc(-0.5 * var(--env-w) - var(--gap) - 0.25 * var(--letter-w))) scale(0.6);
+    animation: env-letter-out 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1.52s forwards;
+}
+
+.envelope-intro .letter-fold {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: env-fade-out 0.01s linear 3.05s forwards;
+}
+
+.envelope-intro .letter-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+}
+
+.envelope-intro .letter-half--left { left: 0; }
+
+.envelope-intro .letter-half--right {
+    left: 50%;
+    transform-origin: 0 50%;
+    transform: perspective(1400px) rotateY(-180deg);
+    transform-style: preserve-3d;
+    overflow: visible;
+    animation: env-letter-unfold 0.72s cubic-bezier(0.45, 0, 0.2, 1) 2.3s forwards;
+}
+
+.envelope-intro .letter-half--right .letter-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.envelope-intro .letter-half--right .letter-clip .letter-face {
+    margin-left: -100%;
+}
+
+.envelope-intro .letter-half .letter-face {
+    width: 200%;
+}
+
+.envelope-intro .letter-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    background: linear-gradient(90deg, rgba(90, 50, 20, 0.14), rgba(90, 50, 20, 0) 30%), #ead9b4;
+    border-radius: 0 6px 6px 0;
+}
+
+.envelope-intro .letter-crease {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 16px);
+    width: 32px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, rgba(90, 50, 20, 0.14) 50%, transparent 100%);
+    animation: env-fade-out 0.55s ease 3.05s forwards;
+}
+
+.envelope-intro .letter-face {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(30px, 3.4vw, 44px) clamp(26px, 3.2vw, 44px) clamp(26px, 3vw, 38px);
+    border-radius: 6px;
+    background-color: var(--parchment);
+    background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 252, 240, 0.72) 0%, transparent 45%),
+        radial-gradient(ellipse at 86% 90%, rgba(150, 100, 40, 0.2) 0%, transparent 50%),
+        var(--grain-tex);
+    box-shadow:
+        inset 0 0 0 11px var(--parchment),
+        inset 0 0 0 12px #b48a3a,
+        inset 0 0 0 15px var(--parchment),
+        inset 0 0 0 16px rgba(180, 138, 58, 0.75),
+        0 20px 44px -14px rgba(38, 12, 8, 0.58);
+    color: var(--env-ink);
+    text-align: center;
+}
+
+.envelope-intro .letter-face--real {
+    opacity: 0;
+    animation: env-show 0.01s linear 3.05s forwards;
+}
+
+.envelope-intro .letter-corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: var(--orn-corner) center / contain no-repeat;
+    pointer-events: none;
+}
+
+.envelope-intro .letter-corner--tl { top: 18px; left: 18px; }
+.envelope-intro .letter-corner--tr { top: 18px; right: 18px; transform: scaleX(-1); }
+.envelope-intro .letter-corner--bl { bottom: 18px; left: 18px; transform: scaleY(-1); }
+.envelope-intro .letter-corner--br { bottom: 18px; right: 18px; transform: scale(-1, -1); }
+
+.envelope-intro .letter-kicker {
+    margin: 0 0 12px;
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: #7a1d2d;
+    text-transform: uppercase;
+}
+
+.envelope-intro .letter-zh {
+    margin: 0;
+    font-family: var(--zh-kai);
+    font-weight: 400;
+    font-size: clamp(21px, 2.1vw, 29px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: #56111e;
+}
+
+.envelope-intro .letter-drop {
+    display: inline-block;
+    margin-right: 0.04em;
+    font-size: 1.65em;
+    line-height: 1;
+    vertical-align: -0.12em;
+    color: #7a1d2d;
+    text-shadow: 1px 1px 0 rgba(180, 138, 58, 0.55);
+}
+
+.envelope-intro .letter-fleuron {
+    width: 148px;
+    max-width: 70%;
+    height: 15px;
+    margin: 14px auto;
+    background: var(--orn-fleuron) center / contain no-repeat;
+}
+
+.envelope-intro .letter-ja {
+    margin: 0 0 8px;
+    font-family: var(--ja-serif);
+    font-size: clamp(15px, 1.4vw, 19px);
+    line-height: 1.6;
+    color: var(--env-ink);
+}
+
+.envelope-intro .letter-en {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(16px, 1.45vw, 20px);
+    line-height: 1.5;
+    color: #56111e;
+}
+
+.envelope-intro .letter-enter {
+    position: relative;
+    overflow: hidden;
+    margin-top: 20px;
+    padding: 9px 26px 8px;
+    border: 1px solid #c9a45a;
+    border-radius: 999px;
+    outline: 1px solid rgba(180, 138, 58, 0.55);
+    outline-offset: 3px;
+    background: #6a1524;
+    color: #fbf4e4;
+    font-family: var(--font-caps);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    opacity: 0;
+    animation: env-show 0.4s ease 3.1s forwards;
+    transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-intro .letter-enter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 240, 200, 0.42) 50%, transparent 80%);
+    transform: translateX(-115%);
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.envelope-intro .letter-enter:hover {
+    background: #841f30;
+    transform: translateY(-1px);
+}
+
+.envelope-intro .letter-enter:hover::before {
+    transform: translateX(115%);
+}
+
+.envelope-intro .letter-enter:active {
+    transform: scale(0.97);
+}
+
+.envelope-intro .letter-enter:focus-visible {
+    outline: 2px solid #c9a45a;
+    outline-offset: 4px;
+}
+
+.envelope-intro.is-closing {
+    pointer-events: none;
+}
+
+.envelope-intro.is-closing .envelope-intro__veil,
+.envelope-intro.is-closing .envelope-intro__stage {
+    animation: env-close 0.42s ease forwards;
+}
+
+@keyframes env-fade-in { to { opacity: 1; } }
+@keyframes env-fade-out { to { opacity: 0; } }
+@keyframes env-show { to { opacity: 1; } }
+@keyframes env-stage-in { to { opacity: 1; transform: none; } }
+@keyframes env-flap-open { to { transform: perspective(900px) rotateX(180deg); } }
+@keyframes env-seal-left { to { opacity: 0; transform: translate(-18px, 14px) rotate(-26deg); } }
+@keyframes env-seal-right { to { opacity: 0; transform: translate(18px, 16px) rotate(24deg); } }
+@keyframes env-letter-out {
+    0% { opacity: 0; transform: translateX(calc(-0.5 * var(--env-w) - var(--gap) - 0.25 * var(--letter-w))) scale(0.6); }
+    25% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes env-letter-unfold { to { transform: perspective(1400px) rotateY(0deg); } }
+@keyframes env-close { to { opacity: 0; transform: translateY(-10px) scale(0.985); } }
+
+@media (max-width: 720px) {
+    .envelope-intro {
+        --env-w: min(62vw, 240px);
+        --letter-w: min(90vw, 340px);
+        --gap: 18px;
+    }
+
+    .envelope-intro__stage {
+        grid-template-columns: var(--letter-w);
+        row-gap: var(--gap);
+        justify-items: center;
+    }
+
+    .envelope-intro .env { grid-column: 1; }
+
+    .envelope-intro .env-letter {
+        grid-row: 2;
+        grid-column: 1;
+        transform: translateY(-70%) scale(0.6);
+    }
+
+    @keyframes env-letter-out {
+        0% { opacity: 0; transform: translateY(-70%) scale(0.6); }
+        25% { opacity: 1; }
+        100% { opacity: 1; transform: none; }
+    }
+
+    .envelope-intro .letter-face { padding: 28px 22px 24px; }
+    .envelope-intro .letter-zh { font-size: 20px; }
+    .envelope-intro .letter-ja { font-size: 14px; }
+    .envelope-intro .letter-en { font-size: 16px; }
+    .envelope-intro .letter-corner { width: 24px; height: 24px; }
+    .envelope-intro .letter-corner--tl { top: 16px; left: 16px; }
+    .envelope-intro .letter-corner--tr { top: 16px; right: 16px; }
+    .envelope-intro .letter-corner--bl { bottom: 16px; left: 16px; }
+    .envelope-intro .letter-corner--br { bottom: 16px; right: 16px; }
+}
+
+@media (max-height: 560px) and (max-width: 720px) {
+    .envelope-intro { --env-w: min(40vw, 150px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .envelope-intro,
+    .envelope-intro * {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+        transition: none !important;
+    }
+}

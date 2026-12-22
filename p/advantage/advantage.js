@@ -1,9 +1,9 @@
 /*
  * 优势在我 · ZIP 归档藏阁控制器（tachika）
- * - 三层数据源汇聚：
+ * - 三层数据源汇聚（同源优先）：
  *   1. ./files.json（站主手工登记的直链、中文标题、标签、置顶与备用线路）
  *   2. ./releases-cache.json（GitHub Actions 自动生成的同源 Releases 快照，零限流秒开）
- *   3. GitHub Releases API 实时核对（刚发布 Release 未等构建完成也能立刻发现，带 5 分钟本地缓存）
+ *   3. GitHub Releases API 实时核对（仅在用户主动刷新或两份同源快照均失败时调用）
  * - 安全约束：仅接受 HTTPS 链接（禁止凭证/非标准协议），全部文本经 textContent 安全写入 DOM。
  */
 (function () {
@@ -725,7 +725,7 @@
                 refreshBtn.classList.add('is-spinning');
             }
             errorEl.hidden = true;
-            setStatus('正在核对归档名录与 GitHub Releases…', true);
+            setStatus(forceLive ? '正在实时核对 GitHub Releases…' : '正在读取站内归档名录…', Boolean(forceLive));
 
             var manifest = null;
             var snapshot = null;
@@ -733,7 +733,7 @@
             var hadAnySuccess = false;
             var liveNote = '';
 
-            // 1. 并行读取同源 files.json 与 releases-cache.json
+            // 1. 并行读取同源 files.json 与 releases-cache.json（零限流、秒开）
             var localResults = await Promise.all([
                 fetchJsonWithTimeout('./files.json', { cache: forceLive ? 'no-store' : 'no-cache' })
                     .then(function (data) { hadAnySuccess = true; return data; })
@@ -745,9 +745,12 @@
 
             manifest = localResults[0];
             snapshot = localResults[1];
+            var localSuccess = Boolean(manifest || snapshot);
 
             if (manifest && cleanString(manifest.repo)) {
                 repo = cleanString(manifest.repo);
+            } else if (snapshot && cleanString(snapshot.repo)) {
+                repo = cleanString(snapshot.repo);
             }
             if (repoLinkEl) {
                 repoLinkEl.href = 'https://github.com/' + repo + '/releases';
@@ -761,14 +764,10 @@
                 ? snapshot.items.map(normalizeManualItem).filter(Boolean)
                 : [];
 
-            // 2. 读取本地缓存或实时请求 GitHub Releases API
-            var cached = readLiveCache(repo);
-            var cacheFresh = cached && (Date.now() - cached.fetchedAt) < CACHE_TTL_MS;
-
-            if (!forceLive && cacheFresh) {
-                liveReleases = cached.releases;
-                hadAnySuccess = true;
-            } else {
+            // 2. 仅在用户主动刷新 (forceLive) 或两份同源快照均失败时，才请求 GitHub Releases API
+            var shouldCallLive = Boolean(forceLive) || !localSuccess;
+            if (shouldCallLive) {
+                var cached = readLiveCache(repo);
                 var apiUrl = 'https://api.github.com/repos/' + repo + '/releases?per_page=30';
                 try {
                     var res = await fetchJsonWithTimeout(apiUrl, {
@@ -783,9 +782,12 @@
                 } catch (err) {
                     if (cached && Array.isArray(cached.releases)) {
                         liveReleases = cached.releases;
+                        hadAnySuccess = true;
                     }
                     if (err && (err.status === 403 || err.status === 429)) {
                         liveNote = '（实时接口触发频次限制，已优先展示站内同步名录）';
+                    } else if (localSuccess) {
+                        liveNote = '（实时核对失败，已保留站内同步名录）';
                     }
                 }
             }
@@ -808,7 +810,10 @@
             }
 
             state.items = mergeArchiveItems(manualItems, snapshotItems, liveItems);
-            var syncedStamp = formatBeijingTime(new Date().toISOString());
+            var syncedIso = (liveReleases || !snapshot || !snapshot.syncedAt)
+                ? new Date().toISOString()
+                : snapshot.syncedAt;
+            var syncedStamp = formatBeijingTime(syncedIso);
             updateLedger(state.items, syncedStamp);
             renderView();
 
