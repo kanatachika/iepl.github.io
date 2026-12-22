@@ -19,17 +19,18 @@
   const MOBILE_BP = 768;
 
   const SEASONS = [
-    { key: 'spring', label: '春', full: '芙洛拉 · 春', realm: 'Flora' },
-    { key: 'summer', label: '夏', full: '阿波罗 · 夏', realm: 'Apollo' },
-    { key: 'autumn', label: '秋', full: '狄俄尼索斯 · 秋', realm: 'Dionysus' },
-    { key: 'winter', label: '冬', full: '极北 · 冬', realm: 'Hyperborea' }
+    { key: 'spring', label: '春', full: '阿尔忒弥斯 · 春', realm: 'Artemis', icon: 'orn-deity-artemis' },
+    { key: 'summer', label: '夏', full: '波塞冬 · 夏', realm: 'Poseidon', icon: 'orn-deity-poseidon' },
+    { key: 'autumn', label: '秋', full: '丘比特 · 秋', realm: 'Cupid', icon: 'orn-deity-cupid' },
+    { key: 'winter', label: '冬', full: '宙斯 · 冬', realm: 'Zeus', icon: 'orn-deity-zeus' }
   ];
 
+  // Fallback paths if #orn-deity-* SVG sprite symbols are absent
   const SEASON_PATHS = {
-    spring: ['M12 12m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0', 'M12 3.5c2 0 3.2 1.8 2.4 3.8c1.9-.6 4 .4 4.4 2.4c.4 2-1 3.7-3 3.7c1.2 1.6.8 4-1 5c-1.8 1-3.8.2-4.8-1.5c-1 1.7-3 2.5-4.8 1.5c-1.8-1-2.2-3.4-1-5c-2 0-3.4-1.7-3-3.7c.4-2 2.5-3 4.4-2.4c-.8-2 .4-3.8 2.4-3.8z'],
-    summer: ['M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0', 'M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88l1.42 1.42M18.36 5.64l-1.42 1.42M7.06 16.94l-1.42 1.42'],
-    autumn: ['M12 20v-7', 'M12 4l2.2 4.3 4.3-1.3-1.6 4.2 3.1 2.3-4.5 1.1-.5 2.9-3-1.8-3 1.8-.5-2.9-4.5-1.1 3.1-2.3-1.6-4.2 4.3 1.3z'],
-    winter: ['M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9', 'M10 5l2 2 2-2M10 19l2-2 2 2M5 10l2.5-.6-.7-2.4M19 14l-2.5.6.7 2.4M19 10l-2.5-.6.7-2.4M5 14l2.5.6-.7 2.4']
+    spring: ['M15.5 4.2a7.8 7.8 0 1 0 3.3 13.8a6.2 6.2 0 1 1 -3.3 -13.8z', 'M5 19l12-12m-3 0h3v3'],
+    summer: ['M12 3v18', 'M7 7v4a5 5 0 0 0 10 0V7', 'M7 7l-1.5-2M17 7l1.5-2M12 3l-1.5 2M12 3l1.5 2M8 21h8'],
+    autumn: ['M12 20s-7-4.5-7-9.5a4 4 0 0 1 7-2.6a4 4 0 0 1 7 2.6c0 5-7 9.5-7 9.5z', 'M4 20L20 4m-3 0h3v3'],
+    winter: ['M13 2L5 13h6l-1 9 9-11h-6z']
   };
 
   const SCHEME_PATHS = {
@@ -55,7 +56,7 @@
   const isReduced = () => !!(reducedMql && reducedMql.matches);
   const seasonForMonth = m => (m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn');
 
-  function makeIcon(cls, paths) {
+  function makeIcon(cls, paths, symbolId) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('class', cls);
     svg.setAttribute('viewBox', '0 0 24 24');
@@ -67,6 +68,12 @@
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');
+    if (symbolId && document.getElementById && document.getElementById(symbolId)) {
+      const use = document.createElementNS(SVG_NS, 'use');
+      use.setAttribute('href', `#${symbolId}`);
+      svg.appendChild(use);
+      return svg;
+    }
     for (const d of paths) {
       const p = document.createElementNS(SVG_NS, 'path');
       p.setAttribute('d', d);
@@ -390,7 +397,7 @@
     if (iconWrap) {
       const spinner = document.createElement('span');
       spinner.className = 'season-spinner';
-      iconWrap.replaceChildren(makeIcon('season-icon-svg', SEASON_PATHS[s.key]), spinner);
+      iconWrap.replaceChildren(makeIcon('season-icon-svg', SEASON_PATHS[s.key], s.icon), spinner);
     }
     const labelEl = btn.querySelector('.season-current-label');
     if (labelEl && labelEl.textContent !== s.label) {
@@ -409,6 +416,7 @@
   function makeCapsule(id, iconCls, labelCls) {
     const li = document.createElement('li');
     li.id = id;
+    li.className = 'ren-crest';
     li.setAttribute('role', 'button');
     li.setAttribute('tabindex', '0');
     const icon = document.createElement('span');
@@ -436,6 +444,7 @@
       row.classList.add('sidebar-controls-row');
     }
 
+    seasonLi.classList.add('ren-crest');
     seasonLi.setAttribute('role', 'button');
     seasonLi.setAttribute('tabindex', '0');
     seasonLi.setAttribute('aria-live', 'polite');
@@ -457,6 +466,7 @@
       schemeLi = makeCapsule('scheme-toggle', 'scheme-toggle-icon', 'scheme-label-text');
       row.appendChild(schemeLi);
     }
+    if (schemeLi) schemeLi.classList.add('ren-crest');
     refreshSchemeButton(currentScheme());
 
     let soundLi = document.getElementById('sound-toggle');
@@ -464,6 +474,7 @@
       soundLi = makeCapsule('sound-toggle', 'sound-toggle-icon', 'sound-label-text');
       row.appendChild(soundLi);
     }
+    if (soundLi) soundLi.classList.add('ren-crest');
     refreshSoundButton(currentSound());
 
     return { seasonLi, schemeLi, soundLi };

@@ -1,8 +1,8 @@
 /* ==========================================================================
-   tachika — First-Visit Renaissance Wax-Seal Envelope & Folded Letter Intro
-   - Exact 300x200 coordinate lock: .env-flap anchored flush at top:0,
-     height:62% (124/200), transform-origin:50% 0% — fixes detached top flap.
-   - Pure px/clamp/% units so it works identically on main site & news reader.
+   tachika V2 — Renaissance Wax-Seal Envelope & Folded Letter Intro
+   - Exact 300x200 coordinate lock: .env-flap top:1px, height:62%,
+     transform-origin:50% 0%, .flap-inside rotateY(180deg) (flush hinge).
+   - Crown-tier .letter-enter button + mobile tap polish (zero blue box).
    ========================================================================== */
 
 .envelope-intro {
@@ -22,6 +22,7 @@
     cursor: pointer;
     font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 .envelope-intro__veil {
@@ -40,7 +41,17 @@ html[data-scheme="dark"] .envelope-intro__veil {
 
 html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     background:
-        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(20, 33, 61, 0.95) 0%, rgba(11, 19, 37, 0.98) 58%, rgba(5, 9, 20, 0.99) 100%);
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(22, 35, 61, 0.95) 0%, rgba(12, 18, 34, 0.98) 58%, rgba(5, 8, 18, 0.99) 100%);
+}
+
+html[data-season="spring"][data-scheme="dark"] .envelope-intro__veil {
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(26, 52, 49, 0.95) 0%, rgba(13, 25, 26, 0.98) 58%, rgba(6, 13, 14, 0.99) 100%);
+}
+
+html[data-season="summer"][data-scheme="dark"] .envelope-intro__veil {
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(13, 59, 102, 0.95) 0%, rgba(7, 24, 38, 0.98) 58%, rgba(4, 12, 20, 0.99) 100%);
 }
 
 .envelope-intro__stage {
@@ -54,7 +65,6 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     animation: env-stage-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
 }
 
-/* Envelope shell locked to exact 300x200 SVG ratio */
 .envelope-intro .env {
     grid-row: 1;
     grid-column: 1;
@@ -109,7 +119,6 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     transform: rotateY(180deg);
 }
 
-/* Wax seal centered directly over the flap tip (y=117/200 = 58.5%) */
 .envelope-intro .env-seal {
     position: absolute;
     z-index: 5;
@@ -161,7 +170,6 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     animation: env-seal-right 0.54s cubic-bezier(0.5, 0, 0.75, 0) 0.58s forwards;
 }
 
-/* Folded parchment letter */
 .envelope-intro .env-letter {
     grid-row: 1;
     grid-column: 2;
@@ -240,7 +248,7 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     position: relative;
     box-sizing: border-box;
     width: 100%;
-    padding: clamp(30px, 3.4vw, 44px) clamp(26px, 3.2vw, 44px) clamp(26px, 3vw, 38px);
+    padding: clamp(30px, 3.4vw, 44px) clamp(26px, 3.2vw, 44px) clamp(28px, 3vw, 40px);
     border-radius: 6px;
     background-color: var(--parchment);
     background-image:
@@ -330,52 +338,66 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     color: #56111e;
 }
 
+/* Crown-tier gilded enter button (overflow:visible so crown & rose vines hug outer rim) */
 .envelope-intro .letter-enter {
     position: relative;
-    overflow: hidden;
-    margin-top: 20px;
-    padding: 9px 26px 8px;
-    border: 1px solid #c9a45a;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24px;
+    padding: 10px 30px 9px;
+    border: 1.5px solid #c9a45a;
     border-radius: 999px;
-    outline: 1px solid rgba(180, 138, 58, 0.55);
-    outline-offset: 3px;
-    background: #6a1524;
+    background: linear-gradient(165deg, #98213c 0%, #681224 54%, #450916 100%);
+    box-shadow:
+        inset 0 0 0 1.5px rgba(40, 6, 14, 0.65),
+        inset 0 0 0 2.5px rgba(242, 220, 160, 0.52),
+        0 8px 20px -8px rgba(48, 8, 16, 0.68),
+        0 0 18px -6px rgba(201, 164, 90, 0.55);
     color: #fbf4e4;
     font-family: var(--font-caps);
     font-weight: 700;
     font-size: 12px;
     letter-spacing: 0.22em;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     opacity: 0;
     animation: env-show 0.4s ease 3.1s forwards;
-    transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 
 .envelope-intro .letter-enter::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 20%, rgba(255, 240, 200, 0.42) 50%, transparent 80%);
-    transform: translateX(-115%);
-    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    inset: -1.5px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ren-angle, 118deg), #7d5b20 0%, #f2dca0 18%, #a6243a 36%, #f2dca0 58%, #7d5b20 82%, #f2dca0 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
     pointer-events: none;
+    animation: ren-gold-flow 7s linear infinite;
 }
 
 .envelope-intro .letter-enter:hover {
-    background: #841f30;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1.5px rgba(40, 6, 14, 0.55),
+        inset 0 0 0 2.5px rgba(247, 232, 186, 0.85),
+        0 12px 26px -8px rgba(48, 8, 16, 0.72),
+        0 0 24px -4px rgba(229, 180, 96, 0.72);
 }
 
-.envelope-intro .letter-enter:hover::before {
-    transform: translateX(115%);
-}
-
-.envelope-intro .letter-enter:active {
-    transform: scale(0.97);
+.envelope-intro .letter-enter:active,
+.envelope-intro .letter-enter.is-tap-flash {
+    transform: scale(0.955) translateY(1px);
 }
 
 .envelope-intro .letter-enter:focus-visible {
-    outline: 2px solid #c9a45a;
+    outline: 2px solid #f2dca0;
     outline-offset: 4px;
 }
 
@@ -451,5 +473,8 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
         animation-duration: 0.01s !important;
         animation-delay: 0s !important;
         transition: none !important;
+    }
+    .envelope-intro .letter-enter::before {
+        animation: none !important;
     }
 }

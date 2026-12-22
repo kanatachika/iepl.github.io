@@ -120,42 +120,57 @@
     return c;
   }
 
+  function sparkSprite(size, core, halo) {
+    const c = mkCanvas(size), g = c.getContext('2d'), h = size / 2;
+    const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, core);
+    gr.addColorStop(0.22, halo);
+    gr.addColorStop(1, 'rgba(220,235,255,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(h, h, h, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = core;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(h, h * 0.12); g.lineTo(h, h * 1.88);
+    g.moveTo(h * 0.12, h); g.lineTo(h * 1.88, h);
+    g.stroke();
+    return c;
+  }
+
   function getSprites(key) {
     if (sprites[key]) return sprites[key];
     if (key === 'spring') {
-      // Flora rose & blush sakura petals
+      // Artemis: moonlit white/silver-blush wild rose petals & soft dewdrops
       sprites[key] = [
-        petalSprite('rgba(248,214,222,.94)', 'rgba(182,76,98,.86)'),
-        petalSprite('rgba(255,232,236,.94)', 'rgba(226,142,162,.86)'),
-        petalSprite('rgba(245,230,204,.88)', 'rgba(218,162,156,.82)')
+        petalSprite('rgba(255,252,250,.92)', 'rgba(224,188,198,.80)'),
+        petalSprite('rgba(246,242,244,.90)', 'rgba(196,216,212,.76)'),
+        glowSprite(20, 'rgba(242,252,250,.90)', 'rgba(168,218,208,.40)', 'rgba(168,218,208,0)')
       ];
     } else if (key === 'autumn') {
-      // Dionysus burgundy & antique-gold harvest leaves
+      // Cupid: deep crimson/blush rose petals & antique-gold floating leaves
       sprites[key] = [
-        mapleSprite('rgba(162,46,34,.92)', 'rgba(84,18,14,.48)'),
-        mapleSprite('rgba(196,94,38,.90)', 'rgba(116,44,18,.42)'),
-        ginkgoSprite('rgba(212,166,76,.92)', 'rgba(132,90,26,.45)'),
-        ginkgoSprite('rgba(229,203,139,.88)', 'rgba(148,108,36,.40)')
+        petalSprite('rgba(198,64,86,.90)', 'rgba(118,22,40,.84)'),
+        petalSprite('rgba(242,174,188,.90)', 'rgba(182,78,100,.82)'),
+        ginkgoSprite('rgba(224,178,86,.88)', 'rgba(138,94,30,.42)')
       ];
     } else if (key === 'winter') {
-      // Hyperborea silver frost snow
+      // Zeus: crisp silver frost snow & rare subtle electric-silver micro-sparks
       sprites[key] = [
-        glowSprite(16, 'rgba(242,248,255,.95)', 'rgba(196,218,246,.52)', 'rgba(196,218,246,0)'),
-        glowSprite(26, 'rgba(248,251,255,.92)', 'rgba(186,210,242,.46)', 'rgba(186,210,242,0)'),
-        glowSprite(52, 'rgba(232,242,255,.52)', 'rgba(176,204,240,.18)', 'rgba(176,204,240,0)')
+        glowSprite(16, 'rgba(242,248,255,.94)', 'rgba(196,218,246,.48)', 'rgba(196,218,246,0)'),
+        glowSprite(26, 'rgba(248,251,255,.90)', 'rgba(184,210,244,.42)', 'rgba(184,210,244,0)'),
+        sparkSprite(28, 'rgba(240,246,255,.92)', 'rgba(154,198,255,.32)')
       ];
     } else if (key === 'summer-light') {
-      // Apollo gilded sun motes
+      // Poseidon (light): bright turquoise-gold sunlit sea-mist sparkles & pearl glints
       sprites[key] = [
-        glowSprite(34, 'rgba(255,244,196,.88)', 'rgba(229,192,102,.36)', 'rgba(229,192,102,0)'),
-        glowSprite(44, 'rgba(255,250,224,.72)', 'rgba(208,176,94,.24)', 'rgba(208,176,94,0)')
+        glowSprite(30, 'rgba(255,250,224,.88)', 'rgba(122,216,232,.34)', 'rgba(122,216,232,0)'),
+        glowSprite(38, 'rgba(248,254,255,.78)', 'rgba(228,196,118,.28)', 'rgba(228,196,118,0)')
       ];
     } else {
-      // Apollo dark bronze-eclipse golden embers
+      // Poseidon (dark): pelagic bioluminescent aqua & sea-gold glints
       sprites[key] = [
-        glowSprite(40, 'rgba(255,242,196,.96)', 'rgba(218,172,72,.44)', 'rgba(180,126,34,0)'),
-        glowSprite(34, 'rgba(255,228,162,.94)', 'rgba(204,136,56,.38)', 'rgba(162,92,28,0)'),
-        glowSprite(36, 'rgba(248,240,210,.90)', 'rgba(198,178,118,.34)', 'rgba(156,134,76,0)')
+        glowSprite(36, 'rgba(232,254,255,.94)', 'rgba(84,196,236,.42)', 'rgba(32,120,176,0)'),
+        glowSprite(32, 'rgba(255,244,202,.90)', 'rgba(218,178,94,.36)', 'rgba(176,128,48,0)')
       ];
     }
     return sprites[key];
@@ -195,10 +210,10 @@
     return {
       l, sp: getSprites('winter')[l],
       x: rand(0, width), y: init ? rand(0, height) : -rand(16, 60),
-      sz: [rand(5, 9), rand(10, 17), rand(26, 44)][l],
-      vy: [rand(0.30, 0.58), rand(0.65, 1.15), rand(1.15, 1.75)][l],
-      drift: rand(0.18, 0.65), ph: rand(0, 6.28), phV: rand(0.008, 0.02),
-      a: [rand(0.42, 0.68), rand(0.68, 0.90), rand(0.28, 0.48)][l]
+      sz: [rand(5, 9), rand(10, 16), rand(14, 24)][l],
+      vy: [rand(0.30, 0.56), rand(0.62, 1.08), rand(0.95, 1.45)][l],
+      drift: rand(0.18, 0.58), ph: rand(0, 6.28), phV: rand(0.012, 0.028),
+      a: [rand(0.38, 0.62), rand(0.58, 0.80), rand(0.22, 0.44)][l]
     };
   }
 
@@ -207,10 +222,10 @@
     return {
       l, sp: pick(getSprites('summer-light')),
       x: rand(0, width), y: init ? rand(0, height) : height + rand(12, 50),
-      sz: [rand(10, 18), rand(18, 30), rand(32, 48)][l],
-      vx: rand(-0.18, 0.26), vy: -rand(0.14, 0.42) * (0.75 + l * 0.25),
+      sz: [rand(10, 18), rand(18, 28), rand(28, 42)][l],
+      vx: rand(-0.18, 0.26), vy: -rand(0.14, 0.40) * (0.75 + l * 0.25),
       ph: rand(0, 6.28), phV: rand(0.008, 0.02),
-      a: l === 2 ? rand(0.24, 0.44) : rand(0.32, 0.62)
+      a: l === 2 ? rand(0.20, 0.36) : rand(0.28, 0.54)
     };
   }
 
@@ -219,22 +234,22 @@
     return {
       l, sp: pick(getSprites('summer-dark')),
       x: rand(0, width), y: rand(height * 0.12, height * 0.95),
-      sz: [rand(12, 18), rand(18, 28), rand(28, 40)][l],
+      sz: [rand(12, 18), rand(18, 26), rand(26, 36)][l],
       ang: rand(0, 6.28), turn: rand(-0.022, 0.022),
-      spd: rand(0.22, 0.56) * (0.7 + l * 0.22),
-      ph: rand(0, 6.28), phV: rand(0.014, 0.034),
-      a: l === 2 ? rand(0.72, 0.94) : rand(0.50, 0.80)
+      spd: rand(0.22, 0.52) * (0.7 + l * 0.22),
+      ph: rand(0, 6.28), phV: rand(0.014, 0.032),
+      a: l === 2 ? rand(0.58, 0.80) : rand(0.42, 0.68)
     };
   }
 
   function buildParticles(season, dark) {
     const k = width < 768 ? 0.5 : 1;
     let n, fn;
-    if (season === 'spring') { n = 42; fn = mkSpring; }
-    else if (season === 'autumn') { n = 26; fn = mkAutumn; }
-    else if (season === 'winter') { n = 52; fn = mkWinter; }
-    else if (dark) { n = 28; fn = mkFirefly; }
-    else { n = 34; fn = mkSummerLight; }
+    if (season === 'spring') { n = 26; fn = mkSpring; }
+    else if (season === 'autumn') { n = 22; fn = mkAutumn; }
+    else if (season === 'winter') { n = 38; fn = mkWinter; }
+    else if (dark) { n = 22; fn = mkFirefly; }
+    else { n = 24; fn = mkSummerLight; }
     const list = [];
     for (let i = 0; i < Math.round(n * k); i++) list.push(fn(true));
     return list.sort((a, b) => a.l - b.l);

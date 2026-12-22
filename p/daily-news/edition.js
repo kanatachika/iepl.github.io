@@ -102,6 +102,7 @@
   }
   let best = null;
   const refresh = document.querySelector('#refresh');
+  const refreshLabel = (refresh && typeof refresh.querySelector === 'function' && refresh.querySelector('.ren-label')) || refresh;
   const checked = document.querySelector('#checked');
   const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'});
 
@@ -124,7 +125,7 @@
     if (refresh.disabled) return;
     lastStart = new Date().getTime();
     refresh.disabled = true;
-    refresh.textContent = manual ? '刷新中…' : '读取中…';
+    refreshLabel.textContent = manual ? '刷新中…' : '读取中…';
     status.textContent = '正在核对本站已发布的期次…';
     if (!manual) {
       try { await display(JSON.parse(localStorage.getItem(cacheKey))); } catch {}
@@ -152,7 +153,7 @@
       const note = !best ? '' : best.date === today ? '本期为北京时间今日收录。' : `往期存档：以下为 ${best.date} 的报道，并非北京时间今日（${today}）的榜单。`;
       status.textContent = feedback + note;
       refresh.disabled = false;
-      refresh.textContent = '刷新榜单';
+      refreshLabel.textContent = '刷新榜单';
     }
   }
   refresh.hidden = false;

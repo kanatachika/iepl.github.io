@@ -71,8 +71,25 @@
     );
   }
 
+  function buildUse(cls, id, viewBox) {
+    if (!document.getElementById || !document.getElementById(id)) return null;
+    return svgEl('svg', { class: cls, viewBox, 'aria-hidden': 'true', focusable: 'false' },
+      svgEl('use', { href: `#${id}` })
+    );
+  }
+
   function buildFace(real) {
-    const wrap = el('div', { class: real ? 'letter-face letter-face--real' : 'letter-face' },
+    const label = el('span', { class: 'ren-label' }, '进入 · ', el('span', { lang: 'en' }, 'Enter'));
+    const btn = real
+      ? el('button', { type: 'button', class: 'letter-enter ren-crown' },
+          buildUse('ren-orn-crown', 'orn-crown-crest', '0 0 120 26'),
+          buildUse('ren-orn-vine ren-orn-vine--l', 'orn-vine-left', '0 0 88 48'),
+          buildUse('ren-orn-vine ren-orn-vine--r', 'orn-vine-right', '0 0 88 48'),
+          label
+        )
+      : el('span', { class: 'letter-enter ren-crown' }, el('span', { class: 'ren-label' }, '进入 · Enter'));
+
+    return el('div', { class: real ? 'letter-face letter-face--real' : 'letter-face' },
       el('span', { class: 'letter-corner letter-corner--tl' }),
       el('span', { class: 'letter-corner letter-corner--tr' }),
       el('span', { class: 'letter-corner letter-corner--bl' }),
@@ -88,11 +105,8 @@
       el('p', { class: 'letter-en', lang: 'en', id: real ? 'envelope-intro-en' : null },
         el('span', { class: 'letter-drop' }, 'L'), 'ong time no see. Welcome back.'
       ),
-      real
-        ? el('button', { type: 'button', class: 'letter-enter' }, '进入 · ', el('span', { lang: 'en' }, 'Enter'))
-        : el('span', { class: 'letter-enter' }, '进入 · Enter')
+      btn
     );
-    return wrap;
   }
 
   function buildEnvelope() {
@@ -188,7 +202,19 @@
   function close() {
     if (closed || !root) return;
     closed = true;
-    if (window.TachikaFX) window.TachikaFX.play('enter');
+    const fx = window.TachikaFX;
+    if (fx) {
+      fx.play('enter');
+      const btn = root.querySelector('button.letter-enter');
+      if (btn && !isReduced()) {
+        const r = btn.getBoundingClientRect();
+        if (r.width > 0) {
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          fx.burst(cx, cy, 8);
+          if (fx.petals) fx.petals(cx, cy, 6, 48);
+        }
+      }
+    }
     if (isReduced()) {
       remove();
       return;
@@ -233,10 +259,15 @@
     if (!isReduced()) {
       timers.push(window.setTimeout(() => {
         const seal = env.querySelector('.env-seal');
-        if (!seal || closed || !window.TachikaFX) return;
+        const fx = window.TachikaFX;
+        if (!seal || closed || !fx) return;
         const r = seal.getBoundingClientRect();
-        if (r.width > 0) window.TachikaFX.burst(r.left + r.width / 2, r.top + r.height / 2, 12);
-        window.TachikaFX.play('seal');
+        if (r.width > 0) {
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          fx.burst(cx, cy, 12);
+          if (fx.petals) fx.petals(cx, cy, 6, 36);
+        }
+        fx.play('seal');
       }, SEAL_BREAK_MS));
     }
 

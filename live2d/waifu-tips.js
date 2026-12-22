@@ -12,10 +12,10 @@
 	var STATE_KEY = 'tachika:waifu-state';
 	var PRIORITY_KEY = 'waifu-text';
 	var DEFAULT_SEASON_LINES = {
-		spring: '芙洛拉的<span>春庭</span>醒来啦～玫瑰与月桂正伴着书香呢。',
-		summer: '阿波罗的<span>盛夏</span>金光洒进柱廊了，记得多喝水避暑哦。',
-		autumn: '狄俄尼索斯的<span>秋宴</span>亮起烛火啦～正适合慢慢读文章。',
-		winter: '极北的<span>冬夜</span>星盘降下初雪，注意保暖哦。'
+		spring: '阿尔忒弥斯的<span>春夜林泉</span>亮起鹿灯啦～银弓与月光正伴着书香呢。',
+		summer: '波塞冬的<span>海神柱廊</span>漾起浅海潮光啦～三叉戟旁好清凉呀。',
+		autumn: '丘比特的<span>玫瑰庭廊</span>飘起香炉暖意啦～黄昏里正适合读情书与长文。',
+		winter: '宙斯的<span>云巅神殿</span>燃起火盆啦～星辰冰潭映着雷霆，注意保暖哦。'
 	};
 
 	var messageTimer = null;
@@ -672,13 +672,13 @@
 			toggle = document.createElement('button');
 			toggle.type = 'button';
 			toggle.id = 'waifu-toggle';
-			toggle.className = 'waifu-badge';
+			toggle.className = 'waifu-badge ren-crest';
 			toggle.setAttribute('aria-label', '展开看板娘 Rice');
 			toggle.setAttribute('title', '召唤看板娘 Rice');
 			toggle.innerHTML = ICONS.toggle + '<span>Rice</span>';
 			document.body.appendChild(toggle);
 		} else {
-			toggle.classList.add('waifu-badge');
+			toggle.classList.add('waifu-badge', 'ren-crest');
 		}
 		toggle.hidden = false;
 

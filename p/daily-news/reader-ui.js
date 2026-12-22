@@ -13,19 +13,26 @@
     winter: '冬'
   };
   const SEASON_NAMES = {
-    spring: '芙洛拉 · 春',
-    summer: '阿波罗 · 夏',
-    autumn: '狄俄尼索斯 · 秋',
-    winter: '海波利亚 · 冬'
+    spring: '春 · 阿尔忒弥斯',
+    summer: '夏 · 波塞冬',
+    autumn: '秋 · 丘比特',
+    winter: '冬 · 宙斯'
   };
 
   const seasonBtn = document.getElementById('news-season-toggle');
   const schemeBtn = document.getElementById('news-scheme-toggle');
   const soundBtn = document.getElementById('news-sound-toggle');
+  const refreshBtn = document.getElementById('refresh');
   const filterBtns = Array.from(document.querySelectorAll('.news-filter-btn[data-filter]'));
   const sectionsEl = document.getElementById('sections');
   const progressEl = document.getElementById('news-progress');
   const backTopBtn = document.getElementById('site-backtop');
+
+  // Ensure V2 ornament tier classes coexist safely without clobbering template classes
+  for (const btn of [seasonBtn, schemeBtn, soundBtn, ...filterBtns]) {
+    if (btn && btn.classList) btn.classList.add('ren-crest');
+  }
+  if (refreshBtn && refreshBtn.classList) refreshBtn.classList.add('ren-crown');
 
   const darkQuery = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-color-scheme: dark)')

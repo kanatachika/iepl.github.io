@@ -21,6 +21,7 @@ import shutil
 import sys
 from pathlib import Path
 from urllib.parse import quote
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent
@@ -180,17 +181,60 @@ def render_template(template: str, mapping: dict[str, str]) -> str:
     return result
 
 
+CROWN_ORNAMENTS = (
+    '<svg class="ren-orn-crown" viewBox="0 0 120 26" aria-hidden="true"><use href="#orn-crown-crest"/></svg>'
+    '<svg class="ren-orn-vine ren-orn-vine--l" viewBox="0 0 88 48" aria-hidden="true"><use href="#orn-vine-left"/></svg>'
+    '<svg class="ren-orn-vine ren-orn-vine--r" viewBox="0 0 88 48" aria-hidden="true"><use href="#orn-vine-right"/></svg>'
+    '<svg class="ren-orn-corner ren-orn-corner--tl" viewBox="0 0 36 36" aria-hidden="true"><use href="#orn-filigree-corner"/></svg>'
+    '<svg class="ren-orn-corner ren-orn-corner--tr" viewBox="0 0 36 36" aria-hidden="true"><use href="#orn-filigree-corner"/></svg>'
+    '<svg class="ren-orn-corner ren-orn-corner--bl" viewBox="0 0 36 36" aria-hidden="true"><use href="#orn-filigree-corner"/></svg>'
+    '<svg class="ren-orn-corner ren-orn-corner--br" viewBox="0 0 36 36" aria-hidden="true"><use href="#orn-filigree-corner"/></svg>'
+)
+
+CREST_ORNAMENTS = (
+    '<svg class="ren-orn-end ren-orn-end--l" viewBox="0 0 28 32" aria-hidden="true"><use href="#orn-crest-end"/></svg>'
+    '<svg class="ren-orn-end ren-orn-end--r" viewBox="0 0 28 32" aria-hidden="true"><use href="#orn-crest-end"/></svg>'
+)
+
+
+def load_merged_sprite() -> str:
+    """Merge sprites.svg and ornaments.svg into a single hidden inline SVG sprite."""
+    chunks: list[str] = []
+    seen_ids: set[str] = set()
+    for fname in ("sprites.svg", "ornaments.svg"):
+        raw = (TEMPLATES / fname).read_text(encoding="utf-8").strip()
+        m = re.search(r"<defs>\s*(.*?)\s*</defs>", raw, flags=re.S)
+        if not m:
+            raise ValueError(f"Missing <defs> block in {fname}")
+        inner = m.group(1)
+        for id_val in re.findall(r'\bid="([^"]+)"', inner):
+            if id_val in seen_ids:
+                raise ValueError(f"Duplicate SVG sprite id: {id_val!r} in {fname}")
+            seen_ids.add(id_val)
+        chunks.append(inner)
+    merged = (
+        '<svg xmlns="http://www.w3.org/2000/svg" class="ren-sprite" width="0" height="0" hidden="" aria-hidden="true">\n'
+        "  <defs>\n" + "\n".join(chunks) + "\n  </defs>\n</svg>"
+    )
+    ET.fromstring(merged)
+    return merged
+
+
 def build_nav_html(base: str, active: str) -> str:
     rows: list[str] = []
     for key, label, rel_path, icon in NAV_ITEMS:
         href = f"{base}{encode_rel_url(rel_path)}"
-        cls = ' class="current"' if key == active else ""
-        aria = ' aria-current="page"' if key == active else ""
+        is_current = key == active
+        cls = ' class="current"' if is_current else ""
+        a_cls = "ren-crown" if is_current else "ren-crest"
+        orn = CROWN_ORNAMENTS if is_current else CREST_ORNAMENTS
+        aria = ' aria-current="page"' if is_current else ""
         rows.append(
             f'        <li{cls}>\n'
-            f'          <a href="{href}"{aria}>\n'
+            f'          <a class="{a_cls}" href="{href}"{aria}>\n'
             f'            <svg width="20" height="20" aria-hidden="true"><use href="#{icon}"/></svg>\n'
-            f'            <span>{html.escape(label)}</span>\n'
+            f'            <span class="ren-label">{html.escape(label)}</span>\n'
+            f'            {orn}\n'
             f'          </a>\n'
             f'        </li>'
         )
@@ -223,7 +267,7 @@ def render_post_card(post: dict, base: str, index_label: str, is_lcp: bool = Fal
     cats_html = ""
     if post.get("categories"):
         cat_links = "\n".join(
-            f'          <a href="{base}categories/{encode_rel_url(c)}/">{html.escape(c)}</a>'
+            f'          <a class="ren-crest" href="{base}categories/{encode_rel_url(c)}/"><span class="ren-label">{html.escape(c)}</span></a>'
             for c in post["categories"]
         )
         cats_html = f'        <header class="article-category">\n{cat_links}\n        </header>\n'
@@ -298,7 +342,7 @@ def render_right_sidebar_home(base: str, posts: list[dict], categories: dict[str
         for y, cnt in sorted(year_counts.items(), reverse=True)
     )
     cat_links = "\n".join(
-        f'        <a href="{base}categories/{encode_rel_url(cat)}/" class="font_size_1">{html.escape(cat)} ({len(items)})</a>'
+        f'        <a href="{base}categories/{encode_rel_url(cat)}/" class="font_size_1 ren-crest"><span class="ren-label">{html.escape(cat)} ({len(items)})</span></a>'
         for cat, items in categories.items()
     )
     return (
@@ -353,7 +397,7 @@ def render_oracle_scroll(base: str) -> str:
         f'      <ul class="oracle-scroll__list" data-news-headlines></ul>\n'
         f'    </div>\n'
         f'    <div class="oracle-scroll__foot">\n'
-        f'      <a class="oracle-scroll__cta ren-btn" href="{news_href}">阅读每日速报 →</a>\n'
+        f'      <a class="oracle-scroll__cta ren-btn ren-crown" href="{news_href}"><span class="ren-label">阅读每日速报 →</span>{CROWN_ORNAMENTS}</a>\n'
         f'    </div>\n'
         f'  </section>'
     )
@@ -432,6 +476,8 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
 
     required_js = [
         "theme-init.js",
+        "season-anchors.js",
+        "living-backdrop.js",
         "season.js",
         "sakura.js",
         "renaissance-fx.js",
@@ -545,7 +591,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     # 9. Load templates & content
     base_tpl = (TEMPLATES / "base.html").read_text(encoding="utf-8")
     dn_tpl = (TEMPLATES / "daily-news.html").read_text(encoding="utf-8")
-    sprites_svg = (TEMPLATES / "sprites.svg").read_text(encoding="utf-8").strip()
+    sprites_svg = load_merged_sprite()
 
     posts = load_posts()
     categories: dict[str, list[dict]] = {}
@@ -581,6 +627,8 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
                 "extra_meta": extra_meta,
                 "css_href": f"{base}assets/css/{css_hrefs[css_bundle]}",
                 "js_theme_init": f"{base}assets/js/{js_hrefs['theme-init']}",
+                "js_season_anchors": f"{base}assets/js/{js_hrefs['season-anchors']}",
+                "js_living_backdrop": f"{base}assets/js/{js_hrefs['living-backdrop']}",
                 "js_season": f"{base}assets/js/{js_hrefs['season']}",
                 "js_sakura": f"{base}assets/js/{js_hrefs['sakura']}",
                 "js_fx": f"{base}assets/js/{js_hrefs['renaissance-fx']}",
@@ -588,6 +636,8 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
                 "js_main": f"{base}assets/js/{js_hrefs['main-enhancers']}",
                 "body_class": body_class,
                 "sprites_svg": sprites_svg,
+                "crown_ornaments": CROWN_ORNAMENTS,
+                "crest_ornaments": CREST_ORNAMENTS,
                 "nav_items_html": build_nav_html(base, active_nav),
                 "right_sidebar_html": right_sidebar_html,
                 "main_html": main_html,
@@ -653,7 +703,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         cats_html = ""
         if p.get("categories"):
             cat_links = "\n".join(
-                f'          <a href="{base}categories/{encode_rel_url(c)}/">{html.escape(c)}</a>'
+                f'          <a class="ren-crest" href="{base}categories/{encode_rel_url(c)}/"><span class="ren-label">{html.escape(c)}</span></a>'
                 for c in p["categories"]
             )
             cats_html = f'        <header class="article-category">\n{cat_links}\n        </header>\n'
@@ -787,7 +837,10 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     )
 
     # p/guestbook/ (Waline preserved, ZERO PhotoSwipe/Lato/node-vibrant)
-    gb_body = (CONTENT / "pages" / "guestbook.body.html").read_text(encoding="utf-8")
+    gb_body = (CONTENT / "pages" / "guestbook.body.html").read_text(encoding="utf-8").replace(
+        'class="guestbook-submit" type="submit" disabled>寄出纸片</button>',
+        f'class="guestbook-submit ren-crown" type="submit" disabled><span class="ren-label">寄出纸片</span>{CROWN_ORNAMENTS}</button>',
+    )
     gb_main = (
         f'  <article class="main-article guestbook-article">\n'
         f'    <header class="article-header">\n'
@@ -815,7 +868,16 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     )
 
     # p/advantage/ (unified Renaissance shell + advantage CSS bundle + advantage.js)
-    adv_body = (CONTENT / "pages" / "advantage.body.html").read_text(encoding="utf-8")
+    adv_body = (CONTENT / "pages" / "advantage.body.html").read_text(encoding="utf-8").replace(
+        'id="vault-repo-releases-link" class="advantage-btn-link"',
+        'id="vault-repo-releases-link" class="advantage-btn-link ren-crest"',
+    ).replace(
+        'id="vault-refresh" class="advantage-pill-btn"',
+        'id="vault-refresh" class="advantage-pill-btn ren-crest"',
+    ).replace(
+        'id="vault-retry" class="advantage-pill-btn"',
+        'id="vault-retry" class="advantage-pill-btn ren-crest"',
+    )
     adv_main = (
         f'  <article class="main-article advantage-article">\n'
         f'    <header class="article-header">\n'
@@ -850,9 +912,13 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             "base_path": base,
             "css_href": f"../../assets/css/{css_hrefs['news']}",
             "js_theme_init": f"../../assets/js/{js_hrefs['theme-init']}",
+            "js_season_anchors": f"../../assets/js/{js_hrefs['season-anchors']}",
+            "js_living_backdrop": f"../../assets/js/{js_hrefs['living-backdrop']}",
             "js_envelope": f"../../assets/js/{js_hrefs['envelope']}",
             "js_fx": f"../../assets/js/{js_hrefs['renaissance-fx']}",
             "sprites_svg": sprites_svg,
+            "crown_ornaments": CROWN_ORNAMENTS,
+            "crest_ornaments": CREST_ORNAMENTS,
         },
     )
     dn_size = write_text(dn_out / "index.html", dn_html)
@@ -979,7 +1045,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         f'  <div class="not-found-card">\n'
         f'    <h1 class="article-title">404</h1>\n'
         f'    <h2 class="article-subtitle">此卷失落于时间长廊</h2>\n'
-        f'    <p><a class="ren-btn" href="{base}">返回主页</a></p>\n'
+        f'    <p><a class="ren-btn ren-crown" href="{base}"><span class="ren-label">返回主页</span>{CROWN_ORNAMENTS}</a></p>\n'
         f'  </div>\n'
         f'  <form action="{base}search/" class="search-form widget" data-json="{base}search/index.json">\n'
         f'    <p>\n'

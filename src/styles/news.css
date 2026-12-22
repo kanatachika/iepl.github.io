@@ -31,18 +31,36 @@ svg.ren-sprite {
     display: none !important;
 }
 
+html,
+body,
+a,
+button,
+[role="button"],
+input,
+.story-card {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+.ren-crown,
+.ren-crest {
+    touch-action: manipulation;
+}
+
 img,
 svg {
     max-width: 100%;
 }
 
 /* ==========================================================================
-   Seasonal Oil-Painting Backdrop + Candlelight Drift
+   Seasonal Oil-Painting Backdrop + Living Backdrop Stack
    ========================================================================== */
 .season-backdrop {
     position: fixed;
     inset: 0;
-    z-index: -3;
+    z-index: -4;
     pointer-events: none;
     overflow: hidden;
     background: var(--body-background);
@@ -50,7 +68,8 @@ svg {
 
 .season-bg {
     position: absolute;
-    inset: -14px;
+    inset: 0;
+    z-index: 0;
     background-image: url("../season/spring-desktop.webp");
     background-size: cover;
     background-position: center center;
@@ -70,11 +89,25 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
     html[data-season="winter"] .season-bg { background-image: url("../season/winter-mobile.webp"); }
 }
 
+#living-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -3;
+}
+
+.season-backdrop > #living-backdrop {
+    z-index: 1;
+}
+
 .season-veil {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background:
-        radial-gradient(ellipse 85% 70% at 50% 42%, transparent 25%, rgba(11, 8, 12, 0.28) 100%),
+        radial-gradient(ellipse 88% 72% at 50% 42%, transparent 32%, rgba(8, 10, 18, 0.24) 100%),
         linear-gradient(180deg, var(--season-veil-top) 0%, var(--season-veil-bottom) 100%);
 }
 
@@ -82,6 +115,7 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
     content: "";
     position: absolute;
     inset: -14%;
+    z-index: 3;
     pointer-events: none;
     background:
         radial-gradient(36% 32% at 16% 12%, var(--light-a) 0%, transparent 72%),
@@ -214,22 +248,24 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
 .news-actions {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
 }
 
 .news-pill-btn,
 .news-filter-btn {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     height: 34px;
-    padding: 0 12px;
+    padding: 0 13px;
     border-radius: 999px;
-    border: 1px solid var(--gold-faint);
-    background: var(--glass-chip-bg);
+    border: 1px solid var(--orn-gold, var(--gold-faint));
+    background: var(--crest-bg, var(--glass-chip-bg));
     color: var(--card-text-color-main);
     font-family: var(--font-body);
     font-size: 13px;
@@ -237,39 +273,47 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
     line-height: 1;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.2s var(--spring-ease);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 244, 212, 0.22), inset 0 1px 0 rgba(255, 252, 238, 0.36);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.2s var(--spring-ease), box-shadow 0.22s ease;
 }
 
-.news-pill-btn::before,
-.news-filter-btn::before {
-    content: "";
+.ren-label {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ren-orn-crown, .ren-orn-vine, .ren-orn-corner, .ren-orn-end {
     position: absolute;
-    inset: 0;
     pointer-events: none;
-    background:
-        radial-gradient(circle 60px at var(--mx, 50%) var(--my, 50%), rgba(229, 203, 139, 0.26), transparent 72%),
-        linear-gradient(110deg, transparent 22%, rgba(255, 240, 200, 0.34) 50%, transparent 78%);
-    transform: translateX(-115%);
-    opacity: 0;
-    transition: transform 0.52s var(--spring-ease), opacity 0.22s ease;
+    z-index: 4;
+    transition: transform 0.32s var(--spring-ease), filter 0.32s ease;
 }
-
-.news-pill-btn:hover:not(:disabled)::before,
-.news-filter-btn:hover::before {
-    opacity: 1;
-    transform: translateX(115%);
-}
+.ren-orn-crown { top: -10px; left: 50%; width: 52px; height: 12px; transform: translateX(-50%); }
+.ren-orn-vine { top: 50%; width: 28px; height: 18px; transform: translateY(-50%); }
+.ren-orn-vine--l { left: -9px; }
+.ren-orn-vine--r { right: -9px; }
+.ren-orn-corner { width: 10px; height: 10px; }
+.ren-orn-corner--tl { top: -2px; left: -2px; }
+.ren-orn-corner--tr { top: -2px; right: -2px; transform: scaleX(-1); }
+.ren-orn-corner--bl { bottom: -2px; left: -2px; transform: scaleY(-1); }
+.ren-orn-corner--br { bottom: -2px; right: -2px; transform: scale(-1, -1); }
+.ren-orn-end { top: 50%; width: 10px; height: 14px; transform: translateY(-50%); opacity: 0.88; }
+.ren-orn-end--l { left: -4px; }
+.ren-orn-end--r { right: -4px; transform: translateY(-50%) scaleX(-1); }
 
 .news-pill-btn:hover:not(:disabled) {
     background: var(--accent-soft);
-    border-color: var(--gold-leaf);
+    border-color: var(--orn-gold-hi, var(--gold-leaf));
     color: var(--accent-color);
     transform: translateY(-1px);
 }
 
 .news-pill-btn:active:not(:disabled),
 .news-filter-btn:active {
-    transform: scale(0.97) translateY(1px);
+    transform: scale(0.955) translateY(1px);
 }
 
 .news-pill-btn:disabled {
@@ -278,16 +322,42 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
 }
 
 .news-refresh-btn,
+.news-refresh-btn.ren-crown {
+    background: var(--crown-bg, var(--accent-color));
+    border: 1.5px solid var(--orn-gold, var(--gold-leaf));
+    color: var(--crown-fg, var(--accent-color-text));
+    padding: 0 20px;
+    box-shadow:
+        inset 0 0 0 1.5px rgba(18, 8, 12, 0.50),
+        inset 0 0 0 2.5px rgba(247, 230, 182, 0.48),
+        0 6px 16px -6px rgba(0, 0, 0, 0.50);
+}
+
+.news-refresh-btn::before,
+.news-refresh-btn.ren-crown::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ren-angle, 118deg), var(--orn-gold-lo, #7d5b20), var(--orn-gold-hi, #f2dca0) 20%, var(--orn-rose, #a6243a) 42%, var(--orn-gold-hi, #f2dca0) 64%, var(--orn-gold-lo, #7d5b20));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: ren-gold-flow 7.5s linear infinite;
+}
+
 #news-sound-toggle[aria-pressed="true"] {
     background: var(--accent-color);
-    border-color: var(--gold-leaf);
+    border-color: var(--orn-gold-hi, var(--gold-leaf));
     color: var(--accent-color-text);
-    padding: 0 14px;
+    box-shadow: 0 0 14px -2px var(--gold-rule);
 }
 
 .news-refresh-btn:hover:not(:disabled) {
-    background: var(--accent-color-darker);
-    color: var(--accent-color-text);
+    color: var(--crown-fg, var(--accent-color-text));
+    transform: translateY(-2px);
 }
 
 .news-pill-icon {
@@ -494,9 +564,9 @@ html[data-sound="on"] .sound-icon--off,
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 10px 18px;
     align-self: flex-start;
-    padding: 5px;
+    padding: 6px 12px;
     border-radius: 999px;
     background-color: var(--glass-sidebar-bg);
     border: 1px solid var(--gold-faint);
@@ -857,22 +927,42 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
     transform: translateY(-2px);
 }
 
-.ren-has-ripple { position: relative; overflow: hidden; }
+.is-tap-flash { animation: ren-tap-flash 0.38s var(--spring-ease); }
+@keyframes ren-tap-flash {
+    0% { transform: scale(0.955); box-shadow: 0 0 0 0 var(--tap-flash-color), 0 0 20px 2px var(--orn-gold-hi, #f2dca0); }
+    45% { transform: scale(1.025); box-shadow: 0 0 0 6px transparent; }
+    100% { transform: scale(1); }
+}
+
+.ren-has-ripple { position: relative; }
+.ren-has-ripple:not(.ren-crown):not(.ren-crest) { overflow: hidden; }
 
 .ren-ripple {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(229, 203, 139, 0.62) 0%, rgba(180, 138, 58, 0.25) 55%, transparent 75%);
+    border: 1.5px solid var(--orn-gold-hi, #f2dca0);
+    box-shadow: 0 0 0 3px rgba(166, 36, 58, 0.28), inset 0 0 12px rgba(242, 220, 160, 0.50);
+    background: radial-gradient(circle, rgba(242, 220, 160, 0.52) 0%, rgba(184, 74, 98, 0.22) 52%, transparent 76%);
     transform: translate(-50%, -50%) scale(0);
-    animation: ren-ripple-kf 0.56s var(--spring-ease) forwards;
+    animation: ren-ripple-kf 0.54s var(--spring-ease) forwards;
+    z-index: 6;
 }
 
 @keyframes ren-ripple-kf {
     to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
 }
 
-/* Custom classical cursor for standalone reader */
+.ren-stardust { position: fixed; top: 0; left: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; pointer-events: none; z-index: 2147483240; background: var(--orn-gold-hi, var(--gold-pale)); clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%); will-change: transform, opacity; opacity: 0; }
+.ren-petal-burst { position: fixed; top: 0; left: 0; width: 14px; height: 18px; margin: -9px 0 0 -7px; pointer-events: none; z-index: 2147483250; color: var(--orn-rose, #b84a62); fill: currentColor; will-change: transform, opacity; opacity: 0; }
+.ren-petal-burst.is-bursting { animation: ren-petal-kf var(--pdur, 780ms) var(--spring-ease) forwards; }
+@keyframes ren-petal-kf {
+    0% { opacity: 0.96; transform: translate3d(var(--px0, 0px), var(--py0, 0px), 0) rotate(0deg) scale(0.7); }
+    65% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate3d(var(--px1, 24px), var(--py1, 36px), 0) rotate(var(--prot, 160deg)) scale(1.05); }
+}
+
+/* Custom classical cursor for standalone reader (desktop pointer-fine only) */
 @media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
     html.has-ren-cursor,
     html.has-ren-cursor a,
@@ -881,20 +971,19 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
     html.ren-cursor-active,
     html.ren-cursor-active a,
     html.ren-cursor-active button { cursor: none !important; }
-    .ren-cursor, .ren-cursor-dot, .ren-stardust { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483200; will-change: transform, opacity; }
+    .ren-cursor, .ren-cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483200; will-change: transform, opacity; }
     .ren-cursor.is-hidden, .ren-cursor-dot.is-hidden { opacity: 0 !important; }
-    .ren-cursor { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid var(--gold-leaf); transition: width 0.2s var(--spring-ease), height 0.2s var(--spring-ease), margin 0.2s var(--spring-ease), background-color 0.2s ease, opacity 0.2s ease; }
-    .ren-cursor.is-hover { width: 42px; height: 42px; margin: -21px 0 0 -21px; background: rgba(201, 164, 90, 0.12); }
+    .ren-cursor { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid var(--orn-gold, var(--gold-leaf)); transition: width 0.2s var(--spring-ease), height 0.2s var(--spring-ease), margin 0.2s var(--spring-ease), background-color 0.2s ease, opacity 0.2s ease; }
+    .ren-cursor.is-hover { width: 42px; height: 42px; margin: -21px 0 0 -21px; background: rgba(207, 166, 85, 0.12); }
     .ren-cursor.is-pressed, .ren-cursor.is-down { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-    .ren-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--gold-pale); border: 1px solid var(--oxblood); }
-    .ren-stardust { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--gold-pale); clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%); opacity: 0; }
+    .ren-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--orn-gold-hi, var(--gold-pale)); border: 1px solid var(--oxblood); }
 }
 
 @media (max-width: 767px) {
     .news-topbar-inner { width: calc(100% - 24px); gap: 8px 10px; }
     .news-nav { order: 3; width: 100%; overflow-x: auto; padding-top: 6px; border-top: 1px solid var(--gold-faint); }
     .news-nav a { height: 30px; padding: 0 10px; font-size: 13px; }
-    .news-pill-btn { height: 32px; padding: 0 10px; font-size: 12px; }
+    .news-pill-btn { height: 32px; padding: 0 11px; font-size: 12px; }
     .reader { width: calc(100% - 24px); margin: 16px auto 64px; }
     .masthead-card { padding: 22px 18px 16px; border-radius: 18px; }
     .masthead-card::before { left: 26px; right: 26px; }
@@ -912,14 +1001,18 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
     .story-card,
     .news-pill-btn,
     .news-filter-btn,
-    #site-backtop.news-backtop {
+    #site-backtop.news-backtop,
+    .is-tap-flash {
         animation: none !important;
         transition: none !important;
         transform: none !important;
     }
-    .news-pill-btn::before,
-    .news-filter-btn::before,
+    .news-refresh-btn::before,
+    .news-refresh-btn.ren-crown::before {
+        animation: none !important;
+    }
     .ren-ripple,
+    .ren-petal-burst,
     .ren-cursor,
     .ren-cursor-dot,
     .ren-stardust {

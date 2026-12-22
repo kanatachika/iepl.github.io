@@ -82,8 +82,34 @@ select {
     color: inherit;
 }
 
+html,
+body,
+a,
+button,
+[role="button"],
+input,
+textarea,
+select,
+summary,
+.article-list > article,
+.work-item,
+.adv-card,
+.story-card {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+summary,
+.ren-btn,
+.ren-crown,
+.ren-crest {
+    touch-action: manipulation;
+}
+
 :focus-visible {
-    outline: 2px solid var(--gold-leaf);
+    outline: 2px solid var(--orn-gold-hi, var(--gold-leaf));
     outline-offset: 3px;
 }
 
@@ -107,7 +133,7 @@ svg.ren-sprite {
 #season-backdrop {
     position: fixed;
     inset: 0;
-    z-index: -3;
+    z-index: -4;
     pointer-events: none;
     overflow: hidden;
     background: var(--body-background);
@@ -115,7 +141,8 @@ svg.ren-sprite {
 
 #season-backdrop .season-bg {
     position: absolute;
-    inset: -14px;
+    inset: 0;
+    z-index: 0;
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -128,11 +155,25 @@ svg.ren-sprite {
     opacity: 1;
 }
 
+#living-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -3;
+}
+
+#season-backdrop > #living-backdrop {
+    z-index: 1;
+}
+
 #season-backdrop .season-veil {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background:
-        radial-gradient(ellipse 85% 70% at 50% 42%, transparent 25%, rgba(11, 8, 12, 0.28) 100%),
+        radial-gradient(ellipse 88% 72% at 50% 42%, transparent 32%, rgba(8, 10, 18, 0.24) 100%),
         linear-gradient(180deg, var(--season-veil-top) 0%, var(--season-veil-bottom) 100%);
 }
 
@@ -140,6 +181,7 @@ svg.ren-sprite {
     content: "";
     position: absolute;
     inset: -14%;
+    z-index: 3;
     pointer-events: none;
     background:
         radial-gradient(36% 32% at 16% 12%, var(--light-a) 0%, transparent 72%),
@@ -429,7 +471,7 @@ main.main {
 
 .menu > li > a {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -448,21 +490,25 @@ main.main {
     width: 19px;
     height: 19px;
     flex: 0 0 auto;
-    opacity: 0.85;
+    opacity: 0.88;
 }
 
 .menu > li > a:hover {
     color: var(--accent-color);
     background: var(--accent-soft);
-    border-color: var(--gold-faint);
+    border-color: var(--orn-gold, var(--gold-faint));
     transform: translateX(3px);
 }
 
 .menu > li.current > a {
-    color: var(--accent-color-text);
-    background: var(--accent-color);
-    border-color: var(--gold-leaf);
-    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.28);
+    color: var(--crown-fg, var(--accent-color-text));
+    background: var(--crown-bg, var(--accent-color));
+    border-color: var(--orn-gold, var(--gold-leaf));
+    box-shadow:
+        inset 0 0 0 1.5px rgba(20, 10, 14, 0.45),
+        inset 0 0 0 2.5px rgba(242, 220, 160, 0.48),
+        0 8px 18px -8px rgba(0, 0, 0, 0.52),
+        0 0 16px -6px var(--orn-gold, rgba(207, 166, 85, 0.42));
 }
 
 /* Bottom control capsules (Season · Light/Dark · Sound 音韵) */

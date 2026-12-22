@@ -1,21 +1,25 @@
 /*
- * Tachika Renaissance FX & "音韵" Procedural Web Audio Engine
- * - Magnetic buttons + specular spotlight (--mx / --my)
- * - Card micro-3D tilt (±3.5deg via --rx / --ry)
- * - Wax-gold click ripple (.ren-ripple)
- * - Classical astrolabe/quill cursor + pooled gold stardust bursts (max 24 nodes)
- * - Zero-byte Web Audio harp/lyre & wax-seal synthesizer (default muted)
- * - Ornament draw-in observer (.is-ornament-in)
+ * Tachika Renaissance V2 FX & "音韵" Procedural Web Audio Engine
+ * - 0ms non-blocking touch & mouse feedback (NO preventDefault(), passive listeners)
+ * - Instant .is-tap-flash + gold-rose .ren-ripple + subtle touch vibrate(10)
+ * - Pooled stardust sparks (16) + SVG rose petals (12) = 28 max nodes (zero GC churn)
+ * - .ren-crown hover/tap petal shedding (2-4 petals off rim)
+ * - Pointer-fine desktop only: astrolabe cursor, magnetic pull (<=3.5px), ±3.5° 3D tilt
+ * - Zero-byte Web Audio harp/lyre & wax-seal synth (default muted)
  */
 (() => {
   'use strict';
 
-  const BTN_SEL = '.ren-btn,.menu a,#season-toggle,#scheme-toggle,#sound-toggle,.news-pill-btn,.news-filter-btn,.letter-enter,.page-link,.tagCloud-tags a,.article-category a';
-  const TILT_SEL = '.article-list > article,.oracle-scroll,.work-item,.adv-card';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const BTN_SEL = '.ren-btn,.ren-crown,.ren-crest,.menu a,#season-toggle,#scheme-toggle,#sound-toggle,.news-pill-btn,.news-filter-btn,.letter-enter,.page-link,.tagCloud-tags a,.article-category a,.waifu-badge';
+  const TAP_SEL = `${BTN_SEL},.article-list > article,.oracle-scroll,.work-item,.adv-card,.story-card`;
+  const TILT_SEL = '.article-list > article,.oracle-scroll,.work-item,.adv-card,.story-card';
   const ORN_SEL = '.article-list > article,.oracle-scroll,.work-item,.adv-card,.ornament-divider,.letter-fleuron,.section-title';
   const INTERACTIVE_SEL = 'a,button,[role="button"],input,textarea,select';
-  const DUST_MAX = 24;
-  const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66]; // D Dorian/major harp
+  const SPARK_MAX = 16;
+  const PETAL_MAX = 12;
+  const TAP_MS = 420;
+  const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66];
 
   const root = document.documentElement;
   const reducedMql = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -23,7 +27,7 @@
 
   const isReduced = () => !!(reducedMql && reducedMql.matches);
   const isFine = () => !!(fineMql && fineMql.matches);
-  const fxActive = () => isFine() && !isReduced();
+  const desktopFx = () => isFine() && !isReduced();
   const isSoundOn = () => root.dataset.sound === 'on';
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -32,6 +36,7 @@
   let audioCtx = null;
   let noiseBuf = null;
   let lastHoverAt = 0;
+  let lastTapAt = 0;
   let noteIdx = 0;
 
   function ensureAudio(allowCreate) {
@@ -42,9 +47,7 @@
       if (!allowCreate) return null;
       audioCtx = new AC();
     }
-    if (audioCtx.state === 'suspended' && allowCreate) {
-      audioCtx.resume().catch(() => {});
-    }
+    if (audioCtx.state === 'suspended' && allowCreate) audioCtx.resume().catch(() => {});
     return audioCtx;
   }
 
@@ -57,7 +60,7 @@
     return noiseBuf;
   }
 
-  function pluck(ctx, freq, delay, dur, gainPeak, type = 'triangle') {
+  function pluck(ctx, freq, delay, dur, peak, type = 'triangle') {
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -68,16 +71,13 @@
     flt.frequency.setValueAtTime(freq * 3.2, t);
     flt.frequency.exponentialRampToValueAtTime(freq * 1.1, t + dur);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+    g.gain.linearRampToValueAtTime(peak, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(flt);
-    flt.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
+    osc.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
   }
 
-  function noiseTap(ctx, freq, q, dur, gainPeak) {
+  function noiseTap(ctx, freq, q, dur, peak) {
     const t = ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = getNoise(ctx);
@@ -86,28 +86,28 @@
     flt.frequency.setValueAtTime(freq, t);
     flt.Q.setValueAtTime(q, t);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(gainPeak, t);
+    g.gain.setValueAtTime(peak, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(flt);
-    flt.connect(g);
-    g.connect(ctx.destination);
-    src.start(t);
-    src.stop(t + dur + 0.01);
+    src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    src.start(t); src.stop(t + dur + 0.01);
   }
 
   function play(kind) {
     try {
       if (!isSoundOn()) return;
+      const now = performance.now();
       const isHover = kind === 'hover';
       if (isHover) {
-        const now = performance.now();
         if (now - lastHoverAt < 90) return;
         lastHoverAt = now;
+      } else if (kind === 'tap' || kind === 'click') {
+        if (now - lastTapAt < 45) return;
+        lastTapAt = now;
       }
       const ctx = ensureAudio(!isHover);
       if (!ctx || (isHover && ctx.state !== 'running')) return;
 
-      if (kind === 'hover') {
+      if (isHover) {
         pluck(ctx, NOTES[noteIdx++ % NOTES.length], 0, 0.22, 0.022, 'sine');
       } else if (kind === 'tap' || kind === 'click') {
         noiseTap(ctx, 1100, 1.4, 0.035, 0.045);
@@ -131,34 +131,64 @@
     } catch {}
   }
 
-  /* ---------------- Stardust Pool (max 24 nodes) ---------------- */
+  /* ---------------- Pooled Particles (16 Sparks + 12 Petals = 28) ---------------- */
 
-  let dustPool = null;
-  let dustCursor = 0;
-  let dustRaf = 0;
-  let dustLast = 0;
+  let sparkPool = null, sparkIdx = 0;
+  let petalPool = null, petalIdx = 0;
+  let fxRaf = 0, fxLast = 0;
 
-  function ensureDustPool() {
-    if (dustPool || !document.body) return dustPool;
-    dustPool = [];
-    for (let i = 0; i < DUST_MAX; i++) {
+  function hideParticle(el) {
+    el.style.opacity = '0';
+    el.style.transform = 'translate3d(-99px,-99px,0)';
+  }
+
+  function ensureSparks() {
+    if (sparkPool || !document.body) return sparkPool;
+    sparkPool = [];
+    for (let i = 0; i < SPARK_MAX; i++) {
       const el = document.createElement('span');
       el.className = 'ren-stardust';
       el.setAttribute('aria-hidden', 'true');
-      el.style.opacity = '0';
-      el.style.transform = 'translate3d(-99px,-99px,0)';
+      hideParticle(el);
       document.body.appendChild(el);
-      dustPool.push({ el, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 520, rot: 0, sc: 1 });
+      sparkPool.push({ el, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 520, rot: 0, vrot: 0.25, sc: 1, g: 0.00022 });
     }
-    return dustPool;
+    return sparkPool;
   }
 
-  function tickDust(now) {
-    if (!dustPool) { dustRaf = 0; return; }
-    const dt = dustLast ? Math.min(48, now - dustLast) : 16;
-    dustLast = now;
+  function makePetalNode(i) {
+    const hasSym = !!(document.getElementById && document.getElementById('orn-rose-petal-a'));
+    if (hasSym) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'ren-petal-burst');
+      svg.setAttribute('viewBox', '0 0 20 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS(SVG_NS, 'use');
+      use.setAttribute('href', i & 1 ? '#orn-rose-petal-b' : '#orn-rose-petal-a');
+      svg.appendChild(use);
+      return svg;
+    }
+    const span = document.createElement('span');
+    span.className = 'ren-petal-burst';
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  }
+
+  function ensurePetals() {
+    if (petalPool || !document.body) return petalPool;
+    petalPool = [];
+    for (let i = 0; i < PETAL_MAX; i++) {
+      const el = makePetalNode(i);
+      hideParticle(el);
+      document.body.appendChild(el);
+      petalPool.push({ el, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 820, rot: 0, vrot: 0.2, sway: 0, sc: 1, g: 0.00011 });
+    }
+    return petalPool;
+  }
+
+  function stepPool(pool, dt, isPetal) {
     let alive = 0;
-    for (const p of dustPool) {
+    for (const p of pool) {
       if (p.life <= 0) continue;
       p.life -= dt;
       if (p.life <= 0) {
@@ -168,66 +198,134 @@
       }
       alive++;
       const t = 1 - p.life / p.max;
-      p.vy += 0.00022 * dt;
-      p.x += p.vx * dt;
+      p.vy += p.g * dt;
+      if (isPetal) {
+        p.sway += 0.008 * dt;
+        p.x += (p.vx + Math.sin(p.sway) * 0.032) * dt;
+      } else {
+        p.x += p.vx * dt;
+      }
       p.y += p.vy * dt;
-      p.rot += 0.25 * dt;
-      const sc = p.sc * (1 - t * 0.65);
-      p.el.style.opacity = (1 - t * t).toFixed(3);
+      p.rot += p.vrot * dt;
+      const sc = p.sc * (isPetal ? 1 - t * 0.35 : 1 - t * 0.65);
+      const op = isPetal ? (t < 0.12 ? t / 0.12 : 1 - ((t - 0.12) / 0.88) ** 2) : 1 - t * t;
+      p.el.style.opacity = op.toFixed(3);
       p.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(0)}deg) scale(${sc.toFixed(2)})`;
     }
-    if (alive > 0) {
-      dustRaf = window.requestAnimationFrame(tickDust);
+    return alive;
+  }
+
+  function tickFx(now) {
+    const dt = fxLast ? Math.min(48, now - fxLast) : 16;
+    fxLast = now;
+    let alive = 0;
+    if (sparkPool) alive += stepPool(sparkPool, dt, false);
+    if (petalPool) alive += stepPool(petalPool, dt, true);
+    if (alive > 0 && !document.hidden) {
+      fxRaf = window.requestAnimationFrame(tickFx);
     } else {
-      dustRaf = 0;
-      dustLast = 0;
+      fxRaf = 0;
+      fxLast = 0;
     }
   }
 
-  function burst(x, y, count = 8) {
-    if (!fxActive() || !Number.isFinite(x) || !Number.isFinite(y)) return;
-    const pool = ensureDustPool();
+  function startFxLoop() {
+    if (!fxRaf && !document.hidden) {
+      fxLast = 0;
+      fxRaf = window.requestAnimationFrame(tickFx);
+    }
+  }
+
+  function burst(x, y, count = 6) {
+    if (isReduced() || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const pool = ensureSparks();
     if (!pool) return;
-    const n = Math.min(count, 14);
+    const n = Math.min(count, 12);
     for (let i = 0; i < n; i++) {
-      const p = pool[dustCursor++ % DUST_MAX];
-      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.65;
+      const p = pool[sparkIdx++ % SPARK_MAX];
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.6;
       const spd = 0.045 + Math.random() * 0.11;
-      p.x = x;
-      p.y = y;
+      p.x = x; p.y = y;
       p.vx = Math.cos(ang) * spd;
       p.vy = Math.sin(ang) * spd - 0.04;
       p.max = 380 + Math.random() * 240;
       p.life = p.max;
       p.rot = Math.random() * 360;
-      p.sc = 0.7 + Math.random() * 0.8;
+      p.vrot = (Math.random() - 0.5) * 0.45;
+      p.sc = 0.7 + Math.random() * 0.75;
     }
-    if (!dustRaf) {
-      dustLast = 0;
-      dustRaf = window.requestAnimationFrame(tickDust);
-    }
+    startFxLoop();
   }
 
-  /* ---------------- Custom Astrolabe Cursor ---------------- */
+  function petals(x, y, count = 3, spread = 24) {
+    if (isReduced() || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const pool = ensurePetals();
+    if (!pool) return;
+    const n = Math.min(count, 8);
+    for (let i = 0; i < n; i++) {
+      const p = pool[petalIdx++ % PETAL_MAX];
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.9;
+      const spd = 0.025 + Math.random() * 0.055;
+      p.x = x + (Math.random() - 0.5) * spread;
+      p.y = y + (Math.random() - 0.5) * (spread * 0.5);
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd * 0.6 - 0.035;
+      p.max = 680 + Math.random() * 320;
+      p.life = p.max;
+      p.rot = Math.random() * 360;
+      p.vrot = (Math.random() < 0.5 ? -1 : 1) * (0.14 + Math.random() * 0.18);
+      p.sway = Math.random() * 6.28;
+      p.sc = 0.68 + Math.random() * 0.52;
+    }
+    startFxLoop();
+  }
+
+  function shedFromCrown(el, count) {
+    if (!el || isReduced()) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 12) return;
+    petals(r.left + r.width / 2, r.top + r.height * 0.45, count, Math.min(r.width * 0.75, 96));
+  }
+
+  /* ---------------- Tap Flash (Touch + Mouse, Never Stuck) ---------------- */
+
+  const flashTimers = new Map();
+  function triggerTapFlash(el) {
+    if (!el || !el.classList) return;
+    const prev = flashTimers.get(el);
+    if (prev) window.clearTimeout(prev);
+    el.classList.add('is-tap-flash');
+    const id = window.setTimeout(() => {
+      el.classList.remove('is-tap-flash');
+      flashTimers.delete(el);
+    }, TAP_MS);
+    flashTimers.set(el, id);
+  }
+
+  function clearTapFlashes() {
+    for (const [el, id] of flashTimers) {
+      window.clearTimeout(id);
+      el.classList.remove('is-tap-flash');
+    }
+    flashTimers.clear();
+  }
+
+  /* ---------------- Custom Astrolabe Cursor (Desktop Fine Only) ---------------- */
 
   let curRing = null, curDot = null, curRaf = 0;
   let tx = -100, ty = -100, rx = -100, ry = -100, curReady = false;
 
   function tickCursor() {
     curRaf = 0;
-    if (!curRing || !fxActive()) return;
-    const dx = tx - rx;
-    const dy = ty - ry;
-    rx += dx * 0.22;
-    ry += dy * 0.22;
+    if (!curRing || !desktopFx()) return;
+    const dx = tx - rx, dy = ty - ry;
+    rx += dx * 0.22; ry += dy * 0.22;
     curRing.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
-      curRaf = window.requestAnimationFrame(tickCursor);
-    }
+    if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) curRaf = window.requestAnimationFrame(tickCursor);
   }
 
   function syncCursorState() {
-    const enable = fxActive();
+    const enable = desktopFx();
     root.classList.toggle('has-ren-cursor', enable);
     if (!enable) {
       if (curRing) curRing.classList.add('is-hidden');
@@ -245,10 +343,11 @@
     }
   }
 
-  /* ---------------- Magnetic / Tilt / Specular (Single rAF) ---------------- */
+  /* ---------------- Magnetic / Tilt / Specular (Desktop Fine Only) ---------------- */
 
   let ptrX = 0, ptrY = 0, ptrTarget = null, ptrRaf = 0;
   let activeBtn = null, activeCard = null;
+  let lastCrownHover = 0;
 
   function resetBtn(el) {
     if (!el) return;
@@ -267,7 +366,7 @@
 
   function flushPointer() {
     ptrRaf = 0;
-    if (!fxActive()) return;
+    if (!desktopFx()) return;
     const t = ptrTarget;
     if (!t || !t.closest) return;
 
@@ -291,9 +390,7 @@
         const py = clamp((ptrY - r.top) / r.height, 0, 1);
         activeBtn.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         activeBtn.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-        const dx = clamp((px - 0.5) * 7, -3.5, 3.5);
-        const dy = clamp((py - 0.5) * 7, -3.5, 3.5);
-        activeBtn.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0)`;
+        activeBtn.style.transform = `translate3d(${clamp((px - 0.5) * 7, -3.5, 3.5).toFixed(2)}px,${clamp((py - 0.5) * 7, -3.5, 3.5).toFixed(2)}px,0)`;
       }
     }
 
@@ -317,7 +414,7 @@
     if (isReduced()) return;
     const r = target.getBoundingClientRect();
     if (r.width < 12 || r.height < 12) return;
-    const size = Math.max(r.width, r.height) * 1.4;
+    const size = Math.max(r.width, r.height) * 1.45;
     const span = document.createElement('span');
     span.className = 'ren-ripple';
     span.setAttribute('aria-hidden', 'true');
@@ -327,17 +424,17 @@
     span.style.top = `${(y - r.top - size / 2).toFixed(1)}px`;
     target.classList.add('ren-has-ripple');
     target.appendChild(span);
-    let removed = false;
+    let gone = false;
     const kill = () => {
-      if (removed) return;
-      removed = true;
+      if (gone) return;
+      gone = true;
       if (span.parentNode) span.parentNode.removeChild(span);
     };
     span.addEventListener('animationend', kill, { once: true });
     window.setTimeout(kill, 650);
   }
 
-  /* ---------------- SVG Ornament Draw-In ---------------- */
+  /* ---------------- Ornament Draw-In ---------------- */
 
   function initOrnaments() {
     const els = document.querySelectorAll(ORN_SEL);
@@ -348,45 +445,58 @@
     }
     const io = new IntersectionObserver(entries => {
       for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-ornament-in');
-          io.unobserve(e.target);
-        }
+        if (e.isIntersecting) { e.target.classList.add('is-ornament-in'); io.unobserve(e.target); }
       }
     }, { rootMargin: '120px 0px 40px 0px', threshold: 0.01 });
     for (const el of els) io.observe(el);
   }
 
-  /* ---------------- Events & Boot ---------------- */
+  /* ---------------- Events (0ms Non-Blocking Touch + Desktop) ---------------- */
 
   function onPointerMove(e) {
-    if (!fxActive() || e.pointerType === 'touch') return;
-    ptrX = e.clientX;
-    ptrY = e.clientY;
-    ptrTarget = e.target;
+    if (!desktopFx() || e.pointerType === 'touch') return;
+    ptrX = e.clientX; ptrY = e.clientY; ptrTarget = e.target;
     if (!ptrRaf) ptrRaf = window.requestAnimationFrame(flushPointer);
   }
 
   function onPointerOver(e) {
-    if (e.pointerType === 'touch' || !e.target.closest) return;
+    if (e.pointerType === 'touch' || !e.target || !e.target.closest) return;
     const hit = e.target.closest(BTN_SEL);
-    if (hit && (!e.relatedTarget || !hit.contains(e.relatedTarget))) {
-      play('hover');
+    if (!hit || (e.relatedTarget && hit.contains(e.relatedTarget))) return;
+    play('hover');
+    if (hit.classList && hit.classList.contains('ren-crown') && !isReduced()) {
+      const now = performance.now();
+      if (now - lastCrownHover > 220) {
+        lastCrownHover = now;
+        shedFromCrown(hit, 2 + Math.floor(Math.random() * 2));
+      }
     }
   }
 
   function onPointerDown(e) {
+    const isTouch = e.pointerType === 'touch';
+    if (!isTouch && e.button !== 0) return;
+    const target = e.target && e.target.closest ? e.target.closest(TAP_SEL) : null;
     const btn = e.target && e.target.closest ? e.target.closest(BTN_SEL) : null;
+
+    if (target) triggerTapFlash(target);
     if (btn && !isReduced()) spawnRipple(btn, e.clientX, e.clientY);
-    if (e.button === 0 && fxActive() && e.pointerType !== 'touch') {
-      burst(e.clientX, e.clientY, 7);
+    if (!isReduced()) {
+      burst(e.clientX, e.clientY, isTouch ? 5 : 6);
+      if (btn && btn.classList && btn.classList.contains('ren-crown')) {
+        shedFromCrown(btn, 3);
+      } else if (btn || isTouch) {
+        petals(e.clientX, e.clientY, isTouch ? 3 : 2, 18);
+      }
+    }
+    if (isTouch) {
+      try { navigator.vibrate && navigator.vibrate(10); } catch {}
     }
     if (curRing) curRing.classList.add('is-pressed');
-    if (btn && isSoundOn()) {
-      const id = btn.id || '';
-      if (id !== 'season-toggle' && id !== 'scheme-toggle' && id !== 'sound-toggle') play('tap');
-    } else if (e.button === 0 && isSoundOn()) {
-      try { ensureAudio(true); } catch {}
+    if (isSoundOn()) {
+      const id = (btn && btn.id) || '';
+      if (btn && id !== 'season-toggle' && id !== 'scheme-toggle' && id !== 'sound-toggle') play('tap');
+      else try { ensureAudio(true); } catch {}
     }
   }
 
@@ -397,8 +507,16 @@
   function onLeave() {
     resetBtn(activeBtn); activeBtn = null;
     resetCard(activeCard); activeCard = null;
-    if (curRing) curRing.classList.add('is-hidden');
+    clearTapFlashes();
+    if (curRing) { curRing.classList.remove('is-pressed'); curRing.classList.add('is-hidden'); }
     if (curDot) curDot.classList.add('is-hidden');
+  }
+
+  function onVisibility() {
+    if (document.hidden) {
+      clearTapFlashes();
+      if (fxRaf) { window.cancelAnimationFrame(fxRaf); fxRaf = 0; }
+    }
   }
 
   function boot() {
@@ -409,22 +527,17 @@
     document.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('pointerup', onPointerUp, { passive: true });
     document.addEventListener('pointercancel', onLeave, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     document.documentElement.addEventListener('mouseleave', onLeave);
     window.addEventListener('blur', onLeave);
-
     if (reducedMql && reducedMql.addEventListener) {
-      reducedMql.addEventListener('change', () => {
-        if (isReduced()) onLeave();
-        syncCursorState();
-      });
+      reducedMql.addEventListener('change', () => { if (isReduced()) onLeave(); syncCursorState(); });
     }
-    if (fineMql && fineMql.addEventListener) {
-      fineMql.addEventListener('change', syncCursorState);
-    }
+    if (fineMql && fineMql.addEventListener) fineMql.addEventListener('change', syncCursorState);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.TachikaFX = { play, burst };
+  window.TachikaFX = { play, burst, petals };
 })();

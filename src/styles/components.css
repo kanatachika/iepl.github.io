@@ -57,9 +57,13 @@
 }
 
 /* ==========================================================================
-   Maximalist Tactile Controls: Sheen Sweep · Specular Spotlight · Ripple
+   V2 1000x Ornate 2-Tier Button System (Crown & Crest) + Mobile Tap FX
+   - Outer overflow: visible lets thorny rose vines & crown jewel hug the rim
+     without ever clipping or obstructing centered .ren-label text.
    ========================================================================== */
 .ren-btn,
+.ren-crown,
+.ren-crest,
 .menu > li > a,
 .article-category a,
 .article-tags a,
@@ -70,44 +74,237 @@
 .guestbook-submit,
 .guestbook-retry {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     isolation: isolate;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.ren-btn::before,
-.menu > li > a::before,
-.article-category a::before,
-.page-link::before,
-.tagCloud-tags a::before,
+.ren-label {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Ornament SVG containers (injected by build.py / envelope.js, zero text overlap) */
+.ren-orn-crown,
+.ren-orn-vine,
+.ren-orn-corner,
+.ren-orn-end {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    transition: transform 0.34s var(--spring-ease), filter 0.34s ease, opacity 0.28s ease;
+}
+
+.ren-orn-crown {
+    top: -11px;
+    left: 50%;
+    width: 58px;
+    height: 13px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.ren-orn-vine {
+    top: 50%;
+    width: 34px;
+    height: 22px;
+    transform: translateY(-50%);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+}
+
+.ren-orn-vine--l { left: -12px; }
+.ren-orn-vine--r { right: -12px; }
+
+.ren-orn-corner {
+    width: 11px;
+    height: 11px;
+    opacity: 0.92;
+}
+.ren-orn-corner--tl { top: -2px; left: -2px; }
+.ren-orn-corner--tr { top: -2px; right: -2px; transform: scaleX(-1); }
+.ren-orn-corner--bl { bottom: -2px; left: -2px; transform: scaleY(-1); }
+.ren-orn-corner--br { bottom: -2px; right: -2px; transform: scale(-1, -1); }
+
+.ren-orn-end {
+    top: 50%;
+    width: 11px;
+    height: 15px;
+    transform: translateY(-50%);
+    opacity: 0.88;
+}
+.ren-orn-end--l { left: -4px; }
+.ren-orn-end--r { right: -4px; transform: translateY(-50%) scaleX(-1); }
+
+/* Keep sidebar Crown/Crest ornaments strictly tucked inside 15px sidebar pad */
+.left-sidebar .ren-orn-vine { width: 26px; height: 17px; }
+.left-sidebar .ren-orn-vine--l { left: -8px; }
+.left-sidebar .ren-orn-vine--r { right: -8px; }
+.left-sidebar .ren-orn-crown { top: -9px; width: 48px; height: 11px; }
+.left-sidebar .ren-orn-end { width: 9px; height: 13px; }
+.left-sidebar .ren-orn-end--l { left: -3px; }
+.left-sidebar .ren-orn-end--r { right: -3px; }
+
+/* ---------- CROWN TIER (Primary CTAs, active nav, refresh, primary vault) ---------- */
+.ren-crown,
+.menu > li.current > a,
+.oracle-scroll__cta,
+.guestbook-submit {
+    border: 1.5px solid var(--orn-gold, var(--gold-leaf));
+    background: var(--crown-bg, var(--accent-color));
+    color: var(--crown-fg, var(--accent-color-text));
+    box-shadow:
+        inset 0 0 0 1.5px rgba(18, 8, 12, 0.55),
+        inset 0 0 0 2.5px rgba(247, 230, 182, 0.52),
+        0 8px 20px -9px rgba(0, 0, 0, 0.58),
+        0 0 18px -8px var(--orn-gold, rgba(207, 166, 85, 0.50));
+    transition: transform 0.24s var(--spring-ease), box-shadow 0.26s ease, filter 0.24s ease;
+}
+
+/* Flowing animated metallic gold wire rim */
+.ren-crown::before,
+.menu > li.current > a::before,
 .oracle-scroll__cta::before,
-.works-more a::before,
 .guestbook-submit::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -1.5px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+        from var(--ren-angle, 118deg),
+        var(--orn-gold-lo, #7d5b20) 0%,
+        var(--orn-gold-hi, #f2dca0) 18%,
+        var(--orn-rose, #a6243a) 36%,
+        var(--orn-gold-hi, #f2dca0) 56%,
+        var(--orn-gold-lo, #7d5b20) 78%,
+        var(--orn-jewel, #d4a652) 92%,
+        var(--orn-gold-lo, #7d5b20) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
     pointer-events: none;
-    background:
-        radial-gradient(circle 68px at var(--mx, 50%) var(--my, 50%), rgba(229, 203, 139, 0.28), transparent 72%),
-        linear-gradient(110deg, transparent 22%, rgba(255, 240, 200, 0.36) 50%, transparent 78%);
-    transform: translateX(-115%);
-    opacity: 0;
-    transition: transform 0.55s var(--spring-ease), opacity 0.24s ease;
-    z-index: 0;
+    z-index: 1;
+    animation: ren-gold-flow 7.5s linear infinite;
 }
 
-.ren-btn:hover::before,
-.menu > li > a:hover::before,
+/* Pointer specular shimmer inside bezel */
+.ren-crown::after,
+.oracle-scroll__cta::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle 66px at var(--mx, 50%) var(--my, 50%), rgba(247, 230, 182, 0.28), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.24s ease;
+}
+
+.ren-crown:hover,
+.oracle-scroll__cta:hover,
+.guestbook-submit:hover {
+    color: var(--crown-fg, var(--accent-color-text));
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1.5px rgba(18, 8, 12, 0.45),
+        inset 0 0 0 2.5px var(--orn-gold-hi, #f2dca0),
+        0 12px 26px -9px rgba(0, 0, 0, 0.65),
+        0 0 26px -4px var(--orn-gold, rgba(229, 186, 98, 0.72));
+}
+
+.ren-crown:hover::after,
+.oracle-scroll__cta:hover::after { opacity: 1; }
+
+.ren-crown:hover .ren-orn-vine--l,
+.ren-crown.is-tap-flash .ren-orn-vine--l { transform: translateY(-50%) scale(1.09) rotate(-3deg); }
+.ren-crown:hover .ren-orn-vine--r,
+.ren-crown.is-tap-flash .ren-orn-vine--r { transform: translateY(-50%) scale(1.09) rotate(3deg); }
+.ren-crown:hover .ren-orn-crown,
+.ren-crown.is-tap-flash .ren-orn-crown { transform: translateX(-50%) scale(1.08) translateY(-1px); filter: drop-shadow(0 0 6px var(--orn-gold-hi, #f2dca0)); }
+
+/* ---------- CREST TIER (Secondary pills, capsules, tags, pagination, nav) ---------- */
+.ren-crest,
+.article-category a,
+.article-tags a,
+.page-link,
+.tagCloud-tags a,
+.works-more a,
+.guestbook-retry {
+    border: 1px solid var(--orn-gold, var(--gold-rule));
+    background: var(--crest-bg, var(--glass-chip-bg));
+    box-shadow:
+        inset 0 0 0 1.5px rgba(255, 244, 212, 0.22),
+        inset 0 1px 0 rgba(255, 252, 238, 0.36),
+        0 4px 12px -6px rgba(0, 0, 0, 0.28);
+    transition: transform 0.22s var(--spring-ease), border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ren-crest::before,
+.article-category a::before,
+.page-link::before,
+.tagCloud-tags a::before,
+.works-more a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle 54px at var(--mx, 50%) var(--my, 50%), rgba(242, 220, 160, 0.30), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+/* Faceted jewel rivets when no SVG end-brackets are present (excluded on tiny circular social medallions) */
+.ren-crest:not(:has(.ren-orn-end))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 5px 50%, var(--orn-gold-hi, #f2dca0) 0 1.6px, var(--orn-rose, #a6243a) 2.2px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 5px) 50%, var(--orn-gold-hi, #f2dca0) 0 1.6px, var(--orn-rose, #a6243a) 2.2px, transparent 3.2px);
+    opacity: 0.72;
+    transition: opacity 0.22s ease;
+}
+
+.menu-social a.ren-crest::after {
+    content: none;
+}
+
+.ren-crest:hover::before,
 .article-category a:hover::before,
 .page-link:hover::before,
 .tagCloud-tags a:hover::before,
-.oracle-scroll__cta:hover::before,
-.works-more a:hover::before,
-.guestbook-submit:hover::before {
-    opacity: 1;
-    transform: translateX(115%);
+.works-more a:hover::before { opacity: 1; }
+
+.ren-crest:hover::after { opacity: 1; }
+.ren-crest:hover .ren-orn-end--l { transform: translateY(-50%) scale(1.1); }
+.ren-crest:hover .ren-orn-end--r { transform: translateY(-50%) scaleX(-1) scale(1.1); }
+
+/* Keep generous padding so ornaments never touch glyphs */
+.oracle-scroll__cta.ren-crown {
+    padding: 7px 26px;
 }
 
+.ren-crest#season-toggle,
+.ren-crest#scheme-toggle,
+.ren-crest#sound-toggle {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+/* Instant 0ms pressed & touch-tap rebound feedback (desktop + mobile!) */
 .ren-btn:active,
+.ren-crown:active,
+.ren-crest:active,
 .menu > li > a:active,
 .page-link:active,
 .tagCloud-tags a:active,
@@ -115,22 +312,34 @@
 .works-more a:active,
 .guestbook-submit:active,
 .guestbook-retry:active {
-    transform: scale(0.97) translateY(1px);
+    transform: scale(0.955) translateY(1px);
 }
 
-.ren-has-ripple {
-    position: relative;
-    overflow: hidden;
+.is-tap-flash {
+    animation: ren-tap-flash 0.38s var(--spring-ease);
 }
 
+@keyframes ren-tap-flash {
+    0% { transform: scale(0.955); box-shadow: 0 0 0 0 var(--tap-flash-color), 0 0 22px 2px var(--orn-gold-hi, #f2dca0); }
+    45% { transform: scale(1.025); box-shadow: 0 0 0 6px transparent, 0 0 18px 0 var(--orn-rose, rgba(166, 36, 58, 0.35)); }
+    100% { transform: scale(1); }
+}
+
+/* Keep protruding ornaments unclipped even when ripple attaches */
+.ren-has-ripple { position: relative; }
+.ren-has-ripple:not(.ren-crown):not(.ren-crest) { overflow: hidden; }
+
+/* Rose-gold double-ring expanding shockwave ripple */
 .ren-ripple {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(229, 203, 139, 0.65) 0%, rgba(180, 138, 58, 0.28) 55%, transparent 75%);
+    border: 1.5px solid var(--orn-gold-hi, #f2dca0);
+    box-shadow: 0 0 0 3px rgba(166, 36, 58, 0.28), inset 0 0 12px rgba(242, 220, 160, 0.52);
+    background: radial-gradient(circle, rgba(242, 220, 160, 0.55) 0%, rgba(184, 74, 98, 0.24) 52%, transparent 76%);
     transform: translate(-50%, -50%) scale(0);
-    animation: ren-ripple-kf 0.58s var(--spring-ease) forwards;
-    z-index: 3;
+    animation: ren-ripple-kf 0.54s var(--spring-ease) forwards;
+    z-index: 6;
 }
 
 @keyframes ren-ripple-kf {
@@ -138,6 +347,40 @@
         transform: translate(-50%, -50%) scale(1);
         opacity: 0;
     }
+}
+
+/* Tumbling rose-petal burst particles (GPU transform + opacity ONLY) */
+.ren-petal-burst {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 18px;
+    margin: -9px 0 0 -7px;
+    pointer-events: none;
+    z-index: 2147483250;
+    color: var(--orn-rose, #b84a62);
+    fill: currentColor;
+    will-change: transform, opacity;
+    opacity: 0;
+}
+
+span.ren-petal-burst {
+    width: 10px;
+    height: 13px;
+    margin: -6.5px 0 0 -5px;
+    border-radius: 78% 0 78% 78%;
+    background: linear-gradient(135deg, var(--orn-rose-hi, #f2c2cc), var(--orn-rose, #b84a62));
+}
+
+.ren-petal-burst.is-bursting {
+    animation: ren-petal-kf var(--pdur, 780ms) var(--spring-ease) forwards;
+}
+
+@keyframes ren-petal-kf {
+    0% { opacity: 0.96; transform: translate3d(var(--px0, 0px), var(--py0, 0px), 0) rotate(0deg) scale(0.7); }
+    65% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate3d(var(--px1, 24px), var(--py1, 36px), 0) rotate(var(--prot, 160deg)) scale(1.05); }
 }
 
 /* 3D micro-tilt hook for desktop cards (driven by --rx / --ry in renaissance-fx.js) */
@@ -187,8 +430,24 @@
     border-color: var(--gold-rule);
 }
 
+/* Pooled gold stardust sparks (desktop clicks AND mobile touch taps) */
+.ren-stardust {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    pointer-events: none;
+    z-index: 2147483240;
+    background: var(--orn-gold-hi, var(--gold-pale));
+    clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+    will-change: transform, opacity;
+    opacity: 0;
+}
+
 /* ==========================================================================
-   Custom Classical Cursor & Gold Stardust (Pointer-Fine Desktop Only)
+   Custom Classical Cursor (Pointer-Fine Desktop Only)
    ========================================================================== */
 @media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
     html.has-ren-cursor,
@@ -203,8 +462,7 @@
     }
 
     .ren-cursor,
-    .ren-cursor-dot,
-    .ren-stardust {
+    .ren-cursor-dot {
         position: fixed;
         top: 0;
         left: 0;
@@ -223,8 +481,8 @@
         height: 28px;
         margin: -14px 0 0 -14px;
         border-radius: 50%;
-        border: 1.5px solid var(--gold-leaf);
-        box-shadow: 0 0 10px -2px rgba(201, 164, 90, 0.55), inset 0 0 0 1px rgba(245, 238, 223, 0.25);
+        border: 1.5px solid var(--orn-gold, var(--gold-leaf));
+        box-shadow: 0 0 10px -2px rgba(207, 166, 85, 0.55), inset 0 0 0 1px rgba(245, 238, 223, 0.25);
         transition: width 0.2s var(--spring-ease), height 0.2s var(--spring-ease), margin 0.2s var(--spring-ease), border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
 
@@ -240,8 +498,8 @@
         width: 42px;
         height: 42px;
         margin: -21px 0 0 -21px;
-        border-color: var(--gold-pale);
-        background-color: rgba(201, 164, 90, 0.12);
+        border-color: var(--orn-gold-hi, var(--gold-pale));
+        background-color: rgba(207, 166, 85, 0.12);
     }
 
     .ren-cursor.is-pressed,
@@ -249,7 +507,7 @@
         width: 22px;
         height: 22px;
         margin: -11px 0 0 -11px;
-        background-color: rgba(122, 29, 45, 0.24);
+        background-color: rgba(142, 27, 53, 0.24);
     }
 
     .ren-cursor-dot {
@@ -257,24 +515,14 @@
         height: 6px;
         margin: -3px 0 0 -3px;
         border-radius: 50%;
-        background: var(--gold-pale);
+        background: var(--orn-gold-hi, var(--gold-pale));
         border: 1px solid var(--oxblood);
-    }
-
-    .ren-stardust {
-        width: 6px;
-        height: 6px;
-        margin: -3px 0 0 -3px;
-        background: var(--gold-pale);
-        clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
-        opacity: 0;
     }
 }
 
 @media (pointer: coarse), (hover: none) {
     .ren-cursor,
-    .ren-cursor-dot,
-    .ren-stardust {
+    .ren-cursor-dot {
         display: none !important;
     }
 }
@@ -436,7 +684,9 @@
 }
 
 .oracle-scroll__foot {
-    margin-top: 10px;
+    margin-top: 16px;
+    padding-right: 12px;
+    padding-bottom: 4px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -447,23 +697,22 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 15px;
+    padding: 7px 26px;
     border-radius: 999px;
-    border: 1px solid var(--gold-leaf);
-    background: var(--accent-color);
-    color: var(--accent-color-text);
+    border: 1.5px solid var(--orn-gold, var(--gold-leaf));
+    background: var(--crown-bg, var(--accent-color));
+    color: var(--crown-fg, var(--accent-color-text));
     font-family: var(--font-caps);
     font-size: 1.18rem;
     font-weight: 700;
     letter-spacing: 0.14em;
-    transition: background-color 0.2s ease, transform 0.2s var(--spring-ease);
+    transition: transform 0.22s var(--spring-ease), box-shadow 0.24s ease;
 }
 
 .oracle-scroll__cta:hover,
 .daily-news-hero__cta:hover {
-    background: var(--accent-color-darker);
-    color: var(--accent-color-text);
-    transform: translateY(-1px);
+    color: var(--crown-fg, var(--accent-color-text));
+    transform: translateY(-2px);
 }
 
 /* ==========================================================================
@@ -1463,25 +1712,28 @@ html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal {
     .work-cover,
     .work-play-icon,
     .ren-btn,
+    .ren-crown,
+    .ren-crest,
     .oracle-scroll__cta,
     .works-more a,
     .reveal-pending,
     .reveal-pending.is-revealed,
-    .orn-draw {
+    .orn-draw,
+    .is-tap-flash {
         transition: none !important;
         animation: none !important;
         transform: none !important;
     }
 
-    .ren-btn::before,
-    .menu > li > a::before,
-    .article-category a::before,
-    .page-link::before,
-    .tagCloud-tags a::before,
+    .ren-crown::before,
+    .menu > li.current > a::before,
     .oracle-scroll__cta::before,
-    .works-more a::before,
-    .guestbook-submit::before,
+    .guestbook-submit::before {
+        animation: none !important;
+    }
+
     .ren-ripple,
+    .ren-petal-burst,
     .ren-cursor,
     .ren-cursor-dot,
     .ren-stardust {
