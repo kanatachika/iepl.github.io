@@ -36,9 +36,9 @@ FONTS_DIR = ROOT / "fonts"
 LIVE2D_DIR = ROOT / "live2d"
 
 CSS_BUNDLES: dict[str, list[str]] = {
-    "site": ["tokens.css", "base.css", "components.css", "envelope.css"],
-    "news": ["tokens.css", "news.css", "envelope.css"],
-    "advantage": ["tokens.css", "base.css", "components.css", "advantage.css", "envelope.css"],
+    "site": ["tokens.css", "patterns.css", "base.css", "components.css", "envelope.css"],
+    "news": ["tokens.css", "patterns.css", "news.css", "envelope.css"],
+    "advantage": ["tokens.css", "patterns.css", "base.css", "components.css", "advantage.css", "envelope.css"],
     "waifu": ["waifu.css"],
 }
 
@@ -111,6 +111,11 @@ def minify_css(css: str) -> str:
             continue
 
         if in_url:
+            if ch in ("'", '"'):
+                in_str = ch
+                out.append(ch)
+                i += 1
+                continue
             out.append(ch)
             if ch == ")":
                 in_url = False
@@ -333,39 +338,49 @@ def render_right_sidebar_home(base: str, posts: list[dict], categories: dict[str
         y = p["year"]
         year_counts[y] = year_counts.get(y, 0) + 1
     archive_rows = "\n".join(
-        f'        <div class="archives-year">\n'
-        f'          <a href="{base}archives/#{y}">\n'
-        f'            <span class="year">{y}</span>\n'
-        f'            <span class="count">{cnt}</span>\n'
-        f'          </a>\n'
-        f'        </div>'
+        f'            <div class="archives-year codex-row">\n'
+        f'              <a href="{base}archives/#{y}">\n'
+        f'                <span class="year">{y}</span>\n'
+        f'                <span class="codex-leader" aria-hidden="true"></span>\n'
+        f'                <span class="count">{cnt}</span>\n'
+        f'              </a>\n'
+        f'            </div>'
         for y, cnt in sorted(year_counts.items(), reverse=True)
     )
     cat_links = "\n".join(
-        f'        <a href="{base}categories/{encode_rel_url(cat)}/" class="font_size_1 ren-crest"><span class="ren-label">{html.escape(cat)} ({len(items)})</span></a>'
+        f'            <a href="{base}categories/{encode_rel_url(cat)}/" class="font_size_1 ren-crest"><span class="ren-label">{html.escape(cat)} ({len(items)})</span></a>'
         for cat, items in categories.items()
     )
     return (
         f'    <aside class="sidebar right-sidebar sticky">\n'
-        f'      <form action="{base}search/" class="search-form widget">\n'
-        f'        <p>\n'
-        f'          <label for="sidebar-search">搜索</label>\n'
-        f'          <input id="sidebar-search" name="keyword" required placeholder="输入关键词…">\n'
-        f'          <button type="submit" title="搜索" aria-label="搜索">\n'
-        f'            <svg width="20" height="20" aria-hidden="true"><use href="#icon-search"/></svg>\n'
-        f'          </button>\n'
-        f'        </p>\n'
-        f'      </form>\n'
-        f'      <section class="widget archives">\n'
-        f'        <div class="widget-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-archive"/></svg></div>\n'
-        f'        <h2 class="widget-title section-title">归档</h2>\n'
-        f'        <div class="widget-archive--list">\n{archive_rows}\n        </div>\n'
-        f'      </section>\n'
-        f'      <section class="widget tagCloud">\n'
-        f'        <div class="widget-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-tag"/></svg></div>\n'
-        f'        <h2 class="widget-title section-title">分类</h2>\n'
-        f'        <div class="tagCloud-tags">\n{cat_links}\n        </div>\n'
-        f'      </section>\n'
+        f'      <div class="codex-panel">\n'
+        f'        <form action="{base}search/" class="search-form widget codex-search">\n'
+        f'          <div class="codex-head">\n'
+        f'            <span class="codex-icon" aria-hidden="true"><svg width="16" height="16"><use href="#icon-search"/></svg></span>\n'
+        f'            <label for="sidebar-search" class="codex-title">搜索</label>\n'
+        f'          </div>\n'
+        f'          <div class="codex-search-row">\n'
+        f'            <input id="sidebar-search" name="keyword" required placeholder="输入关键词…">\n'
+        f'            <button type="submit" title="搜索" aria-label="搜索" class="ren-crest">\n'
+        f'              <svg width="16" height="16" aria-hidden="true"><use href="#icon-search"/></svg>\n'
+        f'            </button>\n'
+        f'          </div>\n'
+        f'        </form>\n'
+        f'        <section class="widget archives codex-section">\n'
+        f'          <div class="codex-head">\n'
+        f'            <span class="widget-icon codex-icon" aria-hidden="true"><svg width="16" height="16"><use href="#icon-archive"/></svg></span>\n'
+        f'            <h2 class="widget-title section-title codex-title">归档</h2>\n'
+        f'          </div>\n'
+        f'          <div class="widget-archive--list codex-index">\n{archive_rows}\n          </div>\n'
+        f'        </section>\n'
+        f'        <section class="widget tagCloud codex-section">\n'
+        f'          <div class="codex-head">\n'
+        f'            <span class="widget-icon codex-icon" aria-hidden="true"><svg width="16" height="16"><use href="#icon-tag"/></svg></span>\n'
+        f'            <h2 class="widget-title section-title codex-title">分类</h2>\n'
+        f'          </div>\n'
+        f'          <div class="tagCloud-tags codex-chips">\n{cat_links}\n          </div>\n'
+        f'        </section>\n'
+        f'      </div>\n'
         f'    </aside>'
     )
 
@@ -375,11 +390,15 @@ def render_right_sidebar_toc(toc_html: str) -> str:
         return ""
     return (
         f'    <aside class="sidebar right-sidebar sticky">\n'
-        f'      <section class="widget archives">\n'
-        f'        <div class="widget-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-toc"/></svg></div>\n'
-        f'        <h2 class="widget-title section-title">目录</h2>\n'
-        f'        <div class="widget--toc">\n          {toc_html}\n        </div>\n'
-        f'      </section>\n'
+        f'      <div class="codex-panel">\n'
+        f'        <section class="widget archives codex-section">\n'
+        f'          <div class="codex-head">\n'
+        f'            <span class="widget-icon codex-icon" aria-hidden="true"><svg width="16" height="16"><use href="#icon-toc"/></svg></span>\n'
+        f'            <h2 class="widget-title section-title codex-title">目录</h2>\n'
+        f'          </div>\n'
+        f'          <div class="widget--toc">\n            {toc_html}\n          </div>\n'
+        f'        </section>\n'
+        f'      </div>\n'
         f'    </aside>'
     )
 

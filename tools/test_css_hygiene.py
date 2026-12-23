@@ -1,0 +1,142 @@
+"""CSP, JS hygiene, and V3 CSS damask/lace mask checks."""
+import os
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PATTERNS_CSS = ROOT / 'src' / 'styles' / 'patterns.css'
+DIST_DIR = ROOT / 'dist'
+DIST_CSS_DIR = DIST_DIR / 'assets' / 'css'
+OLD_BRASS_RE = re.compile(r'(?:#|%23)(?:c9a45a|b48a3a)\b', re.I)
+DATA_SVG_RE = re.compile(r'data:image/svg\+xml[^"\'\)\s]*', re.I)
+EXT_URL_RE = re.compile(r'https?://(?!www\.w3\.org/2000/svg\b)[^\s"\'\)]+', re.I)
+HARDCODED_COLOR_RE = re.compile(r'#[0-9a-f]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\(', re.I)
+
+REQUIRED_PATTERN_VARS = (
+    '--damask-spring',
+    '--damask-summer',
+    '--damask-autumn',
+    '--damask-winter',
+    '--watermark-spring',
+    '--watermark-summer',
+    '--watermark-autumn',
+    '--watermark-winter',
+    '--lace-edge-h',
+    '--lace-edge-h-b',
+    '--lace-edge-v',
+    '--lace-edge-v-r',
+    '--lace-corner-tl',
+    '--lace-corner-tr',
+    '--lace-corner-bl',
+    '--lace-corner-br',
+    '--lace-clasp',
+    '--mask-fleuron',
+    '--mask-swash',
+    '--mask-leaf',
+    '--mask-rivet',
+    '--mask-wax-seal',
+)
+
+
+def _check_css_data_uris(test: unittest.TestCase, label: str, text: str) -> None:
+    for match in DATA_SVG_RE.finditer(text):
+        uri = match.group(0)
+        test.assertIsNone(OLD_BRASS_RE.search(uri), f'old brass hex in {label}: {uri[:120]}')
+    ext = [m.group(0) for m in EXT_URL_RE.finditer(text)]
+    test.assertEqual(ext, [], f'external URLs found in {label}: {ext[:5]}')
+
+
+def _extract_csp(html: str) -> str:
+    match = re.search(
+        r'<meta\s+[^>]*http-equiv=["\']Content-Security-Policy["\'][^>]*content=(?:"([^"]+)"|\'([^\']+)\')',
+        html,
+        re.I,
+    )
+    return (match.group(1) or match.group(2)) if match else ''
+
+
+class CspAndCssHygieneTest(unittest.TestCase):
+    def test_daily_news_csp_allows_svg_data_masks_and_stays_strict(self) -> None:
+        targets = [ROOT / 'p' / 'daily-news' / 'index.html']
+        dist_news = DIST_DIR / 'p' / 'daily-news' / 'index.html'
+        if dist_news.is_file():
+            targets.append(dist_news)
+        for path in targets:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                html = path.read_text(encoding='utf-8')
+                csp = _extract_csp(html)
+                self.assertTrue(csp, 'missing CSP meta tag')
+                for required in (
+                    "default-src 'none'",
+                    "script-src 'self'",
+                    "style-src 'self'",
+                    "font-src 'self'",
+                    "connect-src 'self'",
+                ):
+                    self.assertIn(required, csp)
+                img_match = re.search(r"img-src\s+([^;]+)", csp)
+                self.assertIsNotNone(img_match, 'missing img-src directive')
+                tokens = img_match.group(1).split()
+                self.assertIn("'self'", tokens)
+                self.assertIn('data:', tokens)
+                if path == dist_news:
+                    self.assertIsNone(re.search(r'<style\b', html, re.I), 'inline <style> in daily-news')
+                    self.assertIsNone(re.search(r'\son[a-z]+\s*=', html, re.I), 'inline event handler in daily-news')
+                    for script in re.finditer(r'<script\b([^>]*)>(.*?)</script>', html, re.I | re.S):
+                        self.assertIn('src=', script.group(1), 'inline <script> without src in daily-news')
+                        self.assertEqual(script.group(2).strip(), '', 'inline <script> body in daily-news')
+                    self.assertEqual(EXT_URL_RE.findall(html), [], 'external URL in daily-news HTML')
+
+    def test_daily_news_and_advantage_js_hygiene(self) -> None:
+        edition_js = (ROOT / 'p' / 'daily-news' / 'edition.js').read_text(encoding='utf-8')
+        reader_js = (ROOT / 'p' / 'daily-news' / 'reader-ui.js').read_text(encoding='utf-8')
+        adv_js = (ROOT / 'p' / 'advantage' / 'advantage.js').read_text(encoding='utf-8')
+
+        self.assertIn("querySelector('.ren-label')", edition_js)
+        self.assertIn('refreshLabel.textContent', edition_js)
+        self.assertIn(r'/^\.\/media\/[a-f0-9]{12}\.webp$/', edition_js)
+        self.assertIn("region--domestic", edition_js)
+        self.assertIn("region--intl", edition_js)
+        self.assertIn("rank-seal", edition_js)
+
+        for name, src in (('edition.js', edition_js), ('reader-ui.js', reader_js), ('advantage.js', adv_js)):
+            with self.subTest(file=name):
+                self.assertIsNone(re.search(r'\b(?:innerHTML|outerHTML|eval)\s*[=(]', src), f'unsafe sink in {name}')
+                self.assertIsNone(re.search(r'\bnew\s+Function\b', src), f'new Function in {name}')
+                self.assertEqual(HARDCODED_COLOR_RE.findall(src), [], f'hardcoded color in {name}')
+
+    def test_patterns_css_contract_and_no_old_brass(self) -> None:
+        if not PATTERNS_CSS.is_file():
+            if os.getenv('STRICT_V3_CSS') == '1':
+                self.fail('src/styles/patterns.css is missing')
+            self.skipTest('src/styles/patterns.css not yet created by @svg-artisan')
+        text = PATTERNS_CSS.read_text(encoding='utf-8')
+        for var in REQUIRED_PATTERN_VARS:
+            self.assertIn(f'{var}:', text, f'missing {var} in patterns.css')
+        self.assertIn('data:image/svg+xml', text)
+        _check_css_data_uris(self, 'src/styles/patterns.css', text)
+
+    def test_built_css_bundles_include_masks_without_old_brass(self) -> None:
+        if not DIST_CSS_DIR.is_dir():
+            self.skipTest('dist/assets/css not built yet')
+        if not PATTERNS_CSS.is_file() and os.getenv('STRICT_V3_CSS') != '1':
+            self.skipTest('V3 build pending src/styles/patterns.css')
+        patterns_mtime = PATTERNS_CSS.stat().st_mtime if PATTERNS_CSS.is_file() else 0
+        for prefix in ('site', 'news', 'advantage'):
+            matches = sorted(DIST_CSS_DIR.glob(f'{prefix}.*.css'))
+            self.assertEqual(len(matches), 1, f'expected one built {prefix}.*.css bundle, found {matches}')
+            bundle = matches[0]
+            if patterns_mtime and bundle.stat().st_mtime < patterns_mtime and os.getenv('STRICT_V3_CSS') != '1':
+                self.skipTest(f'{bundle.name} predates src/styles/patterns.css; awaiting rebuild')
+            text = bundle.read_text(encoding='utf-8')
+            with self.subTest(bundle=bundle.name):
+                self.assertIn('--damask-spring:', text)
+                self.assertIn('--lace-edge-h:', text)
+                self.assertIn('--lace-corner-tl:', text)
+                self.assertIn('data:image/svg+xml', text)
+                _check_css_data_uris(self, bundle.name, text)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,12 +1,10 @@
 /* ==========================================================================
-   tachika V2 — Deity Realms Chiaroscuro Tokens & Self-Hosted Typography
-   - 4 Mythological Deity Realms x Light/Dark = 8 harmonic palettes:
-     Spring = Artemis (celadon-moon / ivory-blush rose / twilight forest)
-     Summer = Poseidon (Aegean sapphire / sea-gold travertine / coral)
-     Autumn = Cupid (crimson rose-gold / dusk amber / velvet burgundy)
-     Winter = Zeus (obsidian storm-blue / lightning silver-gold / ember)
-   - Zero external fonts: Playfair Display, EB Garamond, Cinzel only
-   - Relative ../fonts/ works on both /iepl.github.io/ and root /
+   tachika V3 — Couture Crystal Damask & Warm-Tea Parchment Tokens
+   - Zero hardcoded antique brass SVG data URIs; all lace,
+     damask, watermarks & dividers tint dynamically via per-realm metal tokens.
+   - Dark modes: translucent crystal velvet glaze (0.80–0.82 opacity)
+   - Light modes: classical warm-tea parchment manuscript (0.83–0.85 opacity)
+   - Self-hosted fonts only: Playfair Display, EB Garamond, Cinzel.
    ========================================================================== */
 
 @font-face {
@@ -54,7 +52,6 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Smooth animated metallic gold wire angle (graceful static fallback if unsupported) */
 @property --ren-angle {
     syntax: "<angle>";
     inherits: false;
@@ -73,520 +70,624 @@
     --article-font-family: var(--font-body);
     --code-font-family: var(--font-mono);
 
-    /* Core Renaissance metals */
-    --lapis-deep: #0c1222;
-    --lapis: #16233d;
-    --oxblood: #5c0f1d;
-    --burgundy: #8e1b35;
-    --gold-leaf: #cfa655;
-    --gold-pale: #f2dca0;
-    --gold-antique: #b48a3a;
-    --parchment-ivory: #f5efe0;
-    --obsidian: #0b0d14;
-
-    /* Default ornament variables (recolored per deity realm below) */
-    --orn-gold: #c9a45a;
-    --orn-gold-hi: #f2dca0;
-    --orn-gold-lo: #7d5b20;
-    --orn-vine: #3d5a3b;
-    --orn-rose: #a6243a;
-    --orn-rose-hi: #e59aa8;
-    --orn-rose-core: #5c0f1d;
-    --orn-jewel: #d4a652;
-
     /* Layout geometry */
-    --card-border-radius: 18px;
-    --card-padding: 26px;
+    --card-border-radius: 14px;
+    --card-padding: 28px;
     --section-separation: 24px;
     --main-top-padding: 28px;
     --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Compact Baroque ornament URIs (zero HTTP requests) */
-    --orn-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23c9a45a' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2 34V11C2 6 6 2 11 2h23'/%3E%3Cpath d='M6 30V13c0-3.9 3.1-7 7-7h17'/%3E%3Cpath d='M12 2c0 5.5-4.5 10-10 10'/%3E%3Cpath d='M14 10c2.8 0 4.8 2 4.8 4.4s-1.9 4-4 4-3.2-1.4-3.2-3.2'/%3E%3Ccircle cx='8.4' cy='8.4' r='1.5' fill='%23c9a45a' stroke='none'/%3E%3C/svg%3E");
-    --orn-corner-tl: var(--orn-corner);
-    --orn-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23c9a45a' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 1 36 0)'%3E%3Cpath d='M2 34V11C2 6 6 2 11 2h23'/%3E%3Cpath d='M6 30V13c0-3.9 3.1-7 7-7h17'/%3E%3Cpath d='M12 2c0 5.5-4.5 10-10 10'/%3E%3Cpath d='M14 10c2.8 0 4.8 2 4.8 4.4s-1.9 4-4 4-3.2-1.4-3.2-3.2'/%3E%3Ccircle cx='8.4' cy='8.4' r='1.5' fill='%23c9a45a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
-    --orn-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23c9a45a' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='matrix(1 0 0 -1 0 36)'%3E%3Cpath d='M2 34V11C2 6 6 2 11 2h23'/%3E%3Cpath d='M6 30V13c0-3.9 3.1-7 7-7h17'/%3E%3Cpath d='M12 2c0 5.5-4.5 10-10 10'/%3E%3Cpath d='M14 10c2.8 0 4.8 2 4.8 4.4s-1.9 4-4 4-3.2-1.4-3.2-3.2'/%3E%3Ccircle cx='8.4' cy='8.4' r='1.5' fill='%23c9a45a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
-    --orn-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23c9a45a' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 -1 36 36)'%3E%3Cpath d='M2 34V11C2 6 6 2 11 2h23'/%3E%3Cpath d='M6 30V13c0-3.9 3.1-7 7-7h17'/%3E%3Cpath d='M12 2c0 5.5-4.5 10-10 10'/%3E%3Cpath d='M14 10c2.8 0 4.8 2 4.8 4.4s-1.9 4-4 4-3.2-1.4-3.2-3.2'/%3E%3Ccircle cx='8.4' cy='8.4' r='1.5' fill='%23c9a45a' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
-    --orn-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' fill='none' stroke='%23b48a3a' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M4 8h48M108 8h48'/%3E%3Cpath d='M56 8c5-5 11-5 15 0-4 5-10 5-15 0zM104 8c-5-5-11-5-15 0 4 5 10 5 15 0z'/%3E%3Cpath d='M80 1.5l5 6.5-5 6.5-5-6.5z' fill='%23c9a45a'/%3E%3Ccircle cx='71' cy='8' r='1.3' fill='%23b48a3a' stroke='none'/%3E%3Ccircle cx='89' cy='8' r='1.3' fill='%23b48a3a' stroke='none'/%3E%3C/svg%3E");
-    --orn-swash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10' fill='none' stroke='%23b48a3a' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2 6c16-5 32 5 46-1 14-6 30 4 46-1'/%3E%3Ccircle cx='48' cy='5' r='1.6' fill='%23c9a45a' stroke='none'/%3E%3C/svg%3E");
-    --orn-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1l4.5 5L6 11 1.5 6z' fill='none' stroke='%23b48a3a' stroke-width='1.1'/%3E%3Ccircle cx='6' cy='6' r='1.4' fill='%23c9a45a'/%3E%3C/svg%3E");
-    --grain-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+    /* Dynamic pattern hooks (defaults until data-season resolves) */
+    --season-damask: var(--damask-winter, none);
+    --season-watermark: var(--watermark-winter, none);
+
+    /* Neutral monochrome paper fiber noise only (zero hardcoded brass) */
+    --grain-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+
+    /* Lace border metrics (synced with patterns.css 18px edge / 48px corner) */
+    --lace-edge: 12px;
+    --lace-corner: 32px;
+    --lace-clasp-w: 64px;
+    --lace-clasp-h: 15px;
+
+    /* Default couture metal tokens (Zeus obsidian fallback) */
+    --metal-hi: #eef1f7;
+    --metal-mid: #c0c6d2;
+    --metal-lo: #687082;
+    --metal-grad: linear-gradient(135deg, #687082 0%, #c0c6d2 28%, #eef1f7 52%, #b9ae8f 76%, #eef1f7 100%);
+    --metal-line: rgba(192, 198, 210, 0.56);
+    --orn-gold: #c0c6d2;
+    --orn-gold-hi: #eef1f7;
+    --orn-gold-lo: #687082;
+    --orn-vine: #364960;
+    --orn-rose: #a86c40;
+    --orn-rose-hi: #e2baa0;
+    --orn-rose-core: #5e3218;
+    --orn-jewel: #c8d6ea;
+    --gold-leaf: var(--orn-gold);
+    --gold-pale: var(--orn-gold-hi);
+    --gold-antique: var(--orn-gold-lo);
 }
 
+html[data-season="spring"] { --season-damask: var(--damask-spring); --season-watermark: var(--watermark-spring); }
+html[data-season="summer"] { --season-damask: var(--damask-summer); --season-watermark: var(--watermark-summer); }
+html[data-season="autumn"] { --season-damask: var(--damask-autumn); --season-watermark: var(--watermark-autumn); }
+html[data-season="winter"] { --season-damask: var(--damask-winter); --season-watermark: var(--watermark-winter); }
+
 /* ==========================================================================
-   Default Light & Dark Foundations
+   Default Light (Warm-Tea Parchment) & Dark (Crystal Velvet Glaze)
    ========================================================================== */
 :root,
 html[data-scheme="light"] {
     color-scheme: light;
-    --body-background: #ece5da;
-    --card-background: rgba(246, 241, 232, 0.87);
-    --card-background-solid: #f4eee2;
-    --glass-sidebar-bg: rgba(244, 239, 230, 0.87);
-    --glass-subtle-bg: rgba(246, 241, 232, 0.84);
-    --glass-chip-bg: rgba(249, 245, 237, 0.92);
-    --card-text-color-main: #1b171b;
-    --card-text-color-secondary: #433238;
-    --card-text-color-tertiary: #59444b;
-    --card-separator-color: rgba(138, 102, 46, 0.24);
-    --accent-color: #821830;
-    --accent-color-darker: #5c0f20;
-    --accent-color-text: #faf2ea;
-    --accent-soft: rgba(130, 24, 48, 0.085);
-    --accent-border: rgba(130, 24, 48, 0.30);
-    --gold: #7f591c;
-    --gold-rule: rgba(190, 146, 62, 0.72);
-    --gold-faint: rgba(190, 146, 62, 0.36);
-    --glass-border: rgba(255, 250, 238, 0.78);
-    --glass-border-subtle: rgba(190, 146, 62, 0.30);
-    --glass-edge: rgba(255, 252, 244, 0.90);
-    --glass-blur: blur(13px) saturate(142%);
-    --glass-blur-lite: blur(9px) saturate(132%);
-    --glass-sheen: linear-gradient(156deg, rgba(255, 252, 244, 0.46) 0%, rgba(255, 252, 244, 0.10) 34%, transparent 58%);
-    --glass-shadow: inset 0 1px 0 var(--glass-edge),
-        0 18px 42px -24px rgba(24, 16, 22, 0.34),
-        0 4px 14px -8px rgba(24, 16, 22, 0.18),
-        0 0 30px -18px rgba(207, 166, 85, 0.38);
-    --glass-shadow-hover: inset 0 1px 0 var(--glass-edge),
-        0 26px 52px -24px rgba(24, 16, 22, 0.42),
-        0 8px 20px -10px rgba(24, 16, 22, 0.22),
-        0 0 42px -12px rgba(207, 166, 85, 0.48);
-    --quote-bg: rgba(236, 226, 206, 0.62);
-    /* Delicate veil so living water, lamps, steam & lightning clearly shine through */
+    --body-background: #e9e2d4;
+    --card-background: rgba(244, 238, 226, 0.84);
+    --card-background-solid: #f2ecdf;
+    --glass-sidebar-bg: rgba(242, 236, 224, 0.84);
+    --glass-subtle-bg: rgba(245, 239, 228, 0.82);
+    --glass-chip-bg: rgba(248, 243, 234, 0.90);
+    --card-text-color-main: #1d1917;
+    --card-text-color-secondary: #3f3430;
+    --card-text-color-tertiary: #524641;
+    --card-separator-color: rgba(118, 92, 68, 0.24);
+    --accent-color: #6b2434;
+    --accent-color-darker: #4c1724;
+    --accent-color-text: #f7f1e8;
+    --accent-soft: rgba(107, 36, 52, 0.08);
+    --accent-border: rgba(107, 36, 52, 0.28);
+    --gold: #665136;
+    --gold-rule: rgba(138, 108, 74, 0.62);
+    --gold-faint: rgba(138, 108, 74, 0.30);
+    --glass-border: rgba(255, 251, 242, 0.72);
+    --glass-border-subtle: rgba(138, 108, 74, 0.34);
+    --glass-edge: rgba(255, 252, 244, 0.86);
+    --glass-blur: blur(15px) saturate(132%);
+    --glass-blur-lite: blur(11px) saturate(126%);
+    --glass-sheen: linear-gradient(156deg, rgba(255, 252, 245, 0.42) 0%, rgba(255, 252, 245, 0.08) 36%, transparent 60%);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(246, 241, 232, 0.62) 0%, rgba(242, 235, 222, 0.12) 72%, transparent 100%);
+    --damask-tint: rgba(110, 88, 62, 0.095);
+    --watermark-tint: rgba(110, 88, 62, 0.105);
+    --glass-shadow:
+        inset 0 1px 0 var(--glass-edge),
+        inset 0 0 0 1px rgba(138, 108, 74, 0.18),
+        0 20px 44px -22px rgba(24, 18, 14, 0.36),
+        0 6px 16px -8px rgba(24, 18, 14, 0.18);
+    --glass-shadow-hover:
+        inset 0 1px 0 var(--glass-edge),
+        inset 0 0 0 1px rgba(138, 108, 74, 0.32),
+        0 28px 54px -22px rgba(24, 18, 14, 0.44),
+        0 10px 22px -10px rgba(24, 18, 14, 0.22);
+    --plaque-bg: rgba(235, 227, 212, 0.72);
+    --quote-bg: rgba(235, 227, 212, 0.68);
     --season-veil-top: rgba(244, 238, 228, 0.14);
-    --season-veil-bottom: rgba(230, 220, 206, 0.30);
-    --light-a: rgba(246, 210, 148, 0.20);
-    --light-b: rgba(142, 27, 53, 0.10);
-    --light-beam: rgba(255, 242, 210, 0.12);
-    --code-bg: #141218;
-    --code-fg: #f0e6d2;
-    --region-domestic-fg: #821830;
-    --region-domestic-bg: rgba(130, 24, 48, 0.10);
-    --region-intl-fg: #0d3b66;
-    --region-intl-bg: rgba(13, 59, 102, 0.10);
-    --crown-bg: linear-gradient(165deg, #98213c 0%, #6d1226 52%, #4a0a18 100%);
-    --crown-fg: #fbf4e6;
-    --crest-bg: linear-gradient(180deg, rgba(255, 250, 240, 0.92) 0%, rgba(238, 228, 208, 0.88) 100%);
-    --tap-flash-color: rgba(229, 174, 96, 0.42);
+    --season-veil-bottom: rgba(228, 218, 202, 0.28);
+    --light-a: rgba(246, 218, 178, 0.16);
+    --light-b: rgba(120, 48, 62, 0.08);
+    --light-beam: rgba(255, 245, 224, 0.10);
+    --code-bg: #17161c;
+    --code-fg: #f0e8da;
+    --region-domestic-fg: #6b2434;
+    --region-domestic-bg: rgba(107, 36, 52, 0.09);
+    --region-intl-fg: #264156;
+    --region-intl-bg: rgba(38, 65, 86, 0.09);
+    --wax-bg: radial-gradient(circle at 34% 28%, #8f3448 0%, #641c2c 62%, #3f0e1a 100%);
+    --wax-border: #c8a092;
+    --wax-fg: #f7efe4;
+    --crown-bg: linear-gradient(165deg, #7e2d3f 0%, #581b2a 55%, #3a0f1a 100%);
+    --crown-fg: #f8f2e8;
+    --crest-bg: linear-gradient(180deg, rgba(250, 245, 236, 0.94) 0%, rgba(236, 227, 212, 0.90) 100%);
+    --tap-flash-color: rgba(188, 146, 118, 0.36);
 }
 
 html[data-scheme="dark"] {
     color-scheme: dark;
-    --body-background: #0b0d14;
-    --card-background: rgba(14, 17, 26, 0.84);
-    --card-background-solid: #111521;
-    --glass-sidebar-bg: rgba(12, 16, 26, 0.85);
-    --glass-subtle-bg: rgba(16, 20, 32, 0.82);
-    --glass-chip-bg: rgba(10, 13, 22, 0.78);
-    --card-text-color-main: #f3eee4;
-    --card-text-color-secondary: #d4d9e4;
-    --card-text-color-tertiary: #b1bacb;
-    --card-separator-color: rgba(210, 184, 120, 0.22);
-    --accent-color: #e4c474;
-    --accent-color-darker: #f5e2b2;
-    --accent-color-text: #0e1320;
-    --accent-soft: rgba(228, 196, 116, 0.12);
-    --accent-border: rgba(228, 196, 116, 0.36);
-    --gold: #e4c474;
-    --gold-rule: rgba(228, 196, 116, 0.56);
-    --gold-faint: rgba(207, 166, 85, 0.26);
-    --glass-border: rgba(228, 196, 116, 0.18);
-    --glass-border-subtle: rgba(207, 166, 85, 0.22);
-    --glass-edge: rgba(246, 226, 174, 0.20);
-    --glass-blur: blur(13px) saturate(138%) brightness(0.92);
-    --glass-blur-lite: blur(9px) saturate(128%) brightness(0.94);
-    --glass-sheen: linear-gradient(156deg, rgba(228, 196, 116, 0.08) 0%, transparent 45%);
-    --glass-shadow: inset 0 1px 0 var(--glass-edge),
-        0 22px 48px -24px rgba(0, 0, 0, 0.74),
-        0 6px 18px -10px rgba(0, 0, 0, 0.50),
-        0 0 36px -18px rgba(207, 166, 85, 0.24);
-    --glass-shadow-hover: inset 0 1px 0 var(--glass-edge),
-        0 30px 60px -24px rgba(0, 0, 0, 0.82),
-        0 10px 24px -10px rgba(0, 0, 0, 0.56),
-        0 0 48px -12px rgba(228, 196, 116, 0.30);
-    --quote-bg: rgba(22, 35, 61, 0.44);
-    --season-veil-top: rgba(8, 10, 18, 0.18);
-    --season-veil-bottom: rgba(6, 8, 15, 0.40);
-    --light-a: rgba(207, 166, 85, 0.10);
-    --light-b: rgba(142, 27, 53, 0.14);
-    --light-beam: rgba(228, 196, 116, 0.05);
-    --code-bg: #080a10;
-    --code-fg: #f3ead8;
-    --region-domestic-fg: #f2b4c2;
-    --region-domestic-bg: rgba(242, 180, 194, 0.14);
-    --region-intl-fg: #8ecaf2;
-    --region-intl-bg: rgba(142, 202, 242, 0.14);
-    --crown-bg: linear-gradient(165deg, #27395d 0%, #16233d 55%, #0d1527 100%);
-    --crown-fg: #f7ead0;
-    --crest-bg: linear-gradient(180deg, rgba(22, 28, 44, 0.88) 0%, rgba(12, 16, 26, 0.90) 100%);
-    --tap-flash-color: rgba(242, 220, 160, 0.34);
+    --body-background: #0a0e18;
+    --card-background: rgba(12, 18, 31, 0.81);
+    --card-background-solid: #101728;
+    --glass-sidebar-bg: rgba(11, 17, 30, 0.82);
+    --glass-subtle-bg: rgba(15, 22, 37, 0.79);
+    --glass-chip-bg: rgba(9, 14, 26, 0.78);
+    --card-text-color-main: #f1f2f5;
+    --card-text-color-secondary: #d2d7e2;
+    --card-text-color-tertiary: #b0b8c9;
+    --card-separator-color: rgba(192, 198, 210, 0.22);
+    --accent-color: #d6c8a2;
+    --accent-color-darker: #eee4c8;
+    --accent-color-text: #0d1322;
+    --accent-soft: rgba(214, 200, 162, 0.11);
+    --accent-border: rgba(214, 200, 162, 0.34);
+    --gold: #d6c8a2;
+    --gold-rule: rgba(192, 198, 210, 0.56);
+    --gold-faint: rgba(192, 198, 210, 0.24);
+    --glass-border: rgba(214, 220, 232, 0.20);
+    --glass-border-subtle: rgba(192, 198, 210, 0.24);
+    --glass-edge: rgba(238, 241, 247, 0.20);
+    --glass-blur: blur(15px) saturate(136%) brightness(0.90);
+    --glass-blur-lite: blur(11px) saturate(128%) brightness(0.92);
+    --glass-sheen: linear-gradient(156deg, rgba(238, 241, 247, 0.08) 0%, transparent 46%);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(8, 12, 22, 0.44) 0%, rgba(8, 12, 22, 0.10) 72%, transparent 100%);
+    --damask-tint: rgba(214, 220, 234, 0.085);
+    --watermark-tint: rgba(214, 220, 234, 0.095);
+    --glass-shadow:
+        inset 0 1px 0 var(--glass-edge),
+        inset 0 0 0 1px rgba(192, 198, 210, 0.14),
+        0 24px 50px -22px rgba(0, 0, 0, 0.78),
+        0 8px 20px -10px rgba(0, 0, 0, 0.54);
+    --glass-shadow-hover:
+        inset 0 1px 0 var(--glass-edge),
+        inset 0 0 0 1px rgba(238, 241, 247, 0.26),
+        0 32px 62px -22px rgba(0, 0, 0, 0.86),
+        0 12px 26px -10px rgba(0, 0, 0, 0.60);
+    --plaque-bg: rgba(18, 26, 44, 0.64);
+    --quote-bg: rgba(18, 26, 44, 0.58);
+    --season-veil-top: rgba(8, 11, 20, 0.16);
+    --season-veil-bottom: rgba(5, 8, 16, 0.36);
+    --light-a: rgba(206, 216, 236, 0.08);
+    --light-b: rgba(184, 122, 74, 0.10);
+    --light-beam: rgba(238, 241, 247, 0.04);
+    --code-bg: #070a12;
+    --code-fg: #eef1f7;
+    --region-domestic-fg: #e2b4bc;
+    --region-domestic-bg: rgba(184, 112, 128, 0.16);
+    --region-intl-fg: #c2d4ea;
+    --region-intl-bg: rgba(154, 182, 218, 0.15);
+    --wax-bg: radial-gradient(circle at 34% 28%, #475874 0%, #243149 62%, #131c2e 100%);
+    --wax-border: #c0c6d2;
+    --wax-fg: #eef1f7;
+    --crown-bg: linear-gradient(165deg, #283652 0%, #172238 56%, #0c1324 100%);
+    --crown-fg: #f1f3f8;
+    --crest-bg: linear-gradient(180deg, rgba(22, 30, 48, 0.86) 0%, rgba(12, 18, 31, 0.88) 100%);
+    --tap-flash-color: rgba(222, 228, 242, 0.30);
 }
 
 /* ==========================================================================
-   8 Deity Realm Themes (Artemis · Poseidon · Cupid · Zeus x Light/Dark)
+   8 V3 Couture Deity Realms (Artemis · Poseidon · Cupid · Zeus x Light/Dark)
    ========================================================================== */
 
-/* 1. SPRING — 阿尔忒弥斯 Artemis (Celadon-Sage · Ivory-Blush Rose · Twilight Forest) */
+/* 1. SPRING — 阿尔忒弥斯 Artemis (Celadon Ink-Jade / Pale Celadon-Tea × Cool Champagne Moon-Silver-Gold) */
 html[data-season="spring"][data-scheme="light"],
 html[data-season="spring"]:not([data-scheme="dark"]) {
-    --body-background: #e5ece8;
-    --card-background: rgba(244, 245, 242, 0.88);
-    --card-background-solid: #f0f2ef;
-    --glass-sidebar-bg: rgba(240, 244, 241, 0.88);
-    --glass-subtle-bg: rgba(244, 246, 243, 0.85);
-    --glass-chip-bg: rgba(248, 246, 245, 0.92);
-    --card-text-color-main: #122120;
-    --card-text-color-secondary: #2e4844;
-    --card-text-color-tertiary: #445f5b;
-    --card-separator-color: rgba(79, 123, 114, 0.24);
-    --accent-color: #295950;
-    --accent-color-darker: #1a3d37;
-    --accent-color-text: #f5f2eb;
-    --accent-soft: rgba(79, 123, 114, 0.10);
-    --accent-border: rgba(79, 123, 114, 0.36);
-    --gold: #785d28;
-    --gold-rule: rgba(182, 160, 108, 0.72);
-    --gold-faint: rgba(168, 150, 104, 0.36);
-    --quote-bg: rgba(226, 236, 232, 0.62);
-    --season-veil-top: rgba(232, 240, 237, 0.12);
-    --season-veil-bottom: rgba(214, 226, 222, 0.28);
-    --light-a: rgba(176, 222, 208, 0.20);
-    --light-b: rgba(184, 74, 98, 0.10);
-    --orn-gold: #c2ae7a;
-    --orn-gold-hi: #f2e8ca;
-    --orn-gold-lo: #6d5c34;
-    --orn-vine: #325a4d;
-    --orn-rose: #b84a62;
-    --orn-rose-hi: #f2c2cc;
-    --orn-rose-core: #6c1c2f;
-    --orn-jewel: #8ad0c0;
-    --crown-bg: linear-gradient(165deg, #3c6e64 0%, #244b43 54%, #15312c 100%);
-    --crown-fg: #f7f1e8;
-    --crest-bg: linear-gradient(180deg, rgba(249, 246, 244, 0.94) 0%, rgba(230, 238, 235, 0.90) 100%);
+    --body-background: #e4e6dc;
+    --card-background: rgba(241, 241, 233, 0.84);
+    --card-background-solid: #efefe6;
+    --glass-sidebar-bg: rgba(238, 239, 230, 0.84);
+    --glass-subtle-bg: rgba(242, 242, 235, 0.82);
+    --glass-chip-bg: rgba(246, 245, 239, 0.90);
+    --card-text-color-main: #182725;
+    --card-text-color-secondary: #344a46;
+    --card-text-color-tertiary: #3b504c;
+    --parchment-lining: #e8e9de;
+    --card-separator-color: rgba(88, 102, 90, 0.24);
+    --accent-color: #2c524b;
+    --accent-color-darker: #1d3934;
+    --accent-color-text: #f4f3ec;
+    --accent-soft: rgba(44, 82, 75, 0.08);
+    --accent-border: rgba(44, 82, 75, 0.28);
+    --gold: #5e5c4a;
+    --gold-rule: rgba(124, 120, 98, 0.60);
+    --gold-faint: rgba(124, 120, 98, 0.28);
+    --metal-hi: #f0efe4;
+    --metal-mid: #a8a690;
+    --metal-lo: #6a6856;
+    --metal-grad: linear-gradient(135deg, #6a6856 0%, #a8a690 28%, #f0efe4 52%, #8e8c76 76%, #e6e4d5 100%);
+    --metal-line: rgba(124, 120, 98, 0.56);
+    --orn-gold: #8a8770;
+    --orn-gold-hi: #ecebe0;
+    --orn-gold-lo: #575545;
+    --orn-vine: #37574c;
+    --orn-rose: #9b5a68;
+    --orn-rose-hi: #e2bfc7;
+    --orn-rose-core: #5a2c38;
+    --orn-jewel: #7ab0a3;
+    --damask-tint: rgba(74, 92, 82, 0.095);
+    --watermark-tint: rgba(74, 92, 82, 0.11);
+    --plaque-bg: rgba(229, 232, 223, 0.72);
+    --quote-bg: rgba(229, 232, 223, 0.68);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(244, 244, 237, 0.64) 0%, rgba(238, 239, 230, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(234, 236, 226, 0.12);
+    --season-veil-bottom: rgba(214, 220, 212, 0.26);
+    --region-domestic-fg: #6b2e3d;
+    --region-domestic-bg: rgba(107, 46, 61, 0.09);
+    --region-intl-fg: #264c46;
+    --region-intl-bg: rgba(38, 76, 70, 0.09);
+    --wax-bg: radial-gradient(circle at 34% 28%, #48736a 0%, #2a4a44 64%, #182e2a 100%);
+    --wax-border: #c6c3ae;
+    --wax-fg: #f3f2ea;
+    --crown-bg: linear-gradient(165deg, #3c625b 0%, #25433d 55%, #162b27 100%);
+    --crown-fg: #f5f4ec;
+    --crest-bg: linear-gradient(180deg, rgba(248, 248, 242, 0.94) 0%, rgba(231, 234, 226, 0.90) 100%);
 }
 
 html[data-season="spring"][data-scheme="dark"] {
-    --body-background: #0d1718;
-    --card-background: rgba(14, 26, 27, 0.85);
-    --card-background-solid: #0f1c1d;
-    --glass-sidebar-bg: rgba(12, 23, 24, 0.86);
-    --glass-subtle-bg: rgba(15, 29, 30, 0.84);
-    --glass-chip-bg: rgba(9, 18, 19, 0.78);
-    --card-text-color-main: #f3f0ea;
-    --card-text-color-secondary: #cddad6;
-    --card-text-color-tertiary: #a5beb8;
-    --card-separator-color: rgba(154, 211, 197, 0.20);
-    --accent-color: #a4dcd0;
-    --accent-color-darker: #cbf0e8;
-    --accent-color-text: #0c1819;
-    --accent-soft: rgba(154, 211, 197, 0.13);
-    --accent-border: rgba(154, 211, 197, 0.36);
-    --gold: #dfd0a0;
-    --gold-rule: rgba(210, 190, 142, 0.56);
-    --gold-faint: rgba(210, 190, 142, 0.26);
-    --quote-bg: rgba(20, 42, 42, 0.50);
-    --season-veil-top: rgba(10, 20, 21, 0.16);
-    --season-veil-bottom: rgba(8, 16, 17, 0.36);
-    --light-a: rgba(154, 211, 197, 0.11);
-    --light-b: rgba(184, 74, 98, 0.14);
-    --orn-gold: #d2be8e;
-    --orn-gold-hi: #f7ecd0;
-    --orn-gold-lo: #7a683c;
-    --orn-vine: #447563;
-    --orn-rose: #c75b73;
-    --orn-rose-hi: #f6c9d2;
-    --orn-rose-core: #66192a;
-    --orn-jewel: #9ad3c5;
-    --crown-bg: linear-gradient(165deg, #2d5952 0%, #1c3a36 54%, #102422 100%);
-    --crown-fg: #f8f1e6;
-    --crest-bg: linear-gradient(180deg, rgba(20, 36, 37, 0.88) 0%, rgba(12, 23, 24, 0.90) 100%);
+    --body-background: #0b1515;
+    --card-background: rgba(11, 22, 22, 0.81);
+    --card-background-solid: #0e1c1c;
+    --glass-sidebar-bg: rgba(10, 20, 20, 0.82);
+    --glass-subtle-bg: rgba(13, 26, 26, 0.79);
+    --glass-chip-bg: rgba(8, 17, 17, 0.78);
+    --card-text-color-main: #f2f1ea;
+    --card-text-color-secondary: #cdd6d1;
+    --card-text-color-tertiary: #a5b8b2;
+    --card-separator-color: rgba(198, 195, 174, 0.22);
+    --accent-color: #add6cb;
+    --accent-color-darker: #d0ebe4;
+    --accent-color-text: #0b1716;
+    --accent-soft: rgba(152, 202, 189, 0.11);
+    --accent-border: rgba(152, 202, 189, 0.34);
+    --gold: #d6d3be;
+    --gold-rule: rgba(198, 195, 174, 0.54);
+    --gold-faint: rgba(198, 195, 174, 0.24);
+    --metal-hi: #f0efe4;
+    --metal-mid: #c6c3ae;
+    --metal-lo: #72705e;
+    --metal-grad: linear-gradient(135deg, #72705e 0%, #c6c3ae 28%, #f0efe4 52%, #9d9b87 76%, #ecebe0 100%);
+    --metal-line: rgba(198, 195, 174, 0.54);
+    --orn-gold: #c6c3ae;
+    --orn-gold-hi: #f0efe4;
+    --orn-gold-lo: #72705e;
+    --orn-vine: #456e5f;
+    --orn-rose: #b87b89;
+    --orn-rose-hi: #e8cad1;
+    --orn-rose-core: #602836;
+    --orn-jewel: #8cc4b6;
+    --damask-tint: rgba(206, 208, 194, 0.09);
+    --watermark-tint: rgba(206, 208, 194, 0.10);
+    --plaque-bg: rgba(18, 34, 34, 0.64);
+    --quote-bg: rgba(18, 34, 34, 0.58);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(8, 18, 18, 0.44) 0%, rgba(8, 18, 18, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(9, 18, 18, 0.15);
+    --season-veil-bottom: rgba(7, 14, 14, 0.34);
+    --region-domestic-fg: #e2b8c2;
+    --region-domestic-bg: rgba(184, 123, 137, 0.15);
+    --region-intl-fg: #a4d2c7;
+    --region-intl-bg: rgba(140, 196, 182, 0.15);
+    --wax-bg: radial-gradient(circle at 34% 28%, #487066 0%, #26423c 64%, #132522 100%);
+    --wax-border: #c6c3ae;
+    --wax-fg: #f2f1ea;
+    --crown-bg: linear-gradient(165deg, #2e504a 0%, #1b3430 56%, #0f201e 100%);
+    --crown-fg: #f4f2ea;
+    --crest-bg: linear-gradient(180deg, rgba(19, 34, 34, 0.86) 0%, rgba(11, 22, 22, 0.88) 100%);
 }
 
-/* 2. SUMMER — 波塞冬 Poseidon (Aegean Sapphire · Sea-Gold Travertine · Coral) */
+/* 2. SUMMER — 波塞冬 Poseidon (Deep Aegean Teal-Cobalt / Warm Sandstone-Travertine Tea × Antique Sand-Gold) */
 html[data-season="summer"][data-scheme="light"],
 html[data-season="summer"]:not([data-scheme="dark"]) {
-    --body-background: #e9e4d7;
-    --card-background: rgba(246, 241, 229, 0.88);
-    --card-background-solid: #f4eee0;
-    --glass-sidebar-bg: rgba(243, 238, 225, 0.88);
-    --glass-subtle-bg: rgba(246, 241, 229, 0.85);
-    --glass-chip-bg: rgba(250, 246, 236, 0.92);
-    --card-text-color-main: #0f2030;
-    --card-text-color-secondary: #294258;
-    --card-text-color-tertiary: #40586e;
-    --card-separator-color: rgba(13, 59, 102, 0.20);
-    --accent-color: #0d3b66;
-    --accent-color-darker: #082643;
-    --accent-color-text: #f5efe0;
-    --accent-soft: rgba(13, 59, 102, 0.09);
-    --accent-border: rgba(13, 59, 102, 0.34);
-    --gold: #785616;
-    --gold-rule: rgba(207, 166, 85, 0.76);
-    --gold-faint: rgba(207, 166, 85, 0.38);
-    --quote-bg: rgba(226, 234, 240, 0.60);
-    --season-veil-top: rgba(238, 240, 232, 0.12);
-    --season-veil-bottom: rgba(214, 224, 226, 0.28);
-    --light-a: rgba(92, 180, 232, 0.18);
-    --light-b: rgba(207, 166, 85, 0.18);
-    --orn-gold: #cfa655;
-    --orn-gold-hi: #f6e2aa;
-    --orn-gold-lo: #7a581c;
-    --orn-vine: #245c60;
-    --orn-rose: #c95c48;
-    --orn-rose-hi: #f5bdb0;
-    --orn-rose-core: #78261a;
-    --orn-jewel: #5cb4e8;
-    --crown-bg: linear-gradient(165deg, #175285 0%, #0d3b66 54%, #07223d 100%);
-    --crown-fg: #f8f2e4;
-    --crest-bg: linear-gradient(180deg, rgba(250, 246, 236, 0.94) 0%, rgba(233, 226, 210, 0.90) 100%);
+    --body-background: #e6dfd0;
+    --card-background: rgba(243, 236, 221, 0.84);
+    --card-background-solid: #f2ebdc;
+    --glass-sidebar-bg: rgba(240, 233, 217, 0.84);
+    --glass-subtle-bg: rgba(243, 237, 222, 0.82);
+    --glass-chip-bg: rgba(248, 243, 232, 0.90);
+    --card-text-color-main: #18232c;
+    --card-text-color-secondary: #32434f;
+    --card-text-color-tertiary: #3a4c57;
+    --parchment-lining: #ece4d2;
+    --card-separator-color: rgba(130, 106, 68, 0.24);
+    --accent-color: #1f4459;
+    --accent-color-darker: #132d3d;
+    --accent-color-text: #f5efe2;
+    --accent-soft: rgba(31, 68, 89, 0.08);
+    --accent-border: rgba(130, 106, 68, 0.34);
+    --gold: #6a5228;
+    --gold-rule: rgba(154, 124, 72, 0.64);
+    --gold-faint: rgba(154, 124, 72, 0.30);
+    --metal-hi: #efe2c0;
+    --metal-mid: #b89b68;
+    --metal-lo: #6e5932;
+    --metal-grad: linear-gradient(135deg, #6e5932 0%, #b89b68 28%, #efe2c0 52%, #9a7f4e 76%, #e7d5ad 100%);
+    --metal-line: rgba(154, 124, 72, 0.58);
+    --orn-gold: #9a7d4a;
+    --orn-gold-hi: #efe2c0;
+    --orn-gold-lo: #644f2a;
+    --orn-vine: #2a555a;
+    --orn-rose: #a55644;
+    --orn-rose-hi: #e3bfb2;
+    --orn-rose-core: #60291e;
+    --orn-jewel: #5ea3b3;
+    --damask-tint: rgba(138, 108, 60, 0.095);
+    --watermark-tint: rgba(138, 108, 60, 0.11);
+    --plaque-bg: rgba(232, 224, 206, 0.72);
+    --quote-bg: rgba(232, 224, 206, 0.68);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(246, 240, 228, 0.64) 0%, rgba(240, 233, 217, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(239, 234, 220, 0.12);
+    --season-veil-bottom: rgba(218, 214, 200, 0.28);
+    --region-domestic-fg: #7a3629;
+    --region-domestic-bg: rgba(122, 54, 41, 0.09);
+    --region-intl-fg: #1f4459;
+    --region-intl-bg: rgba(31, 68, 89, 0.09);
+    --wax-bg: radial-gradient(circle at 34% 28%, #8f4738 0%, #642d22 64%, #3d1812 100%);
+    --wax-border: #c6ab78;
+    --wax-fg: #f6efe0;
+    --crown-bg: linear-gradient(165deg, #285670 0%, #1a3b4f 55%, #102634 100%);
+    --crown-fg: #f6f0e2;
+    --crest-bg: linear-gradient(180deg, rgba(249, 244, 233, 0.94) 0%, rgba(234, 226, 209, 0.90) 100%);
 }
 
 html[data-season="summer"][data-scheme="dark"] {
-    --body-background: #071420;
-    --card-background: rgba(8, 24, 38, 0.85);
-    --card-background-solid: #0a1d2e;
-    --glass-sidebar-bg: rgba(7, 21, 34, 0.86);
-    --glass-subtle-bg: rgba(10, 28, 44, 0.84);
-    --glass-chip-bg: rgba(5, 16, 26, 0.78);
-    --card-text-color-main: #f5efe0;
-    --card-text-color-secondary: #cbdae7;
-    --card-text-color-tertiary: #9fb8ce;
-    --card-separator-color: rgba(92, 180, 232, 0.22);
-    --accent-color: #74c4f0;
-    --accent-color-darker: #abdefa;
-    --accent-color-text: #061624;
-    --accent-soft: rgba(92, 180, 232, 0.13);
-    --accent-border: rgba(92, 180, 232, 0.36);
-    --gold: #e2c070;
-    --gold-rule: rgba(207, 166, 85, 0.58);
-    --gold-faint: rgba(207, 166, 85, 0.28);
-    --quote-bg: rgba(13, 46, 72, 0.48);
-    --season-veil-top: rgba(6, 18, 30, 0.16);
-    --season-veil-bottom: rgba(4, 14, 24, 0.38);
-    --light-a: rgba(92, 180, 232, 0.12);
-    --light-b: rgba(207, 166, 85, 0.12);
-    --orn-gold: #cfa655;
-    --orn-gold-hi: #f8e6b2;
-    --orn-gold-lo: #7d5b20;
-    --orn-vine: #2d7474;
-    --orn-rose: #d96b57;
-    --orn-rose-hi: #f6c4b8;
-    --orn-rose-core: #742214;
-    --orn-jewel: #5cb4e8;
-    --crown-bg: linear-gradient(165deg, #1b5e8f 0%, #0d3b66 55%, #072038 100%);
-    --crown-fg: #f8f0dc;
-    --crest-bg: linear-gradient(180deg, rgba(13, 35, 54, 0.88) 0%, rgba(7, 22, 36, 0.90) 100%);
+    --body-background: #071520;
+    --card-background: rgba(7, 23, 35, 0.81);
+    --card-background-solid: #0a1d2c;
+    --glass-sidebar-bg: rgba(6, 21, 32, 0.82);
+    --glass-subtle-bg: rgba(9, 27, 41, 0.79);
+    --glass-chip-bg: rgba(5, 16, 25, 0.78);
+    --card-text-color-main: #f3eee2;
+    --card-text-color-secondary: #cbd8e2;
+    --card-text-color-tertiary: #a2b7c7;
+    --card-separator-color: rgba(198, 171, 120, 0.22);
+    --accent-color: #93cbd9;
+    --accent-color-darker: #bce1ea;
+    --accent-color-text: #061824;
+    --accent-soft: rgba(123, 192, 207, 0.11);
+    --accent-border: rgba(123, 192, 207, 0.34);
+    --gold: #dec99d;
+    --gold-rule: rgba(198, 171, 120, 0.56);
+    --gold-faint: rgba(198, 171, 120, 0.25);
+    --metal-hi: #efe2c0;
+    --metal-mid: #c6ab78;
+    --metal-lo: #745f39;
+    --metal-grad: linear-gradient(135deg, #745f39 0%, #c6ab78 28%, #efe2c0 52%, #a68b58 76%, #ead8ae 100%);
+    --metal-line: rgba(198, 171, 120, 0.54);
+    --orn-gold: #c6ab78;
+    --orn-gold-hi: #efe2c0;
+    --orn-gold-lo: #745f39;
+    --orn-vine: #2f6c70;
+    --orn-rose: #c47864;
+    --orn-rose-hi: #ebc8bc;
+    --orn-rose-core: #6c3022;
+    --orn-jewel: #7bc0cf;
+    --damask-tint: rgba(206, 188, 148, 0.088);
+    --watermark-tint: rgba(206, 188, 148, 0.098);
+    --plaque-bg: rgba(12, 34, 50, 0.64);
+    --quote-bg: rgba(12, 34, 50, 0.58);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(5, 18, 28, 0.44) 0%, rgba(5, 18, 28, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(6, 19, 30, 0.15);
+    --season-veil-bottom: rgba(4, 14, 23, 0.35);
+    --region-domestic-fg: #e8b8a9;
+    --region-domestic-bg: rgba(196, 120, 100, 0.15);
+    --region-intl-fg: #99cddb;
+    --region-intl-bg: rgba(123, 192, 207, 0.15);
+    --wax-bg: radial-gradient(circle at 34% 28%, #914738 0%, #622b20 64%, #3c1710 100%);
+    --wax-border: #c6ab78;
+    --wax-fg: #f5efe2;
+    --crown-bg: linear-gradient(165deg, #1d516e 0%, #103449 56%, #081e2c 100%);
+    --crown-fg: #f6efe0;
+    --crest-bg: linear-gradient(180deg, rgba(13, 33, 49, 0.86) 0%, rgba(7, 23, 35, 0.88) 100%);
 }
 
-/* 3. AUTUMN — 丘比特 Cupid (Crimson Rose-Gold · Dusk Amber · Velvet Burgundy) */
+/* 3. AUTUMN — 丘比特 Cupid (Burgundy Velvet-Wine / Warm Tea-Rose Vellum × Dusty Rose Antique Gold) */
 html[data-season="autumn"][data-scheme="light"],
 html[data-season="autumn"]:not([data-scheme="dark"]) {
-    --body-background: #efe0d6;
-    --card-background: rgba(248, 239, 230, 0.88);
-    --card-background-solid: #f6ebe0;
-    --glass-sidebar-bg: rgba(246, 236, 226, 0.88);
-    --glass-subtle-bg: rgba(248, 239, 230, 0.85);
-    --glass-chip-bg: rgba(251, 244, 236, 0.92);
-    --card-text-color-main: #2a1118;
-    --card-text-color-secondary: #532934;
-    --card-text-color-tertiary: #6a3d47;
-    --card-separator-color: rgba(142, 27, 53, 0.20);
-    --accent-color: #821830;
-    --accent-color-darker: #5c0f20;
-    --accent-color-text: #faf2ea;
-    --accent-soft: rgba(142, 27, 53, 0.09);
-    --accent-border: rgba(142, 27, 53, 0.34);
-    --gold: #7f531a;
-    --gold-rule: rgba(216, 148, 72, 0.72);
-    --gold-faint: rgba(216, 148, 72, 0.36);
-    --quote-bg: rgba(238, 218, 206, 0.62);
-    --season-veil-top: rgba(246, 232, 222, 0.14);
-    --season-veil-bottom: rgba(232, 210, 198, 0.30);
-    --light-a: rgba(216, 148, 72, 0.22);
-    --light-b: rgba(142, 27, 53, 0.14);
-    --orn-gold: #c99a54;
-    --orn-gold-hi: #f7e2b6;
-    --orn-gold-lo: #7a4e1c;
-    --orn-vine: #3b583a;
-    --orn-rose: #a6243a;
-    --orn-rose-hi: #f0a8b8;
-    --orn-rose-core: #5c0f1d;
-    --orn-jewel: #e38b9d;
-    --crown-bg: linear-gradient(165deg, #a82442 0%, #7d152c 54%, #4f0b1a 100%);
-    --crown-fg: #fbf3e8;
-    --crest-bg: linear-gradient(180deg, rgba(252, 246, 238, 0.94) 0%, rgba(240, 224, 216, 0.90) 100%);
+    --body-background: #ece0d5;
+    --card-background: rgba(246, 236, 226, 0.84);
+    --card-background-solid: #f4ebe0;
+    --glass-sidebar-bg: rgba(244, 234, 223, 0.84);
+    --glass-subtle-bg: rgba(247, 237, 227, 0.82);
+    --glass-chip-bg: rgba(250, 243, 235, 0.90);
+    --card-text-color-main: #29161b;
+    --card-text-color-secondary: #4e2e36;
+    --card-text-color-tertiary: #633e47;
+    --parchment-lining: #f0e2d6;
+    --card-separator-color: rgba(140, 92, 82, 0.24);
+    --accent-color: #6e2133;
+    --accent-color-darker: #4f1523;
+    --accent-color-text: #f8f0e8;
+    --accent-soft: rgba(110, 33, 51, 0.08);
+    --accent-border: rgba(140, 92, 82, 0.34);
+    --gold: #724a3d;
+    --gold-rule: rgba(164, 114, 100, 0.62);
+    --gold-faint: rgba(164, 114, 100, 0.30);
+    --metal-hi: #f2dfd7;
+    --metal-mid: #ba8e7e;
+    --metal-lo: #724e42;
+    --metal-grad: linear-gradient(135deg, #724e42 0%, #ba8e7e 28%, #f2dfd7 52%, #9e7365 76%, #ebd2c8 100%);
+    --metal-line: rgba(164, 114, 100, 0.56);
+    --orn-gold: #a67a6b;
+    --orn-gold-hi: #f2dfd7;
+    --orn-gold-lo: #69483e;
+    --orn-vine: #3f553c;
+    --orn-rose: #922840;
+    --orn-rose-hi: #e4b6be;
+    --orn-rose-core: #521322;
+    --orn-jewel: #c88d92;
+    --damask-tint: rgba(138, 86, 78, 0.092);
+    --watermark-tint: rgba(138, 86, 78, 0.105);
+    --plaque-bg: rgba(235, 222, 212, 0.72);
+    --quote-bg: rgba(235, 222, 212, 0.68);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(248, 240, 232, 0.64) 0%, rgba(244, 234, 223, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(246, 234, 224, 0.13);
+    --season-veil-bottom: rgba(230, 212, 200, 0.28);
+    --region-domestic-fg: #6e2133;
+    --region-domestic-bg: rgba(110, 33, 51, 0.09);
+    --region-intl-fg: #5d3e34;
+    --region-intl-bg: rgba(93, 62, 52, 0.09);
+    --wax-bg: radial-gradient(circle at 34% 28%, #963249 0%, #6a1d2f 64%, #420f1c 100%);
+    --wax-border: #c8a092;
+    --wax-fg: #f8f0e8;
+    --crown-bg: linear-gradient(165deg, #872b40 0%, #601a2b 55%, #3d0f1b 100%);
+    --crown-fg: #f8f0e6;
+    --crest-bg: linear-gradient(180deg, rgba(251, 245, 238, 0.94) 0%, rgba(238, 225, 216, 0.90) 100%);
 }
 
 html[data-season="autumn"][data-scheme="dark"] {
-    --body-background: #14080d;
-    --card-background: rgba(27, 11, 18, 0.85);
-    --card-background-solid: #1e0c14;
-    --glass-sidebar-bg: rgba(23, 9, 15, 0.86);
-    --glass-subtle-bg: rgba(30, 13, 21, 0.84);
-    --glass-chip-bg: rgba(16, 6, 11, 0.78);
-    --card-text-color-main: #f7ede2;
-    --card-text-color-secondary: #e2cbcf;
-    --card-text-color-tertiary: #c5a8b0;
-    --card-separator-color: rgba(227, 139, 157, 0.22);
-    --accent-color: #f0a8b8;
-    --accent-color-darker: #f8cbd5;
-    --accent-color-text: #1c0a11;
-    --accent-soft: rgba(227, 139, 157, 0.13);
-    --accent-border: rgba(227, 139, 157, 0.36);
-    --gold: #eab978;
-    --gold-rule: rgba(216, 148, 72, 0.56);
-    --gold-faint: rgba(216, 148, 72, 0.28);
-    --quote-bg: rgba(92, 18, 36, 0.36);
-    --season-veil-top: rgba(24, 8, 14, 0.16);
-    --season-veil-bottom: rgba(16, 5, 10, 0.38);
-    --light-a: rgba(216, 148, 72, 0.12);
-    --light-b: rgba(184, 34, 68, 0.18);
-    --orn-gold: #d4a65e;
-    --orn-gold-hi: #f8e4ba;
-    --orn-gold-lo: #7d5220;
-    --orn-vine: #4c6e46;
-    --orn-rose: #c93854;
-    --orn-rose-hi: #f7bac8;
-    --orn-rose-core: #661224;
-    --orn-jewel: #e38b9d;
-    --crown-bg: linear-gradient(165deg, #981f3b 0%, #681126 54%, #3c0815 100%);
-    --crown-fg: #faefe4;
-    --crest-bg: linear-gradient(180deg, rgba(42, 17, 27, 0.88) 0%, rgba(25, 10, 16, 0.90) 100%);
+    --body-background: #13080c;
+    --card-background: rgba(28, 11, 18, 0.81);
+    --card-background-solid: #1f0d14;
+    --glass-sidebar-bg: rgba(24, 10, 16, 0.82);
+    --glass-subtle-bg: rgba(31, 13, 21, 0.79);
+    --glass-chip-bg: rgba(18, 7, 12, 0.78);
+    --card-text-color-main: #f6eee6;
+    --card-text-color-secondary: #dfd0ce;
+    --card-text-color-tertiary: #c4abb0;
+    --card-separator-color: rgba(200, 160, 146, 0.22);
+    --accent-color: #e4bbb2;
+    --accent-color-darker: #f3d6cf;
+    --accent-color-text: #1c0b12;
+    --accent-soft: rgba(200, 160, 146, 0.12);
+    --accent-border: rgba(200, 160, 146, 0.34);
+    --gold: #dfc0b2;
+    --gold-rule: rgba(200, 160, 146, 0.56);
+    --gold-faint: rgba(200, 160, 146, 0.26);
+    --metal-hi: #f2dfd7;
+    --metal-mid: #c8a092;
+    --metal-lo: #77554a;
+    --metal-grad: linear-gradient(135deg, #77554a 0%, #c8a092 28%, #f2dfd7 52%, #a87e70 76%, #ebd2c8 100%);
+    --metal-line: rgba(200, 160, 146, 0.54);
+    --orn-gold: #c8a092;
+    --orn-gold-hi: #f2dfd7;
+    --orn-gold-lo: #77554a;
+    --orn-vine: #4b6844;
+    --orn-rose: #9c354c;
+    --orn-rose-hi: #dfb6b0;
+    --orn-rose-core: #561626;
+    --orn-jewel: #d8a6a4;
+    --damask-tint: rgba(214, 176, 166, 0.088);
+    --watermark-tint: rgba(214, 176, 166, 0.098);
+    --plaque-bg: rgba(46, 18, 29, 0.62);
+    --quote-bg: rgba(46, 18, 29, 0.56);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(22, 8, 14, 0.44) 0%, rgba(22, 8, 14, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(24, 9, 15, 0.16);
+    --season-veil-bottom: rgba(15, 5, 10, 0.36);
+    --region-domestic-fg: #e7b8bf;
+    --region-domestic-bg: rgba(156, 53, 76, 0.18);
+    --region-intl-fg: #dfb6b0;
+    --region-intl-bg: rgba(200, 160, 146, 0.15);
+    --wax-bg: radial-gradient(circle at 34% 28%, #8f3047 0%, #611a2c 64%, #3c0e1a 100%);
+    --wax-border: #c8a092;
+    --wax-fg: #f6eee6;
+    --crown-bg: linear-gradient(165deg, #7d253b 0%, #561527 56%, #340b17 100%);
+    --crown-fg: #f8efe6;
+    --crest-bg: linear-gradient(180deg, rgba(40, 17, 26, 0.86) 0%, rgba(24, 10, 16, 0.88) 100%);
 }
 
-/* 4. WINTER — 宙斯 Zeus (Obsidian Storm-Blue · Lightning Silver-Gold · Ember) */
+/* 4. WINTER — 宙斯 Zeus (Obsidian Storm-Midnight-Blue / Silver-Frost Warm-Tea × Platinum Silver + Starlight Gold) */
 html[data-season="winter"][data-scheme="light"],
 html[data-season="winter"]:not([data-scheme="dark"]) {
-    --body-background: #e3e7f0;
-    --card-background: rgba(242, 245, 250, 0.89);
-    --card-background-solid: #eef1f7;
-    --glass-sidebar-bg: rgba(238, 242, 248, 0.89);
-    --glass-subtle-bg: rgba(242, 245, 250, 0.86);
-    --glass-chip-bg: rgba(247, 249, 252, 0.92);
-    --card-text-color-main: #0c1222;
-    --card-text-color-secondary: #283856;
-    --card-text-color-tertiary: #425474;
-    --card-separator-color: rgba(22, 35, 61, 0.18);
-    --accent-color: #16233d;
-    --accent-color-darker: #0c1222;
-    --accent-color-text: #eef1f7;
-    --accent-soft: rgba(22, 35, 61, 0.085);
-    --accent-border: rgba(22, 35, 61, 0.30);
-    --gold: #78571a;
-    --gold-rule: rgba(201, 168, 94, 0.72);
-    --gold-faint: rgba(201, 168, 94, 0.36);
-    --quote-bg: rgba(220, 228, 242, 0.58);
-    --season-veil-top: rgba(232, 238, 248, 0.14);
-    --season-veil-bottom: rgba(210, 220, 238, 0.32);
-    --light-a: rgba(200, 218, 248, 0.22);
-    --light-b: rgba(201, 106, 43, 0.10);
-    --orn-gold: #c9ab62;
-    --orn-gold-hi: #f7eac2;
-    --orn-gold-lo: #6f5722;
-    --orn-vine: #324860;
-    --orn-rose: #b85e24;
-    --orn-rose-hi: #f4c298;
-    --orn-rose-core: #6c2f0c;
-    --orn-jewel: #c8d8f5;
-    --crown-bg: linear-gradient(165deg, #273c64 0%, #16233d 54%, #0b1120 100%);
-    --crown-fg: #f4f6fb;
-    --crest-bg: linear-gradient(180deg, rgba(247, 249, 253, 0.94) 0%, rgba(226, 232, 244, 0.90) 100%);
+    --body-background: #e2e1dc;
+    --card-background: rgba(240, 239, 235, 0.85);
+    --card-background-solid: #efeee9;
+    --glass-sidebar-bg: rgba(237, 236, 231, 0.85);
+    --glass-subtle-bg: rgba(241, 240, 236, 0.83);
+    --glass-chip-bg: rgba(247, 246, 243, 0.91);
+    --card-text-color-main: #141c2c;
+    --card-text-color-secondary: #2e3c54;
+    --card-text-color-tertiary: #45546b;
+    --parchment-lining: #e8e7e2;
+    --card-separator-color: rgba(88, 96, 112, 0.22);
+    --accent-color: #1c2a44;
+    --accent-color-darker: #0f182a;
+    --accent-color-text: #f1f3f7;
+    --accent-soft: rgba(28, 42, 68, 0.075);
+    --accent-border: rgba(88, 96, 112, 0.30);
+    --gold: #5a5547;
+    --gold-rule: rgba(112, 114, 122, 0.58);
+    --gold-faint: rgba(112, 114, 122, 0.28);
+    --metal-hi: #eef1f7;
+    --metal-mid: #9ea4b2;
+    --metal-lo: #5c6374;
+    --metal-grad: linear-gradient(135deg, #5c6374 0%, #9ea4b2 28%, #eef1f7 52%, #a89e82 76%, #e4e6ed 100%);
+    --metal-line: rgba(108, 114, 128, 0.54);
+    --orn-gold: #808694;
+    --orn-gold-hi: #eef1f7;
+    --orn-gold-lo: #4d5464;
+    --orn-vine: #34475e;
+    --orn-rose: #9c5b32;
+    --orn-rose-hi: #e2bfa6;
+    --orn-rose-core: #5e3014;
+    --orn-jewel: #9fb4d4;
+    --damask-tint: rgba(74, 84, 102, 0.088);
+    --watermark-tint: rgba(74, 84, 102, 0.105);
+    --plaque-bg: rgba(227, 228, 226, 0.72);
+    --quote-bg: rgba(227, 228, 226, 0.68);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(244, 243, 240, 0.64) 0%, rgba(237, 236, 231, 0.10) 72%, transparent 100%);
+    --season-veil-top: rgba(234, 234, 232, 0.13);
+    --season-veil-bottom: rgba(214, 216, 218, 0.28);
+    --region-domestic-fg: #6b3c20;
+    --region-domestic-bg: rgba(107, 60, 32, 0.09);
+    --region-intl-fg: #1c2a44;
+    --region-intl-bg: rgba(28, 42, 68, 0.09);
+    --wax-bg: radial-gradient(circle at 34% 28%, #3c4d6b 0%, #222f48 64%, #121b2d 100%);
+    --wax-border: #b8becb;
+    --wax-fg: #f0f2f7;
+    --crown-bg: linear-gradient(165deg, #2a3b5a 0%, #18253d 55%, #0d1526 100%);
+    --crown-fg: #f2f4f8;
+    --crest-bg: linear-gradient(180deg, rgba(248, 247, 244, 0.94) 0%, rgba(229, 230, 228, 0.90) 100%);
 }
 
 html[data-season="winter"][data-scheme="dark"] {
-    --body-background: #0c1222;
-    --card-background: rgba(12, 18, 34, 0.85);
-    --card-background-solid: #10182d;
-    --glass-sidebar-bg: rgba(11, 16, 30, 0.86);
-    --glass-subtle-bg: rgba(16, 23, 42, 0.84);
-    --glass-chip-bg: rgba(8, 12, 24, 0.78);
-    --card-text-color-main: #eef1f7;
-    --card-text-color-secondary: #ccd5e8;
-    --card-text-color-tertiary: #a6b4cf;
-    --card-separator-color: rgba(216, 226, 245, 0.20);
-    --accent-color: #e4c474;
-    --accent-color-darker: #f5e2ae;
+    --body-background: #0a0f1d;
+    --card-background: rgba(11, 17, 31, 0.81);
+    --card-background-solid: #0f1628;
+    --glass-sidebar-bg: rgba(10, 16, 29, 0.82);
+    --glass-subtle-bg: rgba(14, 21, 37, 0.79);
+    --glass-chip-bg: rgba(8, 13, 24, 0.78);
+    --card-text-color-main: #eef2f8;
+    --card-text-color-secondary: #ccd5e6;
+    --card-text-color-tertiary: #a6b4cd;
+    --card-separator-color: rgba(192, 198, 210, 0.22);
+    --accent-color: #dcd2b6;
+    --accent-color-darker: #f0e8d2;
     --accent-color-text: #0c1222;
-    --accent-soft: rgba(225, 190, 107, 0.13);
-    --accent-border: rgba(225, 190, 107, 0.38);
-    --gold: #e4c474;
-    --gold-rule: rgba(225, 190, 107, 0.56);
-    --gold-faint: rgba(216, 226, 245, 0.24);
-    --quote-bg: rgba(22, 35, 61, 0.52);
+    --accent-soft: rgba(200, 214, 234, 0.11);
+    --accent-border: rgba(192, 198, 210, 0.34);
+    --gold: #dad0b2;
+    --gold-rule: rgba(192, 198, 210, 0.56);
+    --gold-faint: rgba(192, 198, 210, 0.24);
+    --metal-hi: #eef1f7;
+    --metal-mid: #c0c6d2;
+    --metal-lo: #687082;
+    --metal-grad: linear-gradient(135deg, #687082 0%, #c0c6d2 28%, #eef1f7 52%, #c9bd9c 76%, #eef1f7 100%);
+    --metal-line: rgba(192, 198, 210, 0.54);
+    --orn-gold: #c0c6d2;
+    --orn-gold-hi: #eef1f7;
+    --orn-gold-lo: #687082;
+    --orn-vine: #3b506b;
+    --orn-rose: #b57342;
+    --orn-rose-hi: #e6c2a8;
+    --orn-rose-core: #603216;
+    --orn-jewel: #c8d6ea;
+    --damask-tint: rgba(204, 214, 232, 0.088);
+    --watermark-tint: rgba(204, 214, 232, 0.098);
+    --plaque-bg: rgba(17, 25, 44, 0.64);
+    --quote-bg: rgba(17, 25, 44, 0.58);
+    --reading-scrim: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(8, 12, 24, 0.44) 0%, rgba(8, 12, 24, 0.10) 72%, transparent 100%);
     --season-veil-top: rgba(8, 12, 24, 0.14);
-    --season-veil-bottom: rgba(5, 8, 18, 0.36);
-    --light-a: rgba(216, 226, 245, 0.10);
-    --light-b: rgba(201, 106, 43, 0.13);
-    --orn-gold: #e1be6b;
-    --orn-gold-hi: #f8ebc4;
-    --orn-gold-lo: #7a5c1c;
-    --orn-vine: #3f5878;
-    --orn-rose: #d97536;
-    --orn-rose-hi: #f8c8a0;
-    --orn-rose-core: #72320e;
-    --orn-jewel: #d8e2f5;
-    --crown-bg: linear-gradient(165deg, #2d436e 0%, #16233d 55%, #0a1020 100%);
-    --crown-fg: #f5efe0;
-    --crest-bg: linear-gradient(180deg, rgba(20, 30, 52, 0.88) 0%, rgba(11, 17, 32, 0.90) 100%);
+    --season-veil-bottom: rgba(5, 8, 18, 0.34);
+    --region-domestic-fg: #e2be9f;
+    --region-domestic-bg: rgba(181, 115, 66, 0.16);
+    --region-intl-fg: #c2d4ea;
+    --region-intl-bg: rgba(200, 214, 234, 0.14);
+    --wax-bg: radial-gradient(circle at 34% 28%, #475874 0%, #243149 64%, #121a2b 100%);
+    --wax-border: #c0c6d2;
+    --wax-fg: #eef2f8;
+    --crown-bg: linear-gradient(165deg, #2a3a58 0%, #162239 56%, #0b1223 100%);
+    --crown-fg: #f0f2f7;
+    --crest-bg: linear-gradient(180deg, rgba(20, 29, 49, 0.86) 0%, rgba(11, 17, 31, 0.88) 100%);
 }
 
-/* ==========================================================================
-   Fallback when backdrop-filter is unavailable
-   ========================================================================== */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :root,
     html[data-scheme="light"] {
-        --card-background: #f4eee2;
-        --glass-sidebar-bg: #f1eade;
-        --glass-subtle-bg: #f4eee2;
-        --glass-chip-bg: #f7f2e7;
+        --card-background: #f2ecdf;
+        --glass-sidebar-bg: #efe9db;
+        --glass-subtle-bg: #f2ecdf;
+        --glass-chip-bg: #f6f1e6;
     }
 
     html[data-scheme="dark"] {
-        --card-background: #111521;
-        --glass-sidebar-bg: #0e121e;
-        --glass-subtle-bg: #151a29;
-        --glass-chip-bg: #0c101b;
+        --card-background: #101728;
+        --glass-sidebar-bg: #0e1424;
+        --glass-subtle-bg: #141c30;
+        --glass-chip-bg: #0b101e;
     }
 }
 
-/* ==========================================================================
-   Smooth Cross-Document View Transitions (0ms instant navigation feel)
-   ========================================================================== */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root) {
-    animation: ren-vt-out 0.18s ease-out both;
-}
-
-::view-transition-new(root) {
-    animation: ren-vt-in 0.24s var(--spring-ease) both;
-}
-
-@keyframes ren-vt-out {
-    to { opacity: 0.72; transform: translateY(-4px); }
-}
-
-@keyframes ren-vt-in {
-    from { opacity: 0.72; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes soft-light-drift {
-    from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
-    to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); }
-}
-
-@keyframes ren-gold-flow {
-    0% { --ren-angle: 0deg; }
-    100% { --ren-angle: 360deg; }
-}
-
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: ren-vt-out 0.18s ease-out both; }
+::view-transition-new(root) { animation: ren-vt-in 0.24s var(--spring-ease) both; }
+@keyframes ren-vt-out { to { opacity: 0.72; transform: translateY(-4px); } }
+@keyframes ren-vt-in { from { opacity: 0.72; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes soft-light-drift { from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); } to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); } }
+@keyframes ren-gold-flow { 0% { --ren-angle: 0deg; } 100% { --ren-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-        animation: none !important;
-    }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

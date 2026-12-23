@@ -120,57 +120,96 @@
     return c;
   }
 
-  function sparkSprite(size, core, halo) {
+  function sparkSprite(size, core, halo, outer) {
     const c = mkCanvas(size), g = c.getContext('2d'), h = size / 2;
     const gr = g.createRadialGradient(h, h, 0, h, h, h);
     gr.addColorStop(0, core);
-    gr.addColorStop(0.22, halo);
-    gr.addColorStop(1, 'rgba(220,235,255,0)');
+    gr.addColorStop(0.24, halo);
+    gr.addColorStop(1, outer);
     g.fillStyle = gr;
     g.beginPath(); g.arc(h, h, h, 0, Math.PI * 2); g.fill();
     g.strokeStyle = core;
     g.lineWidth = 1;
     g.beginPath();
-    g.moveTo(h, h * 0.12); g.lineTo(h, h * 1.88);
-    g.moveTo(h * 0.12, h); g.lineTo(h * 1.88, h);
+    g.moveTo(h, h * 0.14); g.lineTo(h, h * 1.86);
+    g.moveTo(h * 0.14, h); g.lineTo(h * 1.86, h);
     g.stroke();
     return c;
   }
 
-  function getSprites(key) {
+  function toRgb(color, fb) {
+    const s = (color || '').trim();
+    const h3 = /^#([0-9a-f]{3})$/i.exec(s);
+    if (h3) return [parseInt(h3[1][0] + h3[1][0], 16), parseInt(h3[1][1] + h3[1][1], 16), parseInt(h3[1][2] + h3[1][2], 16)];
+    const h6 = /^#([0-9a-f]{6})$/i.exec(s);
+    if (h6) return [parseInt(h6[1].slice(0, 2), 16), parseInt(h6[1].slice(2, 4), 16), parseInt(h6[1].slice(4, 6), 16)];
+    const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(s);
+    if (rgb) return [Math.round(+rgb[1]), Math.round(+rgb[2]), Math.round(+rgb[3])];
+    return fb;
+  }
+
+  const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+
+  const REALM_FALLBACKS = {
+    spring: { goldHi: [236, 235, 224], rose: [186, 128, 142], roseHi: [230, 206, 212], roseCore: [106, 62, 74], jewel: [152, 198, 188] },
+    summer: { goldHi: [236, 224, 194], rose: [198, 134, 122], roseHi: [228, 192, 178], roseCore: [122, 74, 64], jewel: [148, 206, 218] },
+    autumn: { goldHi: [236, 216, 202], rose: [158, 56, 76], roseHi: [232, 194, 202], roseCore: [96, 28, 44], jewel: [214, 172, 152] },
+    winter: { goldHi: [234, 238, 246], rose: [196, 146, 98], roseHi: [226, 212, 186], roseCore: [118, 86, 56], jewel: [204, 218, 240] }
+  };
+
+  function readRealmPalette(season) {
+    const fb = REALM_FALLBACKS[season] || REALM_FALLBACKS.winter;
+    const p = { ...fb };
+    try {
+      const cs = window.getComputedStyle(document.documentElement);
+      const r = name => cs.getPropertyValue(name);
+      p.goldHi = toRgb(r('--orn-gold-hi'), fb.goldHi);
+      p.rose = toRgb(r('--orn-rose'), fb.rose);
+      p.roseHi = toRgb(r('--orn-rose-hi'), fb.roseHi);
+      p.roseCore = toRgb(r('--orn-rose-core'), fb.roseCore);
+      p.jewel = toRgb(r('--orn-jewel'), fb.jewel);
+    } catch {}
+    return p;
+  }
+
+  let activeSprites = [];
+
+  function getSprites(season, dark) {
+    const key = `${season}-${dark ? 'dark' : 'light'}`;
     if (sprites[key]) return sprites[key];
-    if (key === 'spring') {
-      // Artemis: moonlit white/silver-blush wild rose petals & soft dewdrops
+    const p = readRealmPalette(season);
+    if (season === 'spring') {
+      // Artemis: cool champagne moon-silver-gold + misty blush moon-rose + celadon jade
       sprites[key] = [
-        petalSprite('rgba(255,252,250,.92)', 'rgba(224,188,198,.80)'),
-        petalSprite('rgba(246,242,244,.90)', 'rgba(196,216,212,.76)'),
-        glowSprite(20, 'rgba(242,252,250,.90)', 'rgba(168,218,208,.40)', 'rgba(168,218,208,0)')
+        petalSprite(rgba(p.goldHi, 0.88), rgba(p.roseHi, 0.76)),
+        petalSprite(rgba(p.roseHi, 0.86), rgba(p.jewel, 0.70)),
+        glowSprite(20, rgba(p.goldHi, 0.84), rgba(p.jewel, 0.34), rgba(p.jewel, 0))
       ];
-    } else if (key === 'autumn') {
-      // Cupid: deep crimson/blush rose petals & antique-gold floating leaves
+    } else if (season === 'autumn') {
+      // Cupid: dusty rose antique gold + dark crimson rose + warm blush champagne
       sprites[key] = [
-        petalSprite('rgba(198,64,86,.90)', 'rgba(118,22,40,.84)'),
-        petalSprite('rgba(242,174,188,.90)', 'rgba(182,78,100,.82)'),
-        ginkgoSprite('rgba(224,178,86,.88)', 'rgba(138,94,30,.42)')
+        petalSprite(rgba(p.rose, 0.86), rgba(p.roseCore, 0.80)),
+        petalSprite(rgba(p.roseHi, 0.84), rgba(p.rose, 0.76)),
+        ginkgoSprite(rgba(p.goldHi, 0.84), rgba(p.roseCore, 0.38))
       ];
-    } else if (key === 'winter') {
-      // Zeus: crisp silver frost snow & rare subtle electric-silver micro-sparks
+    } else if (season === 'winter') {
+      // Zeus: platinum cool silver × faint starlight gold + bronze-amber spark + ice-platinum
       sprites[key] = [
-        glowSprite(16, 'rgba(242,248,255,.94)', 'rgba(196,218,246,.48)', 'rgba(196,218,246,0)'),
-        glowSprite(26, 'rgba(248,251,255,.90)', 'rgba(184,210,244,.42)', 'rgba(184,210,244,0)'),
-        sparkSprite(28, 'rgba(240,246,255,.92)', 'rgba(154,198,255,.32)')
+        glowSprite(16, rgba(p.goldHi, 0.88), rgba(p.jewel, 0.42), rgba(p.jewel, 0)),
+        glowSprite(26, rgba(p.jewel, 0.86), rgba(p.goldHi, 0.34), rgba(p.goldHi, 0)),
+        sparkSprite(28, rgba(p.goldHi, 0.88), rgba(p.roseHi, 0.28), rgba(p.jewel, 0))
       ];
-    } else if (key === 'summer-light') {
-      // Poseidon (light): bright turquoise-gold sunlit sea-mist sparkles & pearl glints
+    } else if (!dark) {
+      // Poseidon (light): antique warm sand-gold + pale sea-aqua mist sparkles
       sprites[key] = [
-        glowSprite(30, 'rgba(255,250,224,.88)', 'rgba(122,216,232,.34)', 'rgba(122,216,232,0)'),
-        glowSprite(38, 'rgba(248,254,255,.78)', 'rgba(228,196,118,.28)', 'rgba(228,196,118,0)')
+        glowSprite(30, rgba(p.goldHi, 0.82), rgba(p.jewel, 0.28), rgba(p.jewel, 0)),
+        glowSprite(38, rgba(p.jewel, 0.72), rgba(p.roseHi, 0.24), rgba(p.roseHi, 0))
       ];
     } else {
-      // Poseidon (dark): pelagic bioluminescent aqua & sea-gold glints
+      // Poseidon (dark): pelagic sea-aqua & antique sand-gold glints
       sprites[key] = [
-        glowSprite(36, 'rgba(232,254,255,.94)', 'rgba(84,196,236,.42)', 'rgba(32,120,176,0)'),
-        glowSprite(32, 'rgba(255,244,202,.90)', 'rgba(218,178,94,.36)', 'rgba(176,128,48,0)')
+        glowSprite(36, rgba(p.jewel, 0.88), rgba(p.jewel, 0.36), rgba(p.jewel, 0)),
+        glowSprite(32, rgba(p.goldHi, 0.86), rgba(p.rose, 0.28), rgba(p.rose, 0))
       ];
     }
     return sprites[key];
@@ -180,35 +219,35 @@
     const l = pickLayer();
     const sp = [rand(0.32, 0.58), rand(0.68, 1.08), rand(1.15, 1.65)][l];
     return {
-      l, sp: pick(getSprites('spring')),
+      l, sp: pick(activeSprites),
       x: init ? rand(0, width) : (Math.random() > 0.3 ? rand(0, width * 1.15) : width + rand(10, 40)),
       y: init ? rand(0, height) : (Math.random() > 0.3 ? -rand(16, 60) : rand(0, height * 0.55)),
       s: [rand(0.28, 0.45), rand(0.52, 0.78), rand(0.88, 1.18)][l],
       vx: -sp * rand(0.55, 1.05), vy: sp * rand(0.85, 1.35),
       rot: rand(0, 6.28), vrot: rand(-0.022, 0.022),
       tilt: rand(0, 6.28), vtilt: rand(0.025, 0.055),
-      a: [rand(0.32, 0.52), rand(0.56, 0.78), rand(0.72, 0.88)][l]
+      a: [rand(0.30, 0.48), rand(0.52, 0.72), rand(0.66, 0.82)][l]
     };
   }
 
   function mkAutumn(init) {
     const l = pickLayer();
     return {
-      l, sp: pick(getSprites('autumn')),
+      l, sp: pick(activeSprites),
       x: rand(-20, width + 20), y: init ? rand(0, height) : -rand(24, height * 0.25),
       s: [rand(0.32, 0.48), rand(0.56, 0.80), rand(0.88, 1.16)][l],
       vy: [rand(0.38, 0.65), rand(0.68, 1.05), rand(1.05, 1.52)][l],
       drift: rand(0.12, 0.34), sway: rand(0, 6.28),
       swayV: rand(0.014, 0.028), swayA: rand(0.55, 1.45) * (0.7 + l * 0.25),
       rot: rand(-0.6, 0.6), tilt: rand(0, 6.28), vtilt: rand(0.012, 0.028),
-      a: [rand(0.38, 0.58), rand(0.62, 0.82), rand(0.76, 0.92)][l]
+      a: [rand(0.34, 0.54), rand(0.58, 0.76), rand(0.70, 0.86)][l]
     };
   }
 
   function mkWinter(init) {
     const l = pickLayer();
     return {
-      l, sp: getSprites('winter')[l],
+      l, sp: activeSprites[l] || activeSprites[0],
       x: rand(0, width), y: init ? rand(0, height) : -rand(16, 60),
       sz: [rand(5, 9), rand(10, 16), rand(14, 24)][l],
       vy: [rand(0.30, 0.56), rand(0.62, 1.08), rand(0.95, 1.45)][l],
@@ -220,7 +259,7 @@
   function mkSummerLight(init) {
     const l = pickLayer();
     return {
-      l, sp: pick(getSprites('summer-light')),
+      l, sp: pick(activeSprites),
       x: rand(0, width), y: init ? rand(0, height) : height + rand(12, 50),
       sz: [rand(10, 18), rand(18, 28), rand(28, 42)][l],
       vx: rand(-0.18, 0.26), vy: -rand(0.14, 0.40) * (0.75 + l * 0.25),
@@ -232,7 +271,7 @@
   function mkFirefly() {
     const l = pickLayer();
     return {
-      l, sp: pick(getSprites('summer-dark')),
+      l, sp: pick(activeSprites),
       x: rand(0, width), y: rand(height * 0.12, height * 0.95),
       sz: [rand(12, 18), rand(18, 26), rand(26, 36)][l],
       ang: rand(0, 6.28), turn: rand(-0.022, 0.022),
@@ -243,6 +282,7 @@
   }
 
   function buildParticles(season, dark) {
+    activeSprites = getSprites(season, dark);
     const k = width < 768 ? 0.5 : 1;
     let n, fn;
     if (season === 'spring') { n = 26; fn = mkSpring; }
@@ -432,9 +472,7 @@
     const nextSeason = resolveSeason();
     const nextScheme = isDark() ? 'dark' : 'light';
     if (isReduced()) { stopEngine(); return; }
-    if (nextSeason !== sceneKey) applyScene(nextSeason, true);
-    else if (nextSeason === 'summer' && nextScheme !== schemeKey) applyScene('summer', true);
-    else schemeKey = nextScheme;
+    if (nextSeason !== sceneKey || nextScheme !== schemeKey) applyScene(nextSeason, true);
   }
 
   window.addEventListener('tachika:seasonchange', e => {

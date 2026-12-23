@@ -80,10 +80,12 @@
     caption.append(credit);
     figure.append(img, caption);
     const row = el('li');
-    row.className = 'story-card ' + (s.region === '国内' ? 'is-domestic' : 'is-intl') + (width < 420 ? ' is-compact-media' : '');
-    const num = el('span', String(i + 1).padStart(2, '0'), 'number');
+    const isDomestic = s.region === '国内';
+    row.className = 'story-card ' + (isDomestic ? 'is-domestic' : 'is-intl') + (width < 420 ? ' is-compact-media' : '');
+    const num = el('span', String(i + 1).padStart(2, '0'), 'number rank-seal');
     num.setAttribute('aria-hidden', 'true');
-    const body = el('div');
+    num.setAttribute('data-rank', String(i + 1));
+    const body = el('div', undefined, 'story-body');
     const meta = el('div', undefined, 'byline');
     const link = el('a', `${s.source} · 原文 ↗`);
     link.href = s.url;
@@ -96,7 +98,9 @@
     if (Number.isSafeInteger(s.rank) && s.rank > 0) meta.append(el('span', `来源榜单第 ${s.rank} 名`));
     if (Number.isSafeInteger(s.likes) && s.likes > 0) meta.append(el('span', `来源点赞 ${s.likes}`));
     if (Number.isSafeInteger(s.comments) && s.comments > 0) meta.append(el('span', `来源评论 ${s.comments}`));
-    body.append(el('span', s.region, 'region'), el('h3', s.title), figure, el('p', s.summary, 'summary'), meta);
+    const region = el('span', s.region, 'region ' + (isDomestic ? 'region--domestic' : 'region--intl'));
+    region.setAttribute('data-region', isDomestic ? 'domestic' : 'intl');
+    body.append(region, el('h3', s.title), figure, el('p', s.summary, 'summary'), meta);
     row.append(num, body);
     return row;
   }

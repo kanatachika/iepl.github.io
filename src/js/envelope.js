@@ -109,36 +109,59 @@
     );
   }
 
+  function readEnvelopePalette() {
+    const s = (document.documentElement.dataset.season || 'winter').toLowerCase();
+    const fallbacks = {
+      spring: { back0: '#233b39', back1: '#12201f', front0: '#2e4e4a', front1: '#1b312f', flap0: '#274440', flap1: '#162928', gold: '#c8c6b2', goldHi: '#ecebe0', lining: '#e7ebe3' },
+      summer: { back0: '#133752', back1: '#091d2e', front0: '#194666', front1: '#0e2b42', flap0: '#153d59', flap1: '#0b2337', gold: '#cbb484', goldHi: '#ece0c0', lining: '#ede6d8' },
+      autumn: { back0: '#4a1828', back1: '#240b14', front0: '#632236', front1: '#3b1320', flap0: '#541c2d', flap1: '#300f1a', gold: '#c9a693', goldHi: '#ebd6c8', lining: '#efe3dc' },
+      winter: { back0: '#192642', back1: '#0c1322', front0: '#223354', front1: '#121c31', flap0: '#1d2b49', flap1: '#10182b', gold: '#c5cbd8', goldHi: '#eaeef6', lining: '#e7ebf2' }
+    };
+    const p = { ...(fallbacks[s] || fallbacks.winter) };
+    try {
+      const cs = window.getComputedStyle(document.documentElement);
+      const read = name => (cs.getPropertyValue(name) || '').trim();
+      const g = read('--orn-gold');
+      const gh = read('--orn-gold-hi');
+      const ln = read('--parchment-lining') || read('--card-bg-solid');
+      if (g) p.gold = g;
+      if (gh) p.goldHi = gh;
+      if (ln && document.documentElement.dataset.scheme !== 'dark') p.lining = ln;
+    } catch {}
+    return p;
+  }
+
   function buildEnvelope() {
+    const p = readEnvelopePalette();
     const back = svgEl('svg', { class: 'env-part env-back', viewBox: '0 0 300 200', 'aria-hidden': 'true', focusable: 'false' },
-      svgEl('defs', null, makeGrad('tachika-env-back', [['0', '#5a1220'], ['1', '#2e070e']], '1', '1')),
-      svgEl('rect', { x: '1', y: '1', width: '298', height: '198', rx: '8', fill: 'url(#tachika-env-back)', stroke: '#c9a45a', 'stroke-width': '1.5' })
+      svgEl('defs', null, makeGrad('tachika-env-back', [['0', p.back0], ['1', p.back1]], '1', '1')),
+      svgEl('rect', { x: '1', y: '1', width: '298', height: '198', rx: '8', fill: 'url(#tachika-env-back)', stroke: p.gold, 'stroke-width': '1.5' })
     );
 
     const front = svgEl('svg', { class: 'env-part env-front', viewBox: '0 0 300 200', 'aria-hidden': 'true', focusable: 'false' },
-      svgEl('defs', null, makeGrad('tachika-env-front', [['0', '#8c2333'], ['1', '#54101d']], '0', '1')),
+      svgEl('defs', null, makeGrad('tachika-env-front', [['0', p.front0], ['1', p.front1]], '0', '1')),
       svgEl('path', {
         d: 'M1 2 L150 112 L299 2 V190 Q299 199 290 199 H10 Q1 199 1 190 Z',
-        fill: 'url(#tachika-env-front)', stroke: '#c9a45a', 'stroke-width': '1.5'
+        fill: 'url(#tachika-env-front)', stroke: p.gold, 'stroke-width': '1.5'
       }),
-      svgEl('g', { fill: 'none', stroke: '#e5cb8b', 'stroke-width': '1', 'stroke-linecap': 'round', opacity: '0.88' },
+      svgEl('g', { fill: 'none', stroke: p.goldHi, 'stroke-width': '1', 'stroke-linecap': 'round', opacity: '0.86' },
         svgEl('path', { d: 'M10 18 L150 121 L290 18' }),
         svgEl('path', { d: 'M14 187 H286' }),
-        svgEl('path', { d: 'M14 183 H286', opacity: '0.58' }),
+        svgEl('path', { d: 'M14 183 H286', opacity: '0.56' }),
         svgEl('path', { d: 'M116 174 c12 -12 56 -12 68 0 M128 180 c8 -5 36 -5 44 0' }),
         svgEl('path', { d: 'M14 187 c0 -10 8 -14 14 -10 c4 3 2 8 -2 8 M286 187 c0 -10 -8 -14 -14 -10 c-4 3 -2 8 2 8' })
       ),
-      svgEl('circle', { cx: '150', cy: '172', r: '2.6', fill: '#e5cb8b' })
+      svgEl('circle', { cx: '150', cy: '172', r: '2.6', fill: p.goldHi })
     );
 
     // Flap anchored flush at y=0 matching front pocket top edge (1,2)-(299,2)
     const flapOut = svgEl('svg', { class: 'flap-outside', viewBox: '0 0 300 124', focusable: 'false' },
-      svgEl('defs', null, makeGrad('tachika-env-flap', [['0', '#7a1d2d'], ['1', '#480d18']], '0', '1')),
+      svgEl('defs', null, makeGrad('tachika-env-flap', [['0', p.flap0], ['1', p.flap1]], '0', '1')),
       svgEl('path', {
         d: 'M1 1 H299 L158 117 Q150 123 142 117 Z',
-        fill: 'url(#tachika-env-flap)', stroke: '#c9a45a', 'stroke-width': '1.5'
+        fill: 'url(#tachika-env-flap)', stroke: p.gold, 'stroke-width': '1.5'
       }),
-      svgEl('g', { fill: 'none', stroke: '#e5cb8b', 'stroke-width': '1', 'stroke-linecap': 'round', opacity: '0.88' },
+      svgEl('g', { fill: 'none', stroke: p.goldHi, 'stroke-width': '1', 'stroke-linecap': 'round', opacity: '0.86' },
         svgEl('path', { d: 'M20 8 H280 L156 104 Q150 109 144 104 Z' }),
         svgEl('path', { d: 'M150 18 c-16 0 -28 9 -44 9 c-9 0 -14 -6 -8 -10 c4 -2 8 1 6 4 M150 18 c16 0 28 9 44 9 c9 0 14 -6 8 -10 c-4 -2 -8 1 -6 4' }),
         svgEl('path', { d: 'M150 26 c-6 8 -6 18 0 26 c6 -8 6 -18 0 -26 Z' })
@@ -148,12 +171,12 @@
     const flapIn = svgEl('svg', { class: 'flap-inside', viewBox: '0 0 300 124', focusable: 'false' },
       svgEl('defs', null,
         svgEl('pattern', { id: 'tachika-env-damask', width: '20', height: '20', patternUnits: 'userSpaceOnUse' },
-          svgEl('path', { d: 'M10 3 c3 3 3 11 0 14 c-3 -3 -3 -11 0 -14 Z', fill: '#c9a45a', opacity: '0.32' })
+          svgEl('path', { d: 'M10 3 c3 3 3 11 0 14 c-3 -3 -3 -11 0 -14 Z', fill: p.gold, opacity: '0.28' })
         )
       ),
       svgEl('path', {
         d: 'M1 1 H299 L158 117 Q150 123 142 117 Z',
-        fill: '#ead8b2', stroke: '#c9a45a', 'stroke-width': '1.5'
+        fill: p.lining, stroke: p.gold, 'stroke-width': '1.5'
       }),
       svgEl('path', {
         d: 'M1 1 H299 L158 117 Q150 123 142 117 Z',

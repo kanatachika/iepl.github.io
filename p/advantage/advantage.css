@@ -456,8 +456,8 @@ html[data-scheme="dark"] .advantage-page .advantage-card:hover {
 }
 
 html[data-scheme="light"] .advantage-page .advantage-badge--pinned {
-    color: #7c5814;
-    background: rgba(214, 170, 90, 0.18);
+    color: var(--gold-ink, var(--accent-color));
+    background: var(--accent-soft, rgba(180, 148, 96, 0.14));
 }
 
 /* 标题与文件名 */
@@ -719,7 +719,7 @@ html[data-scheme="dark"] .advantage-page .advantage-progress__track {
 .advantage-page .advantage-progress__fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent-color) 0%, #9f2d40 68%, var(--gold) 100%);
+    background: linear-gradient(90deg, var(--accent-color) 0%, var(--accent-color-darker, var(--accent-color)) 68%, var(--gold) 100%);
     box-shadow: 0 0 10px -2px var(--gold-rule);
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
