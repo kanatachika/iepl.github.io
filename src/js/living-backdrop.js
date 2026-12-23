@@ -1,9 +1,9 @@
 /*
  * Tachika Living Oil-Painting Backdrop Engine
- * Zero-dependency, CSP-safe ES2020 canvas engine aligned pixel-for-pixel to
+ * Dependency-free canvas engine aligned to
  * the active .season-bg wallpaper via background-size: cover projection.
  *
- * Effects (single HiDPI canvas, <=30fps, zero shadowBlur, pre-baked sprites):
+ * Effects (single HiDPI canvas, pre-baked sprites):
  *   1. Flowing Water (dual counter-drifting caustic web + perspective shimmers + lamp reflections)
  *   2. Breathing Lanterns / Braziers / Candlelight (multi-sine flicker + rising sparks)
  *   3. Rising Steam / Mist / Incense / Spray / Heat Plumes (multi-lobe offscreen wisp sprites)
@@ -11,20 +11,17 @@
  *   5. Zeus Distant Storm-Cloud Sheet Lightning (winter only, double-flicker + pool reflection)
  *
  * Accessibility & Perf:
- *   - DPR <= 1.5 mobile / <= 2 desktop
- *   - Throttled <= 30fps
- *   - Halved/lightened particles on mobile & Save-Data
- *   - Paused immediately on document.hidden
- *   - Single calm static frame on prefers-reduced-motion: reduce (no loop, no lightning)
- *   - Scheme-aware (light/dark) blending intensity so cards stay >= 4.5:1 readable
- *   - Internal canvas cross-fade between seasons (zero inline style attributes / CSS mutation)
+ *   - Cap the effects layer at 1.5 DPR and 24 fps; keep the wallpaper at native resolution
+ *   - Lower particle density on mobile
+ *   - Paused while hidden, scrolling or idle
+ *   - Switching to reduced motion stops playback and lightning
  */
 (() => {
   'use strict';
 
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   const STORAGE_KEY = 'TachikaSeason';
-  const FRAME_MS = 1000 / 30;
+  const FRAME_MS = 1000 / 24;
   const FADE_MS = 650;
   const SCHEME_LERP_MS = 380;
   const RESIZE_DEBOUNCE_MS = 150;
@@ -32,7 +29,7 @@
 
   const SEASON_WATER_PALETTE = {
     spring: {
-      caustic: 'rgba(186, 232, 224, 0.50)',
+      caustic: [192, 238, 228],
       shimmer: [224, 246, 242],
       reflect: [232, 244, 255],
       speed: 0.72,
@@ -42,7 +39,7 @@
       ice: false
     },
     summer: {
-      caustic: 'rgba(255, 244, 198, 0.62)',
+      caustic: [234, 252, 236],
       shimmer: [168, 234, 252],
       reflect: [255, 224, 146],
       speed: 1.18,
@@ -52,7 +49,7 @@
       ice: false
     },
     autumn: {
-      caustic: 'rgba(255, 206, 152, 0.52)',
+      caustic: [255, 212, 158],
       shimmer: [255, 196, 144],
       reflect: [255, 178, 118],
       speed: 0.62,
@@ -62,7 +59,7 @@
       ice: false
     },
     winter: {
-      caustic: 'rgba(188, 214, 255, 0.36)',
+      caustic: [194, 218, 255],
       shimmer: [204, 222, 252],
       reflect: [255, 184, 108],
       speed: 0.26,
@@ -131,6 +128,7 @@
   let frameCounter = 0;
 
   const isReduced = () => !!(reducedMql && reducedMql.matches);
+  const inactive = () => document.hidden || document.documentElement.classList.contains('ambient-paused');
   const isDarkScheme = () => document.documentElement.dataset.scheme === 'dark';
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const smoothstep = t => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); };
@@ -444,12 +442,7 @@
         frostMist: makeWispSprite([210, 226, 250], false),
         heatHaze: makeWispSprite([255, 196, 134], true)
       },
-      caustics: {
-        spring: makeCausticTile([192, 238, 228]),
-        summer: makeCausticTile([234, 252, 236]),
-        autumn: makeCausticTile([255, 212, 158]),
-        winter: makeCausticTile([194, 218, 255])
-      }
+      caustics: Object.create(null)
     };
   }
 
@@ -643,7 +636,7 @@
     isSaveData = detectSaveData();
     isMobile = vw <= 768 || !!(coarseMql && coarseMql.matches);
     const rawDpr = window.devicePixelRatio || 1;
-    dpr = Math.min(rawDpr, isMobile ? 1.5 : 2);
+    dpr = Math.min(rawDpr, 1.5);
     density = isSaveData ? 0.45 : isMobile ? 0.62 : 1.0;
 
     if (canvas) {
@@ -703,7 +696,7 @@
   }
 
   function updateLightning(scene, t) {
-    if (scene.season !== 'winter' || !scene.lightningZones.length || isReduced()) {
+    if (paused || scene.season !== 'winter' || !scene.lightningZones.length || isReduced()) {
       activeLightning = null;
       return 0;
     }
@@ -782,7 +775,6 @@
 
   function drawWaterZone(zone, scene, proj, t, alpha, darkFactor, lightningEnv) {
     const pal = SEASON_WATER_PALETTE[scene.season] || SEASON_WATER_PALETTE.spring;
-    const tile = sprites.caustics[scene.season] || sprites.caustics.spring;
     const cx = proj.x + zone.x * proj.w;
     const cy = proj.y + zone.y * proj.h;
     const rx = Math.max(18, zone.rx * proj.w);
@@ -793,6 +785,8 @@
     const y0 = cy - ry;
     const zw = rx * 2;
     const zh = ry * 2;
+    if (x0 > vw || y0 > vh || x0 + zw < 0 || y0 + zh < 0) return;
+    const tile = sprites.caustics[scene.season] ||= makeCausticTile(pal.caustic);
 
     // Fit region into half-res scratch buffer for silky feathered blending & speed
     const bScale = Math.min(0.5, waterBuf.width / Math.max(1, zw), waterBuf.height / Math.max(1, zh));
@@ -1272,7 +1266,7 @@
       renderNow(nowMs);
     } else {
       const delta = nowMs - lastFrameMs;
-      if (delta >= FRAME_MS) {
+      if (delta >= FRAME_MS - 1) {
         const dt = Math.min(0.1, delta / 1000);
         simTime += dt;
         lastFrameMs = nowMs;
@@ -1363,21 +1357,23 @@
       });
     }
 
-    document.addEventListener('visibilitychange', () => {
-      paused = !!document.hidden;
-      if (paused) stopLoop();
-      else {
-        lastFrameMs = 0;
-        startLoop();
-      }
-    });
+    function syncPlayback() {
+      paused = inactive();
+      if (paused) {
+        stopLoop();
+        // Avoid freezing on the bright frame of a lightning flash.
+        if (activeLightning && !document.hidden) renderNow(performance.now());
+      } else startLoop();
+    }
+    document.addEventListener('visibilitychange', syncPlayback);
+    window.addEventListener('tachika:motionchange', syncPlayback);
 
     window.addEventListener('resize', () => {
       if (resizeTimer) window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         resizeTimer = 0;
         resizeCanvas();
-        if (isReduced()) renderNow(performance.now());
+        if (paused || isReduced()) renderNow(performance.now());
       }, RESIZE_DEBOUNCE_MS);
     }, { passive: true });
 
@@ -1400,9 +1396,10 @@
     if (!sprites) sprites = buildSprites();
     currentSeason = resolveSeason();
     schemeBlend = schemeTarget = isDarkScheme() ? 1 : 0;
-    paused = !!document.hidden;
+    paused = inactive();
     bindEvents();
     renderNow(performance.now());
+    canvas.classList.add('is-ready');
     if (!paused && !isReduced()) startLoop();
   }
 
@@ -1418,7 +1415,7 @@
         density,
         isMobile,
         isSaveData,
-        fpsCap: 30,
+        fpsCap: Math.round(1000 / FRAME_MS),
         paused,
         reduced: isReduced(),
         running: !!rafId,
@@ -1440,7 +1437,7 @@
     },
     triggerLightning,
     pause: () => { paused = true; stopLoop(); },
-    resume: () => { paused = !!document.hidden; if (!paused) startLoop(); },
+    resume: () => { paused = inactive(); if (!paused) startLoop(); },
     renderFrame: () => renderNow(performance.now()),
     reloadAnchors: () => {
       for (const k of Object.keys(sceneCache)) delete sceneCache[k];

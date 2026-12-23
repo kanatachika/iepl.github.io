@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const dir = join(__dirname, '../p/daily-news');
 const script = readFileSync(join(dir, 'edition.js'), 'utf8');
-const html = readFileSync(join(dir, 'index.html'), 'utf8');
+const html = readFileSync(join(__dirname, '../src/templates/daily-news.html'), 'utf8');
 const key = 'daily-news:last-edition:v2';
 const legacyKey = 'daily-news:last-photo-edition:v1';
 const cached = {
@@ -19,16 +19,22 @@ const cached = {
     published: '2025-01-01T17:00:00Z', score: 10 - i}))
 };
 
-function reader(cache, fetch, seedLegacy = false) {
+function reader(cache, fetch, seedLegacy = false, textOnly = false, onImage = null) {
   const store = new Map();
   if (cache !== null) store.set(key, JSON.stringify(cache));
   if (seedLegacy) store.set(legacyKey, 'legacy-huge-base64');
   function element(tag) {
-    return {append(...children) { this.children = children; }, replaceChildren(...children) { this.children = children; },
+    const node = {tag, children: [], parent: null,
+      append(...children) { for (const c of children) if (c && typeof c === 'object') c.parent = this; this.children.push(...children); },
+      replaceChildren(...children) { for (const c of children) if (c && typeof c === 'object') c.parent = this; this.children = children; },
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; },
       setAttribute() {}, addEventListener(event, fn) { this[event] = fn; },
       ...(tag === 'img' && {decode: async () => {}, naturalWidth: 320, naturalHeight: 180})};
+    if (tag === 'img' && onImage) onImage(node);
+    return node;
   }
   const ui = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, element()]));
+  ui.sections.hasAttribute = name => name === 'data-text-only' && textOnly;
   let now = '2025-01-02T17:04:05Z';
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [now])); } }
   const document = {...element(), hidden: false, querySelector: selector => ui[selector.slice(1)], createElement: element, documentElement: {dataset: {}}};
@@ -76,6 +82,79 @@ test('visible page automatically loads a new edition; hidden tabs wait until ret
 
 test('page permits only same-origin connections', () => {
   assert.match(html, /connect-src 'self'\s*[;"]/);
+});
+
+test('snapshots without media keep the article text and links and omit images', async () => {
+  const page = reader(null, async () => ({ok: true, json: async () => cached}), false, true);
+  await new Promise(setImmediate);
+  const rows = page.ui.sections.children[1].children;
+  assert.equal(rows.length, 10);
+  const body = rows[0].children[1].children;
+  assert.equal(body.length, 4);
+  assert.equal(body[1].textContent, cached.stories[0].title);
+  assert.equal(body[2].textContent, cached.stories[0].summary);
+  assert.equal(body[3].children[0].href, cached.stories[0].url);
+});
+
+test('sized photos keep lazy/eager without decode and drop only their figure on error', async () => {
+  const images = [];
+  let decodeCalls = 0;
+  const page = reader(null, async () => ({ok: true, json: async () => cached}), false, false, node => {
+    images.push(node);
+    node.decode = async () => { decodeCalls++; throw Error('must not force decode'); };
+  });
+  await new Promise(setImmediate);
+  const rows = page.ui.sections.children[1].children;
+  assert.equal(rows.length, 10);
+  assert.match(page.ui.feedback.textContent, /已载入新版/);
+  assert.equal(decodeCalls, 0);
+  assert.equal(images[0].loading, 'eager');
+  assert.equal(images[2].loading, 'lazy');
+
+  // Late 404 after render removes only that figure and leaves the story text intact.
+  images[1].error();
+  images[2].error();
+  assert.equal(decodeCalls, 0);
+  for (const i of [1, 2]) {
+    const body = rows[i].children[1].children;
+    assert.equal(body.filter(c => c.tag === 'figure').length, 0);
+    assert.equal(body.length, 4);
+    assert.equal(body[1].textContent, cached.stories[i].title);
+    assert.equal(body[2].textContent, cached.stories[i].summary);
+    assert.equal(body[3].children[0].href, cached.stories[i].url);
+  }
+  assert.equal(rows[0].children[1].children.filter(c => c.tag === 'figure').length, 1);
+  assert.deepEqual(JSON.parse(page.store.get(key)), cached);
+});
+
+test('unsized photos dropping on decode failure or oversize keep all story text and cache rules', async () => {
+  const edition = {...cached, stories: cached.stories.map(s => {
+    const rest = {...s};
+    delete rest.image_width;
+    delete rest.image_height;
+    return rest;
+  })};
+  const images = [];
+  const page = reader(null, async () => ({ok: true, json: async () => edition}), false, false, node => {
+    const i = images.length;
+    images.push(node);
+    if (i === 2) node.decode = async () => { throw Error('404'); };
+    if (i === 3) { node.naturalWidth = 800; node.naturalHeight = 500; }
+  });
+  await new Promise(setImmediate);
+  assert.match(page.ui.feedback.textContent, /已载入新版/);
+  const rows = page.ui.sections.children[1].children;
+  assert.equal(rows.length, 10);
+  for (const i of [2, 3]) {
+    const body = rows[i].children[1].children;
+    assert.equal(body.filter(c => c.tag === 'figure').length, 0);
+    assert.equal(body.length, 4);
+    assert.equal(body[1].textContent, edition.stories[i].title);
+    assert.equal(body[2].textContent, edition.stories[i].summary);
+    assert.equal(body[3].children[0].href, edition.stories[i].url);
+  }
+  assert.equal(rows[0].children[1].children.filter(c => c.tag === 'figure').length, 1);
+  assert.deepEqual(JSON.parse(page.store.get(key)), edition);
 });
 
 test('one read per check with cache: no-cache; preserve complete edition and reject unsafe media paths', async () => {

@@ -1,43 +1,18 @@
 /*
- * Tachika First-Visit Renaissance Wax-Seal Envelope Intro
- * - Shown once per browser (localStorage 'TachikaEnvelopeSeen'); skipped if storage blocked
- * - ?intro=1 or ?envelope=1 replays it
+ * Tachika welcome letter: open from the sidebar, ?intro=1 or ?envelope=1.
  * - Zero inline styles, zero innerHTML, CSP-safe (strict style-src 'self' / script-src 'self')
  * - Flush SVG geometry: back/front 300x200, flap 300x124 aligned cleanly at y=0
- * - Keyboard accessible (role=dialog, focus trap, Esc/Enter/Space/Click close, reduced-motion skip)
+ * - Keyboard accessible (role=dialog, focus trap, Esc/Enter/Space/Click close)
  */
 (() => {
   'use strict';
 
-  const KEY = 'TachikaEnvelopeSeen';
   const AUTO_CLOSE_MS = 9000;
   const SEAL_BREAK_MS = 420;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const replay = /[?&](?:intro|envelope)=1(?:&|$)/.test(window.location.search);
   const reducedMql = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const isReduced = () => !!(reducedMql && reducedMql.matches);
-
-  let store = null;
-  try {
-    store = window.localStorage;
-    store.setItem('__tachika_probe', '1');
-    store.removeItem('__tachika_probe');
-  } catch {
-    store = null;
-  }
-
-  if (!replay) {
-    if (!store) return;
-    try {
-      if (store.getItem(KEY)) return;
-      if (isReduced()) {
-        store.setItem(KEY, String(Date.now()));
-        return;
-      }
-    } catch {
-      return;
-    }
-  }
 
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -299,16 +274,20 @@
   }
 
   function start() {
+    if (root) return;
+    closed = false;
     try {
-      if (store) {
-        try { store.setItem(KEY, String(Date.now())); } catch {}
-      }
       open();
     } catch {
       try { remove(); } catch {}
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  const link = document.getElementById('open-envelope');
+  link?.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    start();
+  });
+  if (replay) start();
 })();

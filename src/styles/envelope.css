@@ -1,5 +1,5 @@
 /* ==========================================================================
-   tachika V3 — Wax-Seal Envelope & Folded Letter Intro (Couture Tokens)
+   Wax-seal envelope and folded welcome letter
    - Flush flap hinge locked: top:1px, height:62%, transform-origin:50% 0%,
      .flap-inside rotateY(180deg).
    - Zero hardcoded brass hexes; reads live realm tokens + patterns.css masks.

@@ -39,17 +39,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--metal-line) transparent; }
    Seasonal Backdrop + Living Backdrop Stack
    ========================================================================== */
 .season-backdrop { position: fixed; inset: 0; z-index: -4; pointer-events: none; overflow: hidden; background: var(--body-background); }
-.season-bg { position: absolute; inset: 0; z-index: 0; background-image: url("../season/spring-desktop.webp"); background-size: cover; background-position: center center; background-repeat: no-repeat; }
-html[data-season="spring"] .season-bg { background-image: url("../season/spring-desktop.webp"); }
-html[data-season="summer"] .season-bg { background-image: url("../season/summer-desktop.webp"); }
-html[data-season="autumn"] .season-bg { background-image: url("../season/autumn-desktop.webp"); }
-html[data-season="winter"] .season-bg { background-image: url("../season/winter-desktop.webp"); }
-@media (max-width: 768px) {
-    .season-bg, html[data-season="spring"] .season-bg { background-image: url("../season/spring-mobile.webp"); }
-    html[data-season="summer"] .season-bg { background-image: url("../season/summer-mobile.webp"); }
-    html[data-season="autumn"] .season-bg { background-image: url("../season/autumn-mobile.webp"); }
-    html[data-season="winter"] .season-bg { background-image: url("../season/winter-mobile.webp"); }
-}
 #living-backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -3; }
 .season-backdrop > #living-backdrop { z-index: 1; }
 .season-veil {
@@ -134,6 +123,8 @@ html[data-season="winter"] .season-bg { background-image: url("../season/winter-
     background: conic-gradient(from var(--ren-angle, 118deg), var(--orn-gold-lo), var(--orn-gold-hi) 20%, var(--orn-rose) 42%, var(--orn-gold-hi) 64%, var(--orn-gold-lo));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+}
+.news-refresh-btn:is(:hover, :focus-visible, :disabled)::before {
     animation: ren-gold-flow 7.5s linear infinite;
 }
 .news-refresh-btn:hover:not(:disabled) { color: var(--crown-fg); transform: translateY(-2px); }
@@ -248,11 +239,15 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 
 /* Story cards */
 .story-card {
+    font-family: var(--font-live);
     display: flex; flex-direction: column; padding: 24px;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)) translateZ(0);
-    transition: transform 0.28s var(--spring-ease), box-shadow 0.24s ease, border-color 0.24s ease;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+    transition: transform 0.28s var(--spring-ease), box-shadow 0.24s ease, border-color 0.24s ease, translate 0.28s var(--spring-ease);
 }
-.story-card:hover { --ty: -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold); }
+.story-card:hover {
+    translate: 0 -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold);
+    transition: translate 0.28s var(--spring-ease), box-shadow 0.24s ease, border-color 0.24s ease;
+}
 
 /* Sculpted heraldic wax-seal rank medallion (.number / .rank-seal) */
 .story-card .number,
@@ -291,7 +286,7 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 .story-card figcaption a { color: var(--card-text-color-tertiary); }
 .story-card figcaption a:hover { color: var(--accent-color); }
 
-/* FIX: compact fit-content muted enamel region medallion (kills 100% stretched 国际 bug!) */
+/* Keep the region badge at its text width. */
 .story-card .region {
     display: inline-flex; align-items: center; width: fit-content; max-width: 100%;
     align-self: flex-start; justify-self: start;
@@ -303,7 +298,7 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 .story-card.is-domestic .region, .story-card .region--domestic { background: var(--region-domestic-bg); color: var(--region-domestic-fg); }
 .story-card.is-intl .region, .story-card .region--intl { background: var(--region-intl-bg); color: var(--region-intl-fg); }
 
-.story-card h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; color: var(--card-text-color-main); text-shadow: var(--ink-bleed-title); }
+.story-card h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; color: var(--card-text-color-main); text-shadow: var(--ink-bleed-title); }
 .story-card .summary { margin: 0 0 16px; font-size: 16px; line-height: 1.76; color: var(--card-text-color-secondary); }
 .story-card .byline { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--card-separator-color); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-style: italic; color: var(--card-text-color-tertiary); }
 .story-card .byline a { font-weight: 600; color: var(--accent-color); }
@@ -342,24 +337,24 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 /* Touch FX & cursor */
 .is-tap-flash { animation: ren-tap-flash 0.38s var(--spring-ease); }
 @keyframes ren-tap-flash { 0% { transform: scale(0.955); box-shadow: 0 0 0 0 var(--tap-flash-color), 0 0 18px 2px var(--orn-gold-hi); } 45% { transform: scale(1.025); box-shadow: 0 0 0 6px transparent; } 100% { transform: scale(1); } }
-.ren-has-ripple { position: relative; }
-.ren-has-ripple:not(.ren-crown):not(.ren-crest) { overflow: hidden; }
-.ren-ripple { position: absolute; border-radius: 50%; pointer-events: none; border: 1.5px solid var(--orn-gold-hi); box-shadow: 0 0 0 3px var(--accent-soft), inset 0 0 12px rgba(242, 232, 208, 0.45); background: radial-gradient(circle, rgba(242, 232, 208, 0.48) 0%, var(--accent-soft) 55%, transparent 76%); transform: translate(-50%, -50%) scale(0); animation: ren-ripple-kf 0.54s var(--spring-ease) forwards; z-index: 6; }
-@keyframes ren-ripple-kf { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
 .ren-stardust { position: fixed; top: 0; left: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; pointer-events: none; z-index: 2147483240; background: var(--orn-gold-hi); clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%); will-change: transform, opacity; opacity: 0; }
 .ren-petal-burst { position: fixed; top: 0; left: 0; width: 14px; height: 18px; margin: -9px 0 0 -7px; pointer-events: none; z-index: 2147483250; color: var(--orn-rose); fill: currentColor; will-change: transform, opacity; opacity: 0; }
 span.ren-petal-burst { width: 10px; height: 13px; margin: -6.5px 0 0 -5px; border-radius: 78% 0 78% 78%; background: linear-gradient(135deg, var(--orn-rose-hi), var(--orn-rose)); }
 .ren-petal-burst.is-bursting { animation: ren-petal-kf var(--pdur, 780ms) var(--spring-ease) forwards; }
 @keyframes ren-petal-kf { 0% { opacity: 0.96; transform: translate3d(var(--px0, 0px), var(--py0, 0px), 0) rotate(0deg) scale(0.7); } 65% { opacity: 0.85; } 100% { opacity: 0; transform: translate3d(var(--px1, 24px), var(--py1, 36px), 0) rotate(var(--prot, 160deg)) scale(1.05); } }
 
+/* Leave room for the rank seal when a photo is unavailable. Keep the text full width. */
+:is(#sections[data-text-only] .story-body, #sections .story-body:not(:has(figure))) { display: flex; align-items: stretch; }
+:is(#sections[data-text-only] .story-body, #sections .story-body:not(:has(figure))) .region { margin: 18px 0 24px 66px; }
+
 @media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
     html.has-ren-cursor, html.has-ren-cursor a, html.has-ren-cursor button, html.has-ren-cursor [role="button"],
     html.ren-cursor-active, html.ren-cursor-active a, html.ren-cursor-active button { cursor: none !important; }
     .ren-cursor, .ren-cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483200; will-change: transform, opacity; }
     .ren-cursor.is-hidden, .ren-cursor-dot.is-hidden { opacity: 0 !important; }
-    .ren-cursor { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid var(--orn-gold); transition: width 0.2s var(--spring-ease), height 0.2s var(--spring-ease), margin 0.2s var(--spring-ease), background-color 0.2s ease, opacity 0.2s ease; }
-    .ren-cursor.is-hover { width: 42px; height: 42px; margin: -21px 0 0 -21px; background: var(--accent-soft); }
-    .ren-cursor.is-pressed, .ren-cursor.is-down { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+    .ren-cursor { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid var(--orn-gold); transition: transform 0.18s var(--spring-ease), opacity 0.2s ease; }
+    .ren-cursor.is-hover { transform: scale(1.5); background: var(--accent-soft); }
+    .ren-cursor.is-pressed, .ren-cursor.is-down { transform: scale(.8); }
     .ren-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--orn-gold-hi); border: 1px solid var(--orn-rose-core); }
 }
 
@@ -377,13 +372,19 @@ span.ren-petal-burst { width: 10px; height: 13px; margin: -6.5px 0 0 -5px; borde
     .news-filters { width: 100%; justify-content: space-between; gap: 10px 14px; padding: 6px 10px; }
     .news-filter-btn { flex: 1 1 auto; font-size: 13px; padding: 0 10px; }
     .reader ol { grid-template-columns: 1fr; gap: 16px; }
-    .story-card, .colophon-card { background-color: var(--card-background-solid); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 18px; }
+    /* Match the mobile sidebar and avoid blurring the page behind the incoming header. */
+    .news-topbar, .masthead-card, .story-card, .colophon-card {
+        background-color: var(--card-background-solid);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .story-card, .colophon-card { padding: 18px; }
     .story-card .number, .story-card .rank-seal { top: 26px; left: 26px; width: 38px; height: 38px; font-size: 15px; }
     #site-backtop.news-backtop { right: 16px; bottom: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .season-backdrop::after, .story-card, .news-pill-btn, .news-filter-btn, #site-backtop.news-backtop, .is-tap-flash { animation: none !important; transition: none !important; transform: none !important; }
+    .season-backdrop::after, .story-card, .news-pill-btn, .news-filter-btn, #site-backtop.news-backtop, .is-tap-flash { animation: none !important; transition: none !important; transform: none !important; translate: none !important; }
     .news-refresh-btn::before, .news-refresh-btn.ren-crown::before { animation: none !important; }
     .ren-ripple, .ren-petal-burst, .ren-cursor, .ren-cursor-dot, .ren-stardust { display: none !important; }
 }

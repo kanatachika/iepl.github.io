@@ -16,12 +16,12 @@
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:site_name" content="tachika">
   <meta property="og:type" content="{{og_type}}">{{extra_meta}}
-  <script src="{{js_theme_init}}"></script>
   <link rel="stylesheet" href="{{css_href}}">
+  <script src="{{js_theme_init}}"></script>
 </head>
 <body class="{{body_class}}">
   <div id="season-backdrop" class="season-backdrop" aria-hidden="true">
-    <div class="season-bg"></div>
+    <div class="season-bg is-shown"></div>
     <canvas id="living-backdrop" class="living-backdrop" aria-hidden="true"></canvas>
     <div class="season-veil"></div>
   </div>
@@ -48,7 +48,7 @@
         </div>
       </header>
 
-      <ol class="menu-social" aria-label="社交链接">
+      <ol class="menu-social" aria-label="社交链接与欢迎信">
         <li>
           <a class="ren-crest" href="https://space.bilibili.com/227479506?spm_id_from=333.1007.0.0" target="_blank" title="Bilibili" rel="me noopener noreferrer" aria-label="Bilibili">
             <svg width="20" height="20" aria-hidden="true"><use href="#icon-bilibili"/></svg>
@@ -57,6 +57,14 @@
         <li>
           <a class="ren-crest" href="https://github.com/kanatachika" target="_blank" title="GitHub" rel="me noopener noreferrer" aria-label="GitHub">
             <svg width="20" height="20" aria-hidden="true"><use href="#icon-github"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="ren-crest" id="open-envelope" href="?intro=1" title="打开欢迎信" aria-label="打开欢迎信" aria-haspopup="dialog">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="m3 6 9 7 9-7M3 18l6-6m12 6-6-6"/>
+            </svg>
           </a>
         </li>
       </ol>
@@ -115,14 +123,12 @@
     <svg class="site-backtop__arrow" width="18" height="18" aria-hidden="true"><use href="#icon-arrow-up"/></svg>
   </button>
 
-  <script src="{{js_season_anchors}}" defer></script>
-  <script src="{{js_living_backdrop}}" defer></script>
   <script src="{{js_season}}" defer></script>
-  <script src="{{js_sakura}}" defer></script>
+  <script src="{{js_main}}" defer></script>
+  {{extra_scripts}}
   <script src="{{js_fx}}" defer></script>
   <script src="{{js_envelope}}" defer></script>
-  <script src="{{js_main}}" defer></script>
-  <script src="{{base}}live2d/loader.js" data-live2d-base="{{base}}live2d/" defer></script>
-  {{extra_scripts}}
+  <script src="{{js_ambient}}" defer data-anchors="{{js_season_anchors}}" data-backdrop="{{js_living_backdrop}}"
+          data-particles="{{js_sakura}}" data-widget="{{base}}live2d/loader.js"{{vercount}}></script>
 </body>
 </html>

@@ -246,6 +246,9 @@
     mask-composite: exclude;
     pointer-events: none;
     z-index: 1;
+}
+
+:is(.ren-crown, .menu > li.current > a, .oracle-scroll__cta, .guestbook-submit):is(:hover, :focus-visible)::before {
     animation: ren-gold-flow 7.5s linear infinite;
 }
 
@@ -337,22 +340,6 @@
     100% { transform: scale(1); }
 }
 
-.ren-has-ripple { position: relative; }
-.ren-has-ripple:not(.ren-crown):not(.ren-crest) { overflow: hidden; }
-
-.ren-ripple {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    border: 1.5px solid var(--orn-gold-hi);
-    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 0 12px rgba(242, 232, 208, 0.45);
-    background: radial-gradient(circle, rgba(242, 232, 208, 0.48) 0%, var(--accent-soft) 55%, transparent 76%);
-    transform: translate(-50%, -50%) scale(0);
-    animation: ren-ripple-kf 0.54s var(--spring-ease) forwards;
-    z-index: 6;
-}
-@keyframes ren-ripple-kf { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
-
 .ren-petal-burst {
     position: fixed; top: 0; left: 0; width: 14px; height: 18px; margin: -9px 0 0 -7px;
     pointer-events: none; z-index: 2147483250; color: var(--orn-rose); fill: currentColor;
@@ -378,13 +365,13 @@ span.ren-petal-burst {
 }
 
 /* 3D micro-tilt on desktop cards */
-.article-list > article, .oracle-scroll, .work-item, .adv-card {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)) translateZ(0);
-    transition: transform 0.3s var(--spring-ease), box-shadow 0.28s ease, border-color 0.28s ease;
-    will-change: transform;
+.article-list > article, .oracle-scroll, .work-item {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+    transition: transform 0.3s var(--spring-ease), box-shadow 0.28s ease, border-color 0.28s ease, translate 0.3s var(--spring-ease);
 }
-.article-list > article:hover, .oracle-scroll:hover, .work-item:hover, .adv-card:hover {
-    --ty: -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold);
+.article-list > article:hover, .oracle-scroll:hover, .work-item:hover {
+    translate: 0 -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold);
+    transition: translate 0.3s var(--spring-ease), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .reveal-pending { opacity: 0.01; transform: translateY(10px); }
@@ -402,11 +389,11 @@ span.ren-petal-burst {
         width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
         border: 1.5px solid var(--orn-gold);
         box-shadow: 0 0 10px -2px var(--metal-line), inset 0 0 0 1px rgba(245, 240, 230, 0.2);
-        transition: width 0.2s var(--spring-ease), height 0.2s var(--spring-ease), margin 0.2s var(--spring-ease), border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+        transition: transform 0.18s var(--spring-ease), opacity 0.2s ease;
     }
     .ren-cursor::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed var(--gold-faint); }
-    .ren-cursor.is-hover { width: 42px; height: 42px; margin: -21px 0 0 -21px; border-color: var(--orn-gold-hi); background-color: var(--accent-soft); }
-    .ren-cursor.is-pressed, .ren-cursor.is-down { width: 22px; height: 22px; margin: -11px 0 0 -11px; background-color: var(--accent-soft); }
+    .ren-cursor.is-hover { transform: scale(1.5); border-color: var(--orn-gold-hi); background-color: var(--accent-soft); }
+    .ren-cursor.is-pressed, .ren-cursor.is-down { transform: scale(.8); background-color: var(--accent-soft); }
     .ren-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--orn-gold-hi); border: 1px solid var(--orn-rose-core); }
 }
 @media (pointer: coarse), (hover: none) { .ren-cursor, .ren-cursor-dot { display: none !important; } }
@@ -462,7 +449,7 @@ span.ren-petal-burst {
 }
 
 .oracle-scroll__body { margin-top: 14px; display: grid; gap: 11px; }
-.oracle-scroll__body[hidden], [data-news-preview][hidden] { display: none !important; }
+.oracle-scroll__body, .oracle-scroll__date { font-family: var(--font-live); }
 
 /* Crystal-recessed engraved lead plaque with 4-corner rosette rivets */
 .oracle-scroll__lead {
@@ -476,7 +463,7 @@ span.ren-petal-burst {
     border: 1px solid var(--metal-line);
     box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.14), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--gold-faint);
     color: var(--card-text-color-main);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: box-shadow 0.16s steps(7);
 }
 
 .oracle-scroll__lead::after {
@@ -530,7 +517,7 @@ span.ren-petal-burst {
 }
 
 .oracle-scroll__lead-title, .daily-news-hero__lead-title {
-    font-family: var(--font-display);
+    font-family: var(--font-live);
     font-size: 1.88rem;
     font-weight: 700;
     line-height: 1.38;
@@ -554,7 +541,7 @@ span.ren-petal-burst {
     color: var(--card-text-color-secondary);
     font-size: 1.45rem;
     line-height: 1.5;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    transition: background-color 0.13s steps(6);
 }
 
 .oracle-scroll__list li a:hover, .daily-news-hero__headlines li a:hover {
@@ -981,12 +968,17 @@ span.ren-petal-burst {
 .guestbook-page .guestbook-kicker { margin: 0 0 6px; color: var(--accent-color); font-family: var(--font-caps); font-size: 1.24rem; font-weight: 700; letter-spacing: 0.16em; }
 .guestbook-page .guestbook-paper-heading h3, .guestbook-page .guestbook-afterword h3 { margin: 0 0 10px; font-style: normal; font-size: 2.2rem; line-height: 1.35; }
 .guestbook-page .guestbook-rule { margin: 0; color: var(--card-text-color-secondary); }
+/* Rotate only the lettering. Keep the round gradient and shadow axis-aligned. */
+.seal-lettering {
+    display: flex; flex-direction: column; align-items: center; gap: inherit;
+    transform: rotate(-8deg);
+}
 .guestbook-page .guestbook-postmark {
     position: absolute; top: 24px; right: 24px; width: 88px; height: 88px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: var(--wax-bg); border: 1.5px solid var(--wax-border); border-radius: 50%;
     color: var(--wax-fg); font-family: var(--font-caps); line-height: 1.2; text-align: center;
-    transform: rotate(-8deg); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45);
 }
 .guestbook-page .guestbook-postmark span, .guestbook-page .guestbook-postmark small { font-size: 0.94rem; letter-spacing: 0.08em; }
 .guestbook-page .guestbook-postmark strong { font-family: var(--font-display); font-size: 2rem; }
@@ -1045,7 +1037,7 @@ html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal { color: #ff
     .article-list > article, .oracle-scroll, .work-item, .article-list > article .article-image img,
     .work-cover, .work-play-icon, .ren-btn, .ren-crown, .ren-crest, .oracle-scroll__cta,
     .works-more a, .reveal-pending, .reveal-pending.is-revealed, .orn-draw, .is-tap-flash {
-        transition: none !important; animation: none !important; transform: none !important;
+        transition: none !important; animation: none !important; transform: none !important; translate: none !important;
     }
     .ren-crown::before, .menu > li.current > a::before, .oracle-scroll__cta::before, .guestbook-submit::before { animation: none !important; }
     .ren-ripple, .ren-petal-burst, .ren-cursor, .ren-cursor-dot, .ren-stardust { display: none !important; }
