@@ -1,8 +1,8 @@
 /*
- * Tachika Renaissance V2 FX & "音韵" Procedural Web Audio Engine
- * - 0ms non-blocking touch & mouse feedback (NO preventDefault(), passive listeners)
+ * Tachika interaction effects, ambient animation activity and procedural audio.
+ * - Passive touch and mouse listeners
  * - Instant .is-tap-flash + gold-rose .ren-ripple + subtle touch vibrate(10)
- * - Pooled stardust sparks (16) + SVG rose petals (12) = 28 max nodes (zero GC churn)
+ * - Pooled stardust sparks (16) + SVG rose petals (12)
  * - .ren-crown hover/tap petal shedding (2-4 petals off rim)
  * - Pointer-fine desktop only: astrolabe cursor, magnetic pull (<=3.5px), ±3.5° 3D tilt
  * - Zero-byte Web Audio harp/lyre & wax-seal synth (default muted)
@@ -12,13 +12,14 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const BTN_SEL = '.ren-btn,.ren-crown,.ren-crest,.menu a,#season-toggle,#scheme-toggle,#sound-toggle,.news-pill-btn,.news-filter-btn,.letter-enter,.page-link,.tagCloud-tags a,.article-category a,.waifu-badge';
-  const TAP_SEL = `${BTN_SEL},.article-list > article,.oracle-scroll,.work-item,.adv-card,.story-card`;
-  const TILT_SEL = '.article-list > article,.oracle-scroll,.work-item,.adv-card,.story-card';
-  const ORN_SEL = '.article-list > article,.oracle-scroll,.work-item,.adv-card,.ornament-divider,.letter-fleuron,.section-title';
+  const TILT_SEL = '.article-list > article,.oracle-scroll,.work-item,.story-card';
+  const TAP_SEL = `${BTN_SEL},${TILT_SEL}`;
+  const ORN_SEL = '.article-list > article,.oracle-scroll,.work-item,.ornament-divider,.letter-fleuron,.section-title';
   const INTERACTIVE_SEL = 'a,button,[role="button"],input,textarea,select';
   const SPARK_MAX = 16;
   const PETAL_MAX = 12;
   const TAP_MS = 420;
+  const IDLE_MS = 5000;
   const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66];
 
   const root = document.documentElement;
@@ -30,6 +31,44 @@
   const desktopFx = () => isFine() && !isReduced();
   const isSoundOn = () => root.dataset.sound === 'on';
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+  // Freeze the last frame while reading or scrolling. Use a single deadline rather
+  // than scheduling another timer or writing a DOM attribute on every pointer move.
+  let idleTimer = 0, scrollTimer = 0, lastActivity = 0;
+  function setPaused(paused, scrolling = false) {
+    if (root.classList.contains('ambient-paused') === paused &&
+        root.classList.contains('ambient-scrolling') === scrolling) return;
+    root.classList.toggle('ambient-paused', paused);
+    root.classList.toggle('ambient-scrolling', scrolling);
+    window.dispatchEvent(new Event('tachika:motionchange'));
+  }
+
+  function checkIdle() {
+    const left = IDLE_MS - (performance.now() - lastActivity);
+    idleTimer = left > 0 ? window.setTimeout(checkIdle, left) : 0;
+    if (!idleTimer) setPaused(true);
+  }
+
+  function wake() {
+    if (document.hidden) return;
+    lastActivity = performance.now();
+    if (idleTimer || scrollTimer) return;
+    setPaused(false);
+    idleTimer = window.setTimeout(checkIdle, IDLE_MS);
+  }
+
+  function onScroll() {
+    if (!scrollTimer) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+      setPaused(true, true);
+    }
+    window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      scrollTimer = 0;
+      wake();
+    }, 180);
+  }
 
   /* ---------------- Zero-byte Web Audio ("音韵") ---------------- */
 
@@ -313,15 +352,31 @@
   /* ---------------- Custom Astrolabe Cursor (Desktop Fine Only) ---------------- */
 
   let curRing = null, curDot = null, curRaf = 0;
-  let tx = -100, ty = -100, rx = -100, ry = -100, curReady = false;
+  let rx = 0, ry = 0, curReady = false, cursorTime = 0;
+  let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0;
 
-  function tickCursor() {
+  // Smooth the ring and card together, without restarting a CSS transition per pointer event.
+  function tickCursor(now) {
     curRaf = 0;
-    if (!curRing || !desktopFx()) return;
-    const dx = tx - rx, dy = ty - ry;
-    rx += dx * 0.22; ry += dy * 0.22;
-    curRing.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) curRaf = window.requestAnimationFrame(tickCursor);
+    if (!curReady || !desktopFx()) return;
+    if (now - cursorTime < 1000 / 60 - 1) {
+      curRaf = window.requestAnimationFrame(tickCursor);
+      return;
+    }
+    const amount = 1 - Math.exp(-Math.min(32, now - cursorTime) / 52);
+    cursorTime = now;
+    const dx = ptrX - rx, dy = ptrY - ry;
+    rx += dx * amount; ry += dy * amount;
+    curRing.style.translate = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+    let moving = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2;
+    if (activeCard) {
+      tiltX += (targetX - tiltX) * amount;
+      tiltY += (targetY - tiltY) * amount;
+      activeCard.style.setProperty('--rx', `${tiltX.toFixed(2)}deg`);
+      activeCard.style.setProperty('--ry', `${tiltY.toFixed(2)}deg`);
+      moving ||= Math.abs(targetX - tiltX) > 0.01 || Math.abs(targetY - tiltY) > 0.01;
+    }
+    if (moving) curRaf = window.requestAnimationFrame(tickCursor);
   }
 
   function syncCursorState() {
@@ -358,10 +413,9 @@
 
   function resetCard(el) {
     if (!el) return;
+    tiltX = tiltY = targetX = targetY = 0;
     el.style.removeProperty('--rx');
     el.style.removeProperty('--ry');
-    el.style.removeProperty('--mx');
-    el.style.removeProperty('--my');
   }
 
   function flushPointer() {
@@ -370,9 +424,16 @@
     const t = ptrTarget;
     if (!t || !t.closest) return;
 
+    // Read both rectangles before changing the cursor, button or card styles.
+    const nextBtn = t.closest(BTN_SEL);
+    const nextCard = t.closest(TILT_SEL);
+    const btnRect = nextBtn?.getBoundingClientRect();
+    const cardRect = nextCard?.getBoundingClientRect();
     if (curDot && curRing) {
-      if (!curReady) { rx = tx = ptrX; ry = ty = ptrY; curReady = true; }
-      tx = ptrX; ty = ptrY;
+      if (!curReady) {
+        rx = ptrX; ry = ptrY; curReady = true;
+        curRing.style.translate = `${rx}px ${ry}px`;
+      }
       curDot.style.transform = `translate3d(${ptrX.toFixed(1)}px,${ptrY.toFixed(1)}px,0)`;
       curDot.classList.remove('is-hidden');
       curRing.classList.remove('is-hidden');
@@ -380,11 +441,10 @@
       if (!curRaf) curRaf = window.requestAnimationFrame(tickCursor);
     }
 
-    const nextBtn = t.closest(BTN_SEL);
     if (activeBtn && activeBtn !== nextBtn) resetBtn(activeBtn);
     activeBtn = nextBtn;
     if (activeBtn) {
-      const r = activeBtn.getBoundingClientRect();
+      const r = btnRect;
       if (r.width > 0 && r.height > 0) {
         const px = clamp((ptrX - r.left) / r.width, 0, 1);
         const py = clamp((ptrY - r.top) / r.height, 0, 1);
@@ -394,44 +454,36 @@
       }
     }
 
-    const nextCard = t.closest(TILT_SEL);
     if (activeCard && activeCard !== nextCard) resetCard(activeCard);
     activeCard = nextCard;
     if (activeCard) {
-      const r = activeCard.getBoundingClientRect();
+      const r = cardRect;
       if (r.width > 0 && r.height > 0) {
         const px = clamp((ptrX - r.left) / r.width, 0, 1);
         const py = clamp((ptrY - r.top) / r.height, 0, 1);
-        activeCard.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-        activeCard.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-        activeCard.style.setProperty('--rx', `${(-(py - 0.5) * 7).toFixed(2)}deg`);
-        activeCard.style.setProperty('--ry', `${((px - 0.5) * 7).toFixed(2)}deg`);
+        targetX = -(py - 0.5) * 7;
+        targetY = (px - 0.5) * 7;
       }
     }
   }
 
   function spawnRipple(target, x, y) {
-    if (isReduced()) return;
     const r = target.getBoundingClientRect();
     if (r.width < 12 || r.height < 12) return;
-    const size = Math.max(r.width, r.height) * 1.45;
+    const size = Math.round(Math.max(r.width, r.height) * 1.45);
     const span = document.createElement('span');
     span.className = 'ren-ripple';
     span.setAttribute('aria-hidden', 'true');
-    span.style.width = `${size.toFixed(0)}px`;
-    span.style.height = `${size.toFixed(0)}px`;
-    span.style.left = `${(x - r.left - size / 2).toFixed(1)}px`;
-    span.style.top = `${(y - r.top - size / 2).toFixed(1)}px`;
-    target.classList.add('ren-has-ripple');
-    target.appendChild(span);
-    let gone = false;
-    const kill = () => {
-      if (gone) return;
-      gone = true;
-      if (span.parentNode) span.parentNode.removeChild(span);
-    };
-    span.addEventListener('animationend', kill, { once: true });
-    window.setTimeout(kill, 650);
+    // Stay in viewport coordinates while the button scales or its parent tilts.
+    // CSS centers the circle once, at the pointerdown position.
+    span.style.width = span.style.height = `${size}px`;
+    span.style.left = `${x}px`;
+    span.style.top = `${y}px`;
+    document.body.appendChild(span);
+    const remove = () => span.remove();
+    span.addEventListener('animationend', remove, { once: true });
+    span.addEventListener('animationcancel', remove, { once: true });
+    window.setTimeout(remove, 650);
   }
 
   /* ---------------- Ornament Draw-In ---------------- */
@@ -451,9 +503,10 @@
     for (const el of els) io.observe(el);
   }
 
-  /* ---------------- Events (0ms Non-Blocking Touch + Desktop) ---------------- */
+  /* ---------------- Touch, pointer and page lifecycle ---------------- */
 
   function onPointerMove(e) {
+    wake();
     if (!desktopFx() || e.pointerType === 'touch') return;
     ptrX = e.clientX; ptrY = e.clientY; ptrTarget = e.target;
     if (!ptrRaf) ptrRaf = window.requestAnimationFrame(flushPointer);
@@ -474,6 +527,7 @@
   }
 
   function onPointerDown(e) {
+    wake();
     const isTouch = e.pointerType === 'touch';
     if (!isTouch && e.button !== 0) return;
     const target = e.target && e.target.closest ? e.target.closest(TAP_SEL) : null;
@@ -505,6 +559,9 @@
   }
 
   function onLeave() {
+    curReady = false;
+    if (curRaf) { window.cancelAnimationFrame(curRaf); curRaf = 0; }
+    if (ptrRaf) { window.cancelAnimationFrame(ptrRaf); ptrRaf = 0; }
     resetBtn(activeBtn); activeBtn = null;
     resetCard(activeCard); activeCard = null;
     clearTapFlashes();
@@ -514,12 +571,29 @@
 
   function onVisibility() {
     if (document.hidden) {
-      clearTapFlashes();
-      if (fxRaf) { window.cancelAnimationFrame(fxRaf); fxRaf = 0; }
-    }
+      window.clearTimeout(idleTimer);
+      window.clearTimeout(scrollTimer);
+      idleTimer = scrollTimer = 0;
+      setPaused(true);
+      onLeave();
+      for (const ripple of document.querySelectorAll('.ren-ripple')) ripple.remove();
+      if (fxRaf) {
+        window.cancelAnimationFrame(fxRaf);
+        fxRaf = 0;
+        // A cached page must not come back with stale click particles.
+        for (const pool of [sparkPool, petalPool]) {
+          if (pool) for (const p of pool) { p.life = 0; hideParticle(p.el); }
+        }
+      }
+    } else wake();
   }
 
   function boot() {
+    wake();
+    document.addEventListener('keydown', wake);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('tachika:seasonchange', wake);
+    reducedMql?.addEventListener('change', wake);
     syncCursorState();
     initOrnaments();
     document.addEventListener('pointermove', onPointerMove, { passive: true });

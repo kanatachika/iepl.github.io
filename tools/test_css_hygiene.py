@@ -1,4 +1,4 @@
-"""CSP, JS hygiene, and V3 CSS damask/lace mask checks."""
+"""CSP, JS hygiene, and CSS damask/lace mask checks."""
 import os
 import re
 import unittest
@@ -64,7 +64,7 @@ def _extract_csp(html: str) -> str:
 
 class CspAndCssHygieneTest(unittest.TestCase):
     def test_daily_news_csp_allows_svg_data_masks_and_stays_strict(self) -> None:
-        targets = [ROOT / 'p' / 'daily-news' / 'index.html']
+        targets = [ROOT / 'src' / 'templates' / 'daily-news.html']
         dist_news = DIST_DIR / 'p' / 'daily-news' / 'index.html'
         if dist_news.is_file():
             targets.append(dist_news)
@@ -113,10 +113,6 @@ class CspAndCssHygieneTest(unittest.TestCase):
                 self.assertEqual(HARDCODED_COLOR_RE.findall(src), [], f'hardcoded color in {name}')
 
     def test_patterns_css_contract_and_no_old_brass(self) -> None:
-        if not PATTERNS_CSS.is_file():
-            if os.getenv('STRICT_V3_CSS') == '1':
-                self.fail('src/styles/patterns.css is missing')
-            self.skipTest('src/styles/patterns.css not yet created by @svg-artisan')
         text = PATTERNS_CSS.read_text(encoding='utf-8')
         for var in REQUIRED_PATTERN_VARS:
             self.assertIn(f'{var}:', text, f'missing {var} in patterns.css')
@@ -126,9 +122,7 @@ class CspAndCssHygieneTest(unittest.TestCase):
     def test_built_css_bundles_include_masks_without_old_brass(self) -> None:
         if not DIST_CSS_DIR.is_dir():
             self.skipTest('dist/assets/css not built yet')
-        if not PATTERNS_CSS.is_file() and os.getenv('STRICT_V3_CSS') != '1':
-            self.skipTest('V3 build pending src/styles/patterns.css')
-        patterns_mtime = PATTERNS_CSS.stat().st_mtime if PATTERNS_CSS.is_file() else 0
+        patterns_mtime = PATTERNS_CSS.stat().st_mtime
         for prefix in ('site', 'news', 'advantage'):
             matches = sorted(DIST_CSS_DIR.glob(f'{prefix}.*.css'))
             self.assertEqual(len(matches), 1, f'expected one built {prefix}.*.css bundle, found {matches}')

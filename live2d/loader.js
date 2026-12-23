@@ -1,1 +1,48 @@
-(function(w,d){'use strict';var s=d.currentScript,m=d.querySelector('meta[name="site-base"]'),h=((m&&m.content)||'/').replace(/\/?$/,'/'),b=((s&&s.getAttribute('data-live2d-base'))||(s&&s.src?new URL(s.src,location.href).pathname.replace(/[^/]*$/,''):h+'live2d/')).replace(/\/?$/,'/'),K='tachika:waifu-state',on=0,done=0,cp,G=function(x){return d.getElementById(x)};function gl(){try{return!!d.createElement('canvas').getContext('webgl2')}catch(e){return 0}}function css(){var u=b+'waifu.css';if(d.querySelector('link[rel=stylesheet][href="'+u+'"]'))return Promise.resolve();return cp||(cp=new Promise(function(ok){var l=d.createElement('link');l.rel='stylesheet';l.href=u;l.onload=l.onerror=ok;d.head.appendChild(l)}))}function js(u){return new Promise(function(ok,no){var t=d.createElement('script');t.src=u;t.async=0;t.onload=ok;t.onerror=no;d.head.appendChild(t)})}function boot(){if(on||done)return;var g=G('waifu-toggle');if(!gl()){g&&g.remove();d.body.classList.add('no-waifu');return}on=1;Promise.all([css(),js(b+'Core/live2dcubismcore.js').then(function(){return js(b+'live2d-sdk.js')}),js(b+'waifu-tips.js')]).then(function(){done=1;w.initWidget&&w.initWidget({waifuPath:b+'waifu-tips.json',cdnPath:b+'Resources/',homePath:h,dragEnable:1,dragDirection:['x','y'],switchType:'order'})}).catch(function(){on=0})}function badge(){if(!gl())return;var g=G('waifu-toggle');if(!g){g=d.createElement('button');g.type='button';g.id='waifu-toggle';g.className='waifu-badge';g.hidden=1;g.setAttribute('aria-label','展开看板娘 Rice');g.title='召唤看板娘 Rice';g.innerHTML='<svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg><span>Rice</span>';d.body.appendChild(g)}g.addEventListener('click',function(){if(on||done)return;try{w.sessionStorage.setItem(K,'open')}catch(e){}d.body.classList.remove('waifu-collapsed');g.classList.remove('waifu-toggle-active');boot()});css().then(function(){g.hidden=0;on||done||(d.body.classList.add('waifu-collapsed'),g.classList.add('waifu-toggle-active'))})}var st,nv=navigator.connection,rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;try{st=w.sessionStorage.getItem(K)}catch(e){}var fn=st==='collapsed'||st==='hidden'||(nv&&nv.saveData)||rm||w.innerWidth<1024?badge:boot,go=function(){w.requestIdleCallback?w.requestIdleCallback(fn,{timeout:2500}):w.setTimeout(fn,800)};d.readyState==='complete'?go():w.addEventListener('load',go,{once:1})})(window,document);
+// ambient.js runs this after load. Only the first expansion needs the Cubism runtime.
+(() => {
+  'use strict';
+  if (!window.WebGL2RenderingContext) {
+    document.body.classList.add('no-waifu');
+    return;
+  }
+  const base = new URL('.', document.currentScript.src).pathname;
+  const homePath = document.querySelector('meta[name="site-base"]')?.content || '/';
+  const scripts = new Map();
+
+  function script(file) {
+    if (!scripts.has(file)) {
+      scripts.set(file, new Promise((resolve, reject) => {
+        const tag = document.createElement('script');
+        tag.src = base + file;
+        tag.onload = resolve;
+        tag.onerror = () => {
+          scripts.delete(file);
+          tag.remove();
+          reject(new Error(`Failed to load ${file}`));
+        };
+        document.head.appendChild(tag);
+      }));
+    }
+    return scripts.get(file);
+  }
+
+  const style = new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = base + 'waifu.css';
+    link.onload = resolve;
+    link.onerror = reject;
+    document.head.appendChild(link);
+  });
+  Promise.all([style, script('waifu-tips.js')]).then(() => {
+    window.initWidget({
+      homePath,
+      waifuPath: base + 'waifu-tips.json',
+      cdnPath: base + 'Resources/',
+      async loadRuntime() {
+        await script('Core/live2dcubismcore.js');
+        await script('live2d-sdk.js');
+      }
+    });
+  }).catch(() => document.body.classList.add('no-waifu'));
+})();

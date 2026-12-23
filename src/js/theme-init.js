@@ -1,6 +1,73 @@
 (() => {
   'use strict';
   const r = document.documentElement;
+  const internal = document.referrer.startsWith(location.origin + '/');
+  // Give each snapshot its own position, even across different columns or scroll offsets.
+  let enterTimer, wallpaperTimer, incoming;
+  let revealed = false;
+  function waitForWallpaper(transition) {
+    const layer = document.querySelector('.season-bg');
+    const url = layer && getComputedStyle(layer).backgroundImage.match(/^url\("(.+)"\)$/);
+    if (!url) return;
+    // Follow the image already selected by CSS. A slow embed must not hold the page.
+    const image = new Image();
+    image.onload = image.onerror = () => {
+      layer.classList.remove('is-pending');
+      if (incoming !== transition) return;
+      clearTimeout(wallpaperTimer);
+      r.classList.remove('page-loading');
+    };
+    image.src = url[1];
+    if (image.complete) return;
+    r.classList.add('page-loading');
+    wallpaperTimer = setTimeout(() => {
+      // Release the snapshot even on a stalled request. Fade in a late image separately.
+      layer.classList.add('is-pending');
+      r.classList.remove('page-loading');
+    }, 800);
+  }
+  function reset() {
+    incoming = null;
+    clearTimeout(enterTimer);
+    clearTimeout(wallpaperTimer);
+    r.classList.remove('page-enter', 'page-arriving', 'page-leaving', 'page-loading');
+  }
+  function fallback() {
+    if (!internal || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    r.classList.add('page-enter');
+    enterTimer = setTimeout(() => r.classList.remove('page-enter'), 450);
+  }
+  if ('onpagereveal' in window) {
+    window.addEventListener('pageswap', ({ viewTransition }) => {
+      reset(); // A second click may interrupt the incoming transition.
+      if (viewTransition) r.classList.add('page-leaving');
+    });
+    window.addEventListener('pagereveal', ({ viewTransition }) => {
+      reset();
+      // A cached document can be visible before pagereveal. Replaying the old
+      // snapshot here would briefly show the page the user just left.
+      if (revealed) {
+        if (viewTransition) {
+          // Skipping before the first frame rejects ready with AbortError.
+          viewTransition.ready.catch(() => {});
+          viewTransition.skipTransition();
+        }
+        return;
+      }
+      revealed = true;
+      if (!viewTransition) return fallback();
+      incoming = viewTransition;
+      r.classList.add('page-arriving');
+      if (document.readyState !== 'complete' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        waitForWallpaper(viewTransition);
+      }
+      const done = () => {
+        if (incoming === viewTransition) reset();
+      };
+      viewTransition.finished.then(done, done);
+    });
+  } else fallback();
+
   const ok = v => v === 'spring' || v === 'summer' || v === 'autumn' || v === 'winter';
   const get = k => { try { return (localStorage.getItem(k) || '').toLowerCase(); } catch { return ''; } };
   const sc = get('StackColorScheme');
@@ -18,5 +85,9 @@
     s = m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
   }
   r.dataset.season = s;
+  const network = window.navigator?.connection || window.navigator?.mozConnection || window.navigator?.webkitConnection;
+  if (network?.saveData || network?.effectiveType === '2g' || network?.effectiveType === 'slow-2g') {
+    r.dataset.saveData = 'true';
+  }
   r.dataset.sound = get('TachikaSound') === 'on' ? 'on' : 'off';
 })();

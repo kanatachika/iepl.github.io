@@ -1,10 +1,10 @@
 /*
  * Tachika Mythological Realm Theme & Chrome Controller
- * - 4 Mythological Realms x Light/Dark (Flora / Apollo / Dionysus / Hyperborea)
- * - Responsive desktop/mobile WebP cross-fade backdrop (zero white flash, zero inline style attrs)
+ * - Four seasons: Artemis, Poseidon, Cupid and Zeus, each with light/dark variants
+ * - Responsive WebP backgrounds; prefetch the next season on intent
  * - Bottom sidebar capsules: Season, Light/Dark, and 「音韵」 Sound toggle (default muted)
  * - Mobile hamburger menu (#toggle-menu), back-to-top ring (#site-backtop), reading progress bar
- * - Fixed below-fold card reveal (zero blank gap guarantee)
+ * - Reveal below-the-fold cards as they approach the viewport
  */
 (() => {
   'use strict';
@@ -132,13 +132,7 @@
   }
 
   function isSaveData() {
-    try {
-      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (!c) return false;
-      return c.saveData === true || c.effectiveType === '2g' || c.effectiveType === 'slow-2g';
-    } catch {
-      return false;
-    }
+    return root.dataset.saveData === 'true';
   }
 
   function currentVariant() {
@@ -306,21 +300,17 @@
   }
 
   const preloadQueued = new Set();
-  function preloadAdjacent(key, variant) {
+  function warmNextSeason() {
     if (isSaveData()) return;
-    const idx = seasonIdx(key);
-    const urls = [
-      seasonUrl(SEASONS[(idx + 1) % SEASONS.length].key, variant),
-      seasonUrl(SEASONS[(idx + SEASONS.length - 1) % SEASONS.length].key, variant)
-    ];
-    for (const u of urls) {
-      if (preloaded.has(u) || preloadQueued.has(u)) continue;
-      preloadQueued.add(u);
-      const img = new Image();
-      img.onload = () => preloaded.add(u);
-      img.onerror = () => preloadQueued.delete(u);
-      img.src = u;
-    }
+    const next = SEASONS[(seasonIdx(currentSeasonKey) + 1) % SEASONS.length];
+    const url = seasonUrl(next.key, currentVariant());
+    if (preloaded.has(url) || preloadQueued.has(url)) return;
+    preloadQueued.add(url);
+    const img = new Image();
+    img.fetchPriority = 'low';
+    img.onload = () => preloaded.add(url);
+    img.onerror = () => preloadQueued.delete(url);
+    img.src = url;
   }
 
   function setBackdrop(key, opts = {}) {
@@ -375,6 +365,7 @@
       : 0;
 
     const probe = new Image();
+    probe.fetchPriority = 'high';
     probe.onload = () => {
       if (spinTimer) window.clearTimeout(spinTimer);
       preloaded.add(url);
@@ -557,8 +548,9 @@
       if (window.TachikaFX) window.TachikaFX.play('tap');
     });
 
-    menu.addEventListener('click', e => {
-      if (window.innerWidth <= MOBILE_BP && e.target.closest('a')) setOpen(false);
+    // Collapsing on click moves the old content up before the browser captures it.
+    window.addEventListener('pagehide', () => {
+      if (menu.classList.contains('show')) setOpen(false);
     });
 
     document.addEventListener('keydown', e => {
@@ -568,70 +560,16 @@
 
   /* ---------------- Back-To-Top & Reading Progress ---------------- */
 
-  function cleanupLegacyBackTop() {
-    const oldBtn = document.getElementById('backTopBtn');
-    if (oldBtn && oldBtn.parentNode) oldBtn.parentNode.removeChild(oldBtn);
-    if (typeof window.onscroll === 'function') window.onscroll = null;
-  }
-
   function mountScrollChrome() {
-    cleanupLegacyBackTop();
-    window.addEventListener('load', cleanupLegacyBackTop, { once: true });
-
-    const r = 19;
-    const c = 2 * Math.PI * r;
-    let backTop = document.getElementById('site-backtop');
-    if (!backTop) {
-      backTop = document.createElement('button');
-      backTop.id = 'site-backtop';
-      backTop.type = 'button';
-      backTop.setAttribute('aria-label', '返回顶部');
-      backTop.setAttribute('title', '返回顶部');
-
-      const ring = document.createElementNS(SVG_NS, 'svg');
-      ring.setAttribute('class', 'site-backtop__ring');
-      ring.setAttribute('viewBox', '0 0 42 42');
-      ring.setAttribute('aria-hidden', 'true');
-      const track = document.createElementNS(SVG_NS, 'circle');
-      track.setAttribute('class', 'site-backtop__track');
-      track.setAttribute('cx', '21');
-      track.setAttribute('cy', '21');
-      track.setAttribute('r', String(r));
-      const prog = document.createElementNS(SVG_NS, 'circle');
-      prog.setAttribute('class', 'site-backtop__progress');
-      prog.setAttribute('cx', '21');
-      prog.setAttribute('cy', '21');
-      prog.setAttribute('r', String(r));
-      prog.setAttribute('stroke-dasharray', c.toFixed(2));
-      prog.setAttribute('stroke-dashoffset', c.toFixed(2));
-      ring.append(track, prog);
-
-      const arrow = makeIcon('site-backtop__arrow', ['M12 19V5M5 12l7-7 7 7']);
-      backTop.append(ring, arrow);
-      document.body.appendChild(backTop);
-
-      backTop.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' });
-      });
-    }
-
-    let progressWrap = null;
-    let progressBar = null;
-    if (document.body.classList.contains('article-page')) {
-      progressWrap = document.querySelector('.reading-progress');
-      if (!progressWrap) {
-        progressWrap = document.createElement('div');
-        progressWrap.className = 'reading-progress';
-        progressWrap.setAttribute('aria-hidden', 'true');
-        const bar = document.createElement('div');
-        bar.className = 'reading-progress__bar';
-        progressWrap.appendChild(bar);
-        document.body.appendChild(progressWrap);
-      }
-      progressBar = progressWrap.querySelector('.reading-progress__bar');
-    }
-
-    const ringCircle = backTop.querySelector('.site-backtop__progress');
+    const backTop = document.getElementById('site-backtop');
+    backTop?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' });
+    });
+    const progressWrap = document.querySelector('.article-page .reading-progress');
+    const progressBar = progressWrap?.querySelector('.reading-progress__bar');
+    const ringCircle = backTop?.querySelector('.site-backtop__progress');
+    const c = ringCircle?.getTotalLength();
+    if (ringCircle) ringCircle.style.strokeDasharray = c.toFixed(2);
     let rafId = 0;
 
     const update = () => {
@@ -639,7 +577,7 @@
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-      backTop.classList.toggle('is-visible', y > 240);
+      backTop?.classList.toggle('is-visible', y > 240);
       if (ringCircle) ringCircle.style.strokeDashoffset = (c * (1 - ratio)).toFixed(2);
       if (progressWrap) progressWrap.classList.toggle('is-active', ratio > 0.002);
       if (progressBar) progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
@@ -653,7 +591,7 @@
     update();
   }
 
-  /* ---------------- Below-Fold Reveal (Zero Blank Gap Fix) ---------------- */
+  /* ---------------- Below-Fold Reveal ---------------- */
 
   function initBelowFoldReveal() {
     if (isReduced() || !('IntersectionObserver' in window)) return;
@@ -661,13 +599,7 @@
     if (!cards.length) return;
 
     const thresholdY = window.innerHeight * 1.15;
-    const pending = new Set();
-    for (const card of cards) {
-      if (card.getBoundingClientRect().top > thresholdY) {
-        card.classList.add('reveal-pending');
-        pending.add(card);
-      }
-    }
+    const pending = new Set([...cards].filter(card => card.getBoundingClientRect().top > thresholdY));
     if (!pending.size) return;
 
     let io = null;
@@ -696,35 +628,16 @@
       }
     }, { rootMargin: '200px 0px 80px 0px', threshold: 0.01 });
 
-    for (const el of pending) io.observe(el);
-
-    let scrollRaf = 0;
-    const sweepNear = (forceAll) => {
-      scrollRaf = 0;
-      const limit = forceAll ? Infinity : window.innerHeight * 1.3;
-      for (const el of Array.from(pending)) {
-        if (el.getBoundingClientRect().top <= limit) reveal(el);
-      }
-      if (!pending.size) {
-        window.removeEventListener('scroll', onScroll);
-        if (io) { io.disconnect(); io = null; }
-      }
-    };
-    const onScroll = () => {
-      if (!scrollRaf) scrollRaf = window.requestAnimationFrame(() => sweepNear(false));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.setTimeout(() => sweepNear(false), 900);
-    window.setTimeout(() => sweepNear(true), 2400);
+    for (const el of pending) {
+      el.classList.add('reveal-pending');
+      io.observe(el);
+    }
   }
 
   /* ---------------- Global Sync & Init ---------------- */
 
   if (darkMql && typeof darkMql.addEventListener === 'function') {
-    darkMql.addEventListener('change', () => {
-      queueMicrotask(() => applyScheme(false));
-      window.setTimeout(() => applyScheme(false), 0);
-    });
+    darkMql.addEventListener('change', () => applyScheme(false));
   }
 
   let resizeTimer = 0;
@@ -751,20 +664,24 @@
   function init() {
     applyScheme(false);
     setSound(readStore(SOUND_KEY) === 'on' ? 'on' : 'off', false, false);
-    setBackdrop(currentSeasonKey);
+    // Pin the CSS-selected image before a later data-season change. The old
+    // layer must keep showing that image while the next one loads underneath.
+    activeLayer = ensureBackdrop().querySelector('.season-bg');
+    if (activeLayer) {
+      activeLayer.style.backgroundImage = `url("${seasonUrl(currentSeasonKey, lastVariant)}")`;
+      activeLayer.classList.add('is-shown');
+    } else setBackdrop(currentSeasonKey);
 
     const controls = buildControls();
     if (controls) {
       if (controls.seasonLi && !controls.seasonLi.dataset.preloadBound) {
         controls.seasonLi.dataset.preloadBound = '1';
-        const warmAdjacent = () => preloadAdjacent(currentSeasonKey, currentVariant());
-        controls.seasonLi.addEventListener('pointerenter', warmAdjacent, { passive: true });
-        controls.seasonLi.addEventListener('focus', warmAdjacent, { passive: true });
+        controls.seasonLi.addEventListener('pointerenter', warmNextSeason, { passive: true });
+        controls.seasonLi.addEventListener('focus', warmNextSeason, { passive: true });
       }
       bindActivate(controls.seasonLi, () => {
         const next = SEASONS[(seasonIdx(currentSeasonKey) + 1) % SEASONS.length].key;
         applySeason(next, { li: controls.seasonLi, source: 'user' });
-        preloadAdjacent(next, currentVariant());
         if (window.TachikaFX) window.TachikaFX.play('season');
       });
       bindActivate(controls.schemeLi, toggleScheme);

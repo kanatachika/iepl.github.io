@@ -53,35 +53,45 @@
     if (cls) node.className = cls;
     return node;
   }
-  async function story(s, i) {
+  async function photo(s, i) {
     const img = el('img');
     img.alt = s.image_alt && typeof s.image_alt === 'string' ? s.image_alt : `${s.source}报道配图：${s.title}`;
     img.decoding = 'async';
     img.loading = i < 2 ? 'eager' : 'lazy';
     const hasDims = Number.isSafeInteger(s.image_width) && s.image_width > 0 && Number.isSafeInteger(s.image_height) && s.image_height > 0;
-    img.src = s.image;
-    let width;
+    const figure = el('figure');
+    let failed = false;
+    img.addEventListener('error', () => { failed = true; figure.remove(); }, {once: true});
     if (hasDims) {
       img.width = s.image_width;
       img.height = s.image_height;
-      width = s.image_width;
+      img.src = s.image;
+      if (failed) return null;
     } else {
-      await img.decode();
-      if (!img.naturalWidth || !img.naturalHeight || Math.max(img.naturalWidth, img.naturalHeight) > 640) throw Error('invalid photo dimensions');
+      img.src = s.image;
+      try {
+        await img.decode();
+      } catch {
+        return null;
+      }
+      if (failed || !img.naturalWidth || !img.naturalHeight || Math.max(img.naturalWidth, img.naturalHeight) > 640) return null;
       img.width = img.naturalWidth;
       img.height = img.naturalHeight;
-      width = img.naturalWidth;
     }
-    const figure = el('figure');
     const caption = el('figcaption');
     const credit = el('a', `图片来源：${s.source} ↗`);
     credit.href = s.image_source;
     credit.rel = 'noopener noreferrer';
     caption.append(credit);
     figure.append(img, caption);
+    return {figure, width: img.width};
+  }
+  async function story(s, i) {
+    // The bundled offline snapshot can lack the separate news-data media directory.
+    const media = sections.hasAttribute('data-text-only') ? null : await photo(s, i);
     const row = el('li');
     const isDomestic = s.region === '国内';
-    row.className = 'story-card ' + (isDomestic ? 'is-domestic' : 'is-intl') + (width < 420 ? ' is-compact-media' : '');
+    row.className = 'story-card ' + (isDomestic ? 'is-domestic' : 'is-intl') + (media?.width < 420 ? ' is-compact-media' : '');
     const num = el('span', String(i + 1).padStart(2, '0'), 'number rank-seal');
     num.setAttribute('aria-hidden', 'true');
     num.setAttribute('data-rank', String(i + 1));
@@ -100,7 +110,9 @@
     if (Number.isSafeInteger(s.comments) && s.comments > 0) meta.append(el('span', `来源评论 ${s.comments}`));
     const region = el('span', s.region, 'region ' + (isDomestic ? 'region--domestic' : 'region--intl'));
     region.setAttribute('data-region', isDomestic ? 'domestic' : 'intl');
-    body.append(region, el('h3', s.title), figure, el('p', s.summary, 'summary'), meta);
+    body.append(region, el('h3', s.title));
+    if (media) body.append(media.figure);
+    body.append(el('p', s.summary, 'summary'), meta);
     row.append(num, body);
     return row;
   }

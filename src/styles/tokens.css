@@ -14,8 +14,15 @@
     initial-value: 118deg;
 }
 
+/* Pointer tilt only affects the card itself, never its descendants. */
+@property --rx { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
 :root {
-    --zh-quill: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif;
+    --zh-local: "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif;
+    --zh-quill: "LXGW WenKai", var(--zh-local);
+    /* Changing headlines and model dialogue can touch every CJK chunk in both weights. */
+    --font-live: "IM Fell English", var(--zh-local);
     --zh-serif: var(--zh-quill);
     --zh-kai: var(--zh-quill);
     --ja-serif: "LXGW WenKai", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
@@ -86,6 +93,34 @@ html[data-season="spring"] { --season-damask: var(--damask-spring); --season-wat
 html[data-season="summer"] { --season-damask: var(--damask-summer); --season-watermark: var(--watermark-summer); }
 html[data-season="autumn"] { --season-damask: var(--damask-autumn); --season-watermark: var(--watermark-autumn); }
 html[data-season="winter"] { --season-damask: var(--damask-winter); --season-watermark: var(--watermark-winter); }
+
+/* Start the first wallpaper with the layout, even if season.js is still downloading. */
+:root {
+    --wallpaper: url("../season/spring-desktop.webp");
+    --wallpaper-small: url("../season/spring-mobile.webp");
+}
+html[data-season="summer"] {
+    --wallpaper: url("../season/summer-desktop.webp");
+    --wallpaper-small: url("../season/summer-mobile.webp");
+}
+html[data-season="autumn"] {
+    --wallpaper: url("../season/autumn-desktop.webp");
+    --wallpaper-small: url("../season/autumn-mobile.webp");
+}
+html[data-season="winter"] {
+    --wallpaper: url("../season/winter-desktop.webp");
+    --wallpaper-small: url("../season/winter-mobile.webp");
+}
+.season-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--wallpaper) center / cover no-repeat;
+}
+html[data-save-data] .season-bg { background-image: var(--wallpaper-small); }
+@media (max-width: 768px) {
+    .season-bg { background-image: var(--wallpaper-small); }
+}
 
 /* ==========================================================================
    Default Light (Warm-Tea Parchment) & Dark (Crystal Velvet Glaze)
@@ -842,6 +877,9 @@ html:not([data-scheme="dark"]) .reading-progress {
     background: linear-gradient(180deg, rgba(48, 32, 16, 0.14) 0%, transparent 100%);
 }
 .reading-progress.is-active { opacity: 1; }
+.reading-progress:not(.is-active) :is(.silk-braid, .silk-strand--glint, .silk-fill__knot) {
+    animation-play-state: paused;
+}
 .reading-progress__bar {
     position: relative;
     display: block;
@@ -884,15 +922,79 @@ html:not([data-scheme="dark"]) .reading-progress {
     }
 }
 
+/* The site and standalone news reader share one viewport-relative click effect. */
+.ren-ripple {
+    position: fixed;
+    z-index: 2147483100; /* Above the letter, below the cursor and sparks. */
+    pointer-events: none;
+    border-radius: 50%;
+    border: 1.5px solid var(--orn-gold-hi);
+    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 0 12px rgba(242, 232, 208, 0.45);
+    background: radial-gradient(circle, rgba(242, 232, 208, 0.48) 0%, var(--accent-soft) 55%, transparent 76%);
+    translate: -50% -50%;
+    animation: ren-ripple-kf 0.54s var(--spring-ease) both;
+}
+@keyframes ren-ripple-kf {
+    from { transform: scale(0); }
+    to { transform: scale(1); opacity: 0; }
+}
+
+/* Keep the wallpaper opaque. Fade navigation independently of the page columns. */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: ren-vt-out 0.18s ease-out both; }
-::view-transition-new(root) { animation: ren-vt-in 0.24s var(--spring-ease) both; }
-@keyframes ren-vt-out { to { opacity: 0.72; transform: translateY(-4px); } }
-@keyframes ren-vt-in { from { opacity: 0.72; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+    :is(.page-leaving, .page-arriving) .left-sidebar { view-transition-name: site-nav; }
+    :is(.page-leaving, .page-arriving) .right-sidebar { view-transition-name: site-tools; }
+    :is(.page-leaving, .page-arriving) .news-topbar { view-transition-name: news-nav; }
+    .page-leaving .show-menu .left-sidebar { view-transition-name: expanded-menu; }
+    .page-leaving main { view-transition-name: page-out; }
+    .page-arriving main { view-transition-name: page-in; }
+    /* A simultaneous fade of both full-screen layers can expose the browser canvas. */
+    ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-new(root) {
+        mix-blend-mode: normal;
+        animation: ren-wallpaper-in 200ms ease-out both;
+    }
+    /* Only the full-screen layer waits for the incoming wallpaper. */
+    .page-loading::view-transition-new(root) { animation-play-state: paused; }
+    .season-bg { transition: opacity 0.7s ease; }
+    .season-bg.is-pending { opacity: 0; transition: none; }
+    /* The incoming glass header must not blur the old page while still transparent. */
+    ::view-transition-group(news-nav) { backdrop-filter: none; }
+    /* Overlap matching sidebars; fade a departing sidebar immediately if it has no replacement. */
+    ::view-transition-old(site-nav), ::view-transition-old(site-tools) {
+        animation: ren-nav-out 110ms ease 110ms both;
+        mix-blend-mode: normal;
+    }
+    ::view-transition-old(site-nav):only-child, ::view-transition-old(site-tools):only-child,
+    ::view-transition-old(expanded-menu) {
+        animation: ren-nav-out 210ms cubic-bezier(.36, 0, .58, 1) both;
+    }
+    ::view-transition-new(site-nav), ::view-transition-new(site-tools) {
+        animation: ren-wallpaper-in 140ms ease both;
+        mix-blend-mode: normal;
+    }
+    ::view-transition-old(page-out) {
+        animation: ren-vt-out 210ms cubic-bezier(.36, 0, .58, 1) both;
+    }
+    ::view-transition-new(page-in) {
+        animation: ren-vt-in 400ms cubic-bezier(.22, .72, .24, 1) 45ms both;
+    }
+    .page-enter main { animation: ren-vt-in 320ms var(--spring-ease); }
+    #living-backdrop.is-ready { animation: ren-wallpaper-in 240ms ease-out; }
+}
+@keyframes ren-wallpaper-in { from { opacity: 0; } }
+@keyframes ren-nav-out { to { opacity: 0; } }
+@keyframes ren-vt-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes ren-vt-in { from { opacity: 0; transform: translateY(28px); } }
+html.ambient-paused #season-backdrop::after,
+html.ambient-paused :is(.silk-braid, .silk-strand--glint, .silk-fill__knot),
+html.ambient-paused :is(.ren-crown, .menu > li.current > a, .oracle-scroll__cta, .guestbook-submit)::before {
+    animation-play-state: paused !important;
+}
 @keyframes soft-light-drift { from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); } to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); } }
 @keyframes ren-gold-flow { 0% { --ren-angle: 0deg; } 100% { --ren-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root), ::view-transition-new(root),
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
     .silk-braid, .silk-braid--compact, .silk-strand--glint, .silk-fill__sheen, .silk-fill__knot { animation: none !important; }
     .reading-progress__bar { transition: none !important; }
 }

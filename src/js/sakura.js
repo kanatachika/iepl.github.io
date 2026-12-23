@@ -1,22 +1,19 @@
 /*
- * Tachika Mythological Realm Particle Engine (offscreen sprites, 30fps cap)
- * - Flora (spring): 3-depth tumbling crimson-blush rose & sakura petals with breeze gusts
- * - Apollo (summer): gilded sun motes (light) / warm laurel-ember fireflies (dark)
- * - Dionysus (autumn): burgundy vine-maple & antique-gold ginkgo pendulum leaves
- * - Hyperborea (winter): 3-depth silver frost snow with bokeh near layer (no shadowBlur)
- * - DPR <= 2, 30fps cap, visibilitychange pause, mobile halve, prefers-reduced-motion stop
+ * Seasonal particles: Artemis petals, Poseidon glints, Cupid roses and Zeus frost.
+ * Half density on small screens. Pause on scroll, inactivity and hidden tabs.
  */
 (() => {
   'use strict';
 
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   const STORAGE_KEY = 'TachikaSeason';
-  const FRAME_MS = 1000 / 30;
+  const FRAME_MS = 1000 / 24;
   const reducedMql = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   let sessionSeason = '';
   let canvas = null, ctx = null, width = 0, height = 0, dpr = 1;
-  let rafId = 0, lastTime = 0, lastDraw = 0, sceneKey = '', schemeKey = '', paused = false;
+  const inactive = () => document.hidden || document.documentElement.classList.contains('ambient-paused');
+  let rafId = 0, lastTime = 0, lastDraw = 0, sceneKey = '', schemeKey = '', paused = inactive();
   let particles = [], fadeTimer = 0, resizeTimer = 0;
   const sprites = Object.create(null);
 
@@ -298,12 +295,12 @@
   function tick(now) {
     if (!canvas || !ctx || paused) { rafId = 0; return; }
     if (!lastTime) { lastTime = now; lastDraw = 0; }
-    if (lastDraw && now - lastDraw < FRAME_MS - 1.5) {
+    if (lastDraw && now - lastDraw < FRAME_MS - 1) {
       rafId = window.requestAnimationFrame(tick);
       return;
     }
     lastDraw = now;
-    const dt = Math.min(2.5, Math.max(0.25, (now - lastTime) / 16.6667));
+    const dt = Math.min(4, Math.max(0.25, (now - lastTime) / 16.6667));
     lastTime = now;
     ctx.clearRect(0, 0, width, height);
 
@@ -395,11 +392,9 @@
     if (!canvas || !ctx) return;
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -410,10 +405,6 @@
       canvas = document.createElement('canvas');
       canvas.id = 'canvas_sakura';
       canvas.setAttribute('aria-hidden', 'true');
-      canvas.style.position = 'fixed';
-      canvas.style.inset = '0';
-      canvas.style.pointerEvents = 'none';
-      canvas.style.zIndex = '-2';
       canvas.style.opacity = '0';
       canvas.style.transition = 'opacity 260ms ease';
       document.body.appendChild(canvas);
@@ -489,8 +480,8 @@
     });
   }
 
-  document.addEventListener('visibilitychange', () => {
-    paused = !!document.hidden;
+  function syncPlayback() {
+    paused = inactive();
     if (paused) {
       if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     } else if (canvas && !isReduced() && !rafId) {
@@ -498,7 +489,9 @@
       lastDraw = 0;
       rafId = window.requestAnimationFrame(tick);
     }
-  });
+  }
+  document.addEventListener('visibilitychange', syncPlayback);
+  window.addEventListener('tachika:motionchange', syncPlayback);
 
   window.addEventListener('resize', () => {
     if (resizeTimer) window.clearTimeout(resizeTimer);

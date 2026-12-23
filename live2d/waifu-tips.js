@@ -1,10 +1,8 @@
 /*
  * Tachika Live2D Widget Controller (Rice)
- * - WebGL2 预检：不支持时静默销毁 #waifu，绝不触发 live2d-sdk.js 清空 document.body
- * - sessionStorage['tachika:waifu-state'] 折叠态管理：跨页延后初始化防 0x0 死画布，同页 opacity/visibility 保活
- * - 精简 4 枚圆钮工具栏（一言 / 互动动作 / 拍照 / 收起），自动过滤单模型无效按钮
- * - 修复拖拽（addEventListener + 锁定 left/top/width 清空 right/bottom）、首页路径识别、closest 文本提取与优先级数值比较
- * - 监听 tachika:seasonchange 以优先级 12 播报四季专属台词
+ * - 首次展开时用模型的画布检查 WebGL2，再加载 SDK 和 Rice。
+ * - 同页收起时保留模型，跨页从 sessionStorage 读取收起状态。
+ * - 工具栏、拖拽、台词及 tachika:seasonchange 互动。
  */
 (function () {
 	'use strict';
@@ -21,7 +19,6 @@
 	var messageTimer = null;
 	var tipsData = null;
 	var homePathConfig = '/';
-	var widgetMounted = false;
 	var listenersBound = false;
 	var collapsed = false;
 
@@ -58,16 +55,6 @@
 			window.sessionStorage.removeItem(key);
 		} catch (e) {
 			/* 忽略 */
-		}
-	}
-
-	function hasWebGL2Support() {
-		try {
-			var probe = document.createElement('canvas');
-			var gl = probe.getContext('webgl2');
-			return !!gl;
-		} catch (e) {
-			return false;
 		}
 	}
 
@@ -111,69 +98,14 @@
 		}, timeout || 4000);
 	}
 
-	function ModelManager(config) {
-		this.cdnPath = config.cdnPath;
-		this.isOrderSwitch = config.switchType === 'order';
-		this.modelList = null;
+	async function firstModel(cdnPath) {
+		var response = await fetch(cdnPath + 'model_list.json');
+		if (!response.ok) throw new Error('Cannot load model list');
+		var list = await response.json();
+		var name = list.models?.[0]?.[0];
+		if (!name) throw new Error('Empty model list');
+		return cdnPath + 'model/' + name + '/';
 	}
-
-	ModelManager.prototype.loadModelList = async function () {
-		if (this.modelList) return this.modelList;
-		var res = await fetch(this.cdnPath + 'model_list.json');
-		this.modelList = await res.json();
-		return this.modelList;
-	};
-
-	ModelManager.prototype.loadModel = async function (modelId, texturesId, message) {
-		try {
-			localStorage.setItem('modelId', modelId);
-			localStorage.setItem('modelTexturesId', texturesId);
-		} catch (e) {
-			/* 忽略 */
-		}
-		await this.loadModelList();
-		if (message) {
-			showMessage(message, 4000, 10);
-		}
-		var models = this.modelList && this.modelList.models;
-		if (!models || !models.length) return;
-		var row = models[modelId];
-		var target = row && row[texturesId];
-		if (target === undefined) {
-			if (parseInt(modelId, 10) === 0 && parseInt(texturesId, 10) === 0) return;
-			var fallbackMsg = this.modelList.messages && this.modelList.messages[0] && this.modelList.messages[0][0];
-			await this.loadModel(0, 0, fallbackMsg);
-			return;
-		}
-		window.live2d.loadModel(this.cdnPath + 'model/' + target + '/');
-	};
-
-	ModelManager.prototype.switchTextures = async function () {
-		var modelId = parseInt(localStorage.getItem('modelId') || '0', 10) || 0;
-		var texId = parseInt(localStorage.getItem('modelTexturesId') || '0', 10) || 0;
-		await this.loadModelList();
-		var count = (this.modelList.models[modelId] || []).length;
-		if (count <= 1) return;
-		if (this.isOrderSwitch) {
-			texId = (texId + 1) % count;
-		} else {
-			var randIdx;
-			do {
-				randIdx = Math.floor(Math.random() * count);
-			} while (randIdx === texId);
-			texId = randIdx;
-		}
-		this.loadModel(modelId, texId, this.modelList.messages[modelId][texId]);
-	};
-
-	ModelManager.prototype.switchModel = async function () {
-		var modelId = parseInt(localStorage.getItem('modelId') || '0', 10) || 0;
-		await this.loadModelList();
-		var count = this.modelList.models.length;
-		if (count <= 1) return;
-		var nextId = (modelId + 1) % count;
-		this.loadModel(nextId, 0, this.modelList.messages[nextId][0]);
-	};
 
 	/* ---------------- 精简线性图标 ---------------- */
 
@@ -225,28 +157,8 @@
 	}
 
 	function triggerRandomInteraction() {
-		try {
-			if (window.live2d && typeof window.live2d.randomExpression === 'function') {
-				window.live2d.randomExpression();
-			}
-		} catch (e) {
-			/* 单模型无表情时忽略 */
-		}
-		// 触发 Rice 的 TapBody 随机动作（桌面端 live2d-sdk.js 监听 canvas mouseup）
-		var canvas = document.getElementById('live2d');
-		if (canvas && !('ontouchend' in canvas)) {
-			try {
-				var rect = canvas.getBoundingClientRect();
-				canvas.dispatchEvent(new MouseEvent('mouseup', {
-					bubbles: false,
-					cancelable: true,
-					clientX: rect.left + rect.width * 0.5,
-					clientY: rect.top + rect.height * 0.5
-				}));
-			} catch (e) {
-				/* 忽略 */
-			}
-		}
+		window.live2d.randomExpression();
+		window.live2d.tapBody();
 		var expressLines = (tipsData && tipsData.message && tipsData.message.express) ||
 			['翻一页书，换个好心情～', '诶嘿，你看我这招怎么样？', '读累了就歇一会儿吧，我陪着你呢。'];
 		showMessage(expressLines, 4200, 10);
@@ -311,6 +223,7 @@
 		var toggle = document.getElementById('waifu-toggle');
 		if (waifu) {
 			waifu.classList.toggle('waifu-hidden', collapsed);
+			waifu.querySelector('canvas').dispatchEvent(new Event('waifuchange'));
 		}
 		if (toggle) {
 			toggle.classList.toggle('waifu-toggle-active', collapsed);
@@ -404,29 +317,7 @@
 		}
 		listenersBound = true;
 
-		var userAction = false;
-		var idleTimer = null;
 		var idleLines = (data.message && Array.isArray(data.message.default)) ? data.message.default.slice() : [];
-
-		window.addEventListener('mousemove', function () { userAction = true; }, { passive: true });
-		window.addEventListener('keydown', function () { userAction = true; }, { passive: true });
-
-		window.setInterval(function () {
-			if (collapsed) return;
-			if (userAction) {
-				userAction = false;
-				if (idleTimer) {
-					window.clearInterval(idleTimer);
-					idleTimer = null;
-				}
-			} else if (!idleTimer && idleLines.length) {
-				idleTimer = window.setInterval(function () {
-					if (!collapsed) {
-						showMessage(idleLines, 6000, 9);
-					}
-				}, 22000);
-			}
-		}, 1000);
 
 		// 节日彩蛋（数值比较月/日，避免字符串比较 Bug）
 		if (Array.isArray(data.seasons)) {
@@ -452,7 +343,20 @@
 			});
 		}
 
-		// 防抖悬停提示（使用 closest(selector)?.textContent?.trim() 避免 SVG 吐 undefined）
+		// Reuse the page's idle signal; avoid polling for mouse activity every second.
+		var idleTimer;
+		function scheduleTip() {
+			window.clearInterval(idleTimer);
+			if (!collapsed && !document.hidden && idleLines.length && document.documentElement.classList.contains('ambient-paused')) {
+				idleTimer = window.setInterval(() => showMessage(idleLines, 6000, 9), 22000);
+			}
+		}
+		window.addEventListener('tachika:motionchange', scheduleTip);
+		document.addEventListener('visibilitychange', scheduleTip);
+		document.getElementById('live2d').addEventListener('waifuchange', scheduleTip);
+		scheduleTip();
+
+		// 防抖悬停提示
 		var lastHoverEl = null;
 		window.addEventListener('mouseover', function (ev) {
 			if (collapsed || !ev.target || !ev.target.closest || !Array.isArray(data.mouseover)) return;
@@ -518,49 +422,19 @@
 
 	/* ---------------- 挂载看板娘主体 ---------------- */
 
-	function mountWaifu(config) {
-		if (widgetMounted) {
-			setCollapsedState(false, false);
-			return;
-		}
-		// 严格先探测 WebGL2，不支持则静默退出，绝不让 live2d-sdk.js 清空页面
-		if (!hasWebGL2Support() || !window.live2d || typeof window.live2d.init !== 'function') {
-			var existing = document.getElementById('waifu');
-			if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-			var toggle = document.getElementById('waifu-toggle');
-			if (toggle && toggle.parentNode) toggle.parentNode.removeChild(toggle);
-			document.body.classList.remove('waifu-collapsed');
-			document.body.classList.add('no-waifu');
-			return;
-		}
-
-		widgetMounted = true;
-		collapsed = false;
-		try {
-			localStorage.removeItem('waifu-display');
-		} catch (e) {
-			/* 忽略 */
-		}
+	function mountWaifu(config, canvas) {
 		removeSession(PRIORITY_KEY);
-
-		var dpr = Math.min(window.devicePixelRatio || 1, 2);
-		var bufSize = Math.round(220 * dpr);
 		document.body.insertAdjacentHTML(
 			'beforeend',
-			'<div id="waifu" class="waifu-entering">' +
+			'<div id="waifu" class="waifu-hidden">' +
 				'<div id="waifu-tips" role="status" aria-live="polite"></div>' +
-				'<canvas id="live2d" width="' + bufSize + '" height="' + bufSize + '"></canvas>' +
 				'<div id="waifu-tool"></div>' +
 			'</div>'
 		);
 
-		window.requestAnimationFrame(function () {
-			var w = document.getElementById('waifu');
-			if (w) w.classList.remove('waifu-entering');
-		});
-
-		var modelManager = new ModelManager(config);
 		var toolBar = document.getElementById('waifu-tool');
+		toolBar.before(canvas);
+		window.live2d.init(config.cdnPath + 'model/');
 
 		var toolDefs = {
 			hitokoto: {
@@ -591,6 +465,8 @@
 				icon: ICONS.quit,
 				label: '收起看板娘',
 				callback: function () {
+					// 离场动画还没结束就翻页时，也要记住收起状态。
+					writeSession(STATE_KEY, 'collapsed');
 					showMessage('先去书桌边歇一会儿，点右下角胶囊随时叫我哦～', 1200, 12);
 					window.setTimeout(function () {
 						setCollapsedState(true, true);
@@ -599,9 +475,7 @@
 			}
 		};
 
-		// 固定呈现精简 4 枚优雅圆钮，并自动过滤单模型无效的 switch-model / switch-texture
-		var activeTools = ['hitokoto', 'express', 'photo', 'quit'];
-		activeTools.forEach(function (name) {
+		Object.keys(toolDefs).forEach(function (name) {
 			var def = toolDefs[name];
 			if (!def || !toolBar) return;
 			var btn = document.createElement('button');
@@ -618,24 +492,6 @@
 			toolBar.appendChild(btn);
 		});
 
-		// 初始化 Live2D 模型
-		var modelId = localStorage.getItem('modelId');
-		var texId = localStorage.getItem('modelTexturesId');
-		if (modelId === null) {
-			modelId = 0;
-			texId = 0;
-		}
-		Promise.resolve()
-			.then(function () {
-				window.live2d.init(config.cdnPath + 'model/');
-			})
-			.then(function () {
-				return modelManager.loadModel(modelId, texId);
-			})
-			.catch(function () {
-				/* 静默容错 */
-			});
-
 		fetch(config.waifuPath)
 			.then(function (r) { return r.json(); })
 			.then(bindTipsEvents)
@@ -648,64 +504,86 @@
 
 	/* ---------------- 全局入口 initWidget / showWelcomeMessage ---------------- */
 
-	function initWidget(config, apiPath) {
-		if (typeof config === 'string') {
-			config = { waifuPath: config, apiPath: apiPath };
-		}
-		config = config || {};
+	function initWidget(config) {
+		if (document.getElementById('waifu-toggle')) return;
 		homePathConfig = config.homePath || '/';
+		var toggle = document.createElement('button');
+		toggle.type = 'button';
+		toggle.id = 'waifu-toggle';
+		toggle.className = 'waifu-badge ren-crest';
+		toggle.setAttribute('aria-label', '展开看板娘 Rice');
+		toggle.title = '召唤看板娘 Rice';
+		toggle.innerHTML = ICONS.toggle + '<span>Rice</span>';
+		document.body.appendChild(toggle);
 
-		try {
-			localStorage.removeItem('waifu-display');
-		} catch (e) {
-			/* 忽略 */
-		}
+		var canvas, modelPath, loadTimer;
+		var ready = false;
 
-		// 若无 WebGL2 支持，直接静默退出并不挂载胶囊与画布
-		if (!hasWebGL2Support() || !window.live2d || typeof window.live2d.init !== 'function') {
+		function unavailable() {
+			window.clearTimeout(loadTimer);
+			document.getElementById('waifu')?.classList.add('waifu-hidden');
+			toggle.remove();
+			document.body.classList.remove('waifu-collapsed');
 			document.body.classList.add('no-waifu');
-			return;
 		}
 
-		var toggle = document.getElementById('waifu-toggle');
-		if (!toggle) {
-			toggle = document.createElement('button');
-			toggle.type = 'button';
-			toggle.id = 'waifu-toggle';
-			toggle.className = 'waifu-badge ren-crest';
-			toggle.setAttribute('aria-label', '展开看板娘 Rice');
-			toggle.setAttribute('title', '召唤看板娘 Rice');
-			toggle.innerHTML = ICONS.toggle + '<span>Rice</span>';
-			document.body.appendChild(toggle);
-		} else {
-			toggle.classList.add('waifu-badge', 'ren-crest');
+		function offerRetry() {
+			toggle.disabled = false;
+			toggle.classList.add('waifu-toggle-active');
+			toggle.title = '加载失败，点击重试';
 		}
-		toggle.hidden = false;
 
-		if (!toggle.dataset.waifuBound) {
-			toggle.dataset.waifuBound = '1';
-			toggle.addEventListener('click', function () {
-				if (!widgetMounted) {
-					writeSession(STATE_KEY, 'open');
-					document.body.classList.remove('waifu-collapsed');
-					toggle.classList.remove('waifu-toggle-active');
-					mountWaifu(config);
-				} else {
-					setCollapsedState(false, false);
+		async function open() {
+			if (toggle.disabled) return;
+			if (ready) {
+				setCollapsedState(false, false);
+				return;
+			}
+			if (!canvas) {
+				canvas = document.createElement('canvas');
+				canvas.id = 'live2d';
+				canvas.width = canvas.height = Math.round(220 * Math.min(window.devicePixelRatio || 1, 2));
+				canvas.addEventListener('webglcontextlost', unavailable);
+				canvas.addEventListener('modelready', function () {
+					ready = true;
+					window.clearTimeout(loadTimer);
+					toggle.title = '召唤看板娘 Rice';
+					if (toggle.disabled) setCollapsedState(false, true);
+					toggle.disabled = false;
+				});
+			}
+			var gl;
+			try { gl = canvas.getContext('webgl2'); } catch {}
+			if (!gl || gl.isContextLost()) return unavailable();
+			toggle.disabled = true;
+			try {
+				if (!modelPath) {
+					var [path] = await Promise.all([firstModel(config.cdnPath), config.loadRuntime()]);
+					if (gl.isContextLost()) return unavailable();
+					mountWaifu(config, canvas);
+					modelPath = path;
 				}
-			});
+				// SDK 对部分资源错误没有回调。超时后允许重试，迟到的模型留待手动展开。
+				window.live2d.loadModel(modelPath);
+				loadTimer = window.setTimeout(offerRetry, 15000);
+			} catch {
+				if (!modelPath) document.getElementById('waifu')?.remove();
+				offerRetry();
+			}
 		}
-
-		// 跨页若本会话处于 collapsed/hidden，只展示迷你胶囊并延后初始化（防 0x0 死画布）
+		toggle.addEventListener('click', open);
 		var savedState = readSession(STATE_KEY);
-		if (savedState === 'collapsed' || savedState === 'hidden') {
+		var connection = navigator.connection;
+		if (savedState === 'collapsed' || savedState === 'hidden' || window.innerWidth < 1024 ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+			connection?.saveData || /2g$/.test(connection?.effectiveType)) {
 			collapsed = true;
 			document.body.classList.add('waifu-collapsed');
 			toggle.classList.add('waifu-toggle-active');
 			return;
 		}
 
-		mountWaifu(config);
+		open();
 	}
 
 	function showWelcomeMessage() {

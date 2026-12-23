@@ -7,18 +7,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="site-base" content="{{base_path}}">
   <meta name="theme-color" content="#0b1325">
-  <meta name="description" content="按北京时间整理的国内与国际热点报道，每则附原文配图、摘要与来源链接。">
+  <meta name="description" content="按北京时间整理的国内与国际热点报道，每则附摘要与来源链接。">
   <title>每日热点新闻 · tachika</title>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
-  <script src="{{js_theme_init}}"></script>
   <link rel="stylesheet" href="{{css_href}}">
-  <script src="{{js_season_anchors}}" defer></script>
-  <script src="{{js_living_backdrop}}" defer></script>
+  <script src="{{js_theme_init}}"></script>
   <script src="./edition.js" defer></script>
   <script src="./reader-ui.js" defer></script>
   <script src="{{js_envelope}}" defer></script>
   <script src="{{js_fx}}" defer></script>
+  <script src="{{js_ambient}}" defer data-anchors="{{js_season_anchors}}" data-backdrop="{{js_living_backdrop}}"></script>
 </head>
 <body class="daily-news-page">
   <div id="season-backdrop" class="season-backdrop" aria-hidden="true">
@@ -96,7 +95,7 @@
             <p class="dateline" id="date">本期生成（北京时间）：暂无</p>
           </div>
           <h1>每日热点新闻</h1>
-          <p class="deck">国内四则，国际六则。每则附原文配图、摘要和出处。页面打开时每 5 分钟自动检查新版，切到后台时暂停；也可手动刷新。</p>
+          <p class="deck">国内四则，国际六则。每则附摘要和出处。页面打开时每 5 分钟自动检查新版，切到后台时暂停；也可手动刷新。</p>
         </header>
         <div class="edition-tools" id="status">
           <span class="status-feedback" role="status" id="feedback">正在读取本期图文…</span>
@@ -111,7 +110,7 @@
         <button class="news-filter-btn ren-crest" type="button" data-filter="intl" aria-pressed="false"><span class="ren-label">国际 <span class="news-filter-count" data-count="intl">6</span></span>{{crest_ornaments}}</button>
       </div>
 
-      <div id="sections"></div>
+      <div id="sections"{{news_media}}></div>
 
       <footer class="colophon-card">
         <h2>编排说明</h2>

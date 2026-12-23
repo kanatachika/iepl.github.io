@@ -1,9 +1,8 @@
 /*
- * Tachika Slim Page Enhancers (replaces bloated ts/main.js)
+ * Article and navigation helpers
  * - Code block copy buttons on .article-content div.highlight
  * - Graceful mobile menu fallback (only if season.js did not bind #toggle-menu)
- * - Smooth reduced-motion-aware in-page hash scrolling & non-article #viewCount hide
- * - ZERO node-vibrant, ZERO PhotoSwipe, ZERO inline event handlers
+ * - In-page hash scrolling that respects reduced motion
  */
 (() => {
   'use strict';
@@ -89,18 +88,10 @@
     });
   }
 
-  function hideViewCountOutsideArticle() {
-    if (document.querySelector('.article-page')) return;
-    for (const el of document.querySelectorAll('#viewCount')) {
-      el.hidden = true;
-    }
-  }
-
   function init() {
     mountCopyButtons();
     mountHashScroll();
     fallbackMobileMenu();
-    hideViewCountOutsideArticle();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

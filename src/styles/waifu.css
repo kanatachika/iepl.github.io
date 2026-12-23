@@ -1,12 +1,8 @@
 /* ==========================================================================
-   tachika V3 Live2D (Rice) — Compact Couture Dock
-   - Zero overlap with right sidebar .codex-panel AND zero overlap with .main
-     hero image at 1280x712 (#waifu-tips docks directly above Rice!).
-   - Zero hardcoded brass; inherits V3 precious-metal tokens.
+   Rice dock, speech bubble and collapsed toggle. Built into dist/live2d/waifu.css.
    ========================================================================== */
 
 #waifu { position: fixed; right: 6px; bottom: 0; margin-bottom: 0; line-height: 0; z-index: 50; pointer-events: none; transform: translateY(0); opacity: 1; visibility: visible; transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease; }
-#waifu.waifu-entering { opacity: 0; transform: translateY(28px); }
 #waifu.waifu-hidden { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transform: translateY(18px) !important; }
 #waifu.waifu-dragging { transition: none !important; }
 
@@ -22,7 +18,7 @@
     backdrop-filter: blur(11px) saturate(128%);
     -webkit-backdrop-filter: blur(11px) saturate(128%);
     color: var(--card-text-color-main, #eef2f8);
-    font-family: var(--font-body, Georgia, serif);
+    font-family: var(--font-live, Georgia, serif);
     font-size: 13px; line-height: 1.46; word-break: break-word; overflow: hidden;
     opacity: 0; pointer-events: none; transform: translateY(6px);
     transition: opacity 0.24s ease, transform 0.24s ease; z-index: 3;
@@ -76,6 +72,13 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     #waifu-tips, #waifu-toggle, .waifu-badge { background-color: var(--card-background-solid, #f2ecdf); }
+}
+
+/* The expanded canvas and its toolbar occupy the bottom-right corner. */
+@media (max-width: 1023.98px) {
+    body:has(> #waifu:not(.waifu-hidden)) #site-backtop {
+        left: 12px; right: auto; bottom: max(16px, env(safe-area-inset-bottom));
+    }
 }
 
 @media (max-width: 767.98px) {

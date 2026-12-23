@@ -2,10 +2,9 @@
 """Pure Python 3 stdlib static site builder for tachika (iepl.github.io).
 
 Builds the Renaissance Baroque redesign into `dist/` (or `--output`) with:
-- True SHA-256 content-hashed CSS & JS bundles under `assets/{css,js}/`
+- Content-hashed CSS, JavaScript and fonts under `assets/`
 - Dual subpath/root support via `--base-path /iepl.github.io/` or `--base-path /`
-- Decoupled Daily News data copied from `--news-dir` (default `.cache/news-data`)
-- Zero demo posts, zero Hugo/npm dependencies, zero inline JS/CSS clutter
+- Daily News preview and reader data from `--news-dir` (default `.cache/news-data`)
 """
 
 from __future__ import annotations
@@ -19,6 +18,7 @@ import os
 import re
 import shutil
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
@@ -168,6 +168,8 @@ def write_text(path: Path, content: str) -> int:
 
 def copy_hashed_asset(src: Path, dest_dir: Path, name: str, suffix: str) -> tuple[str, int, int]:
     raw = src.read_bytes()
+    if suffix == ".js":
+        raw = raw.replace(b"\r\n", b"\n")
     digest = sha256_8(raw)
     filename = f"{name}.{digest}{suffix}"
     dest = dest_dir / filename
@@ -403,18 +405,61 @@ def render_right_sidebar_toc(toc_html: str) -> str:
     )
 
 
-def render_oracle_scroll(base: str) -> str:
+def render_oracle_scroll(base: str, preview: Path) -> str:
+    """The preview and the reader are deployed together. Reserve their final layout in HTML."""
     news_href = f"{base}p/daily-news/"
+    date_line = ""
+    body = ""
+    try:
+        data = json.loads(preview.read_text(encoding="utf-8"))
+        updated = datetime.fromisoformat(data["updated"].replace("Z", "+00:00"))
+        if updated.tzinfo is None or not isinstance(data["items"], list):
+            raise ValueError("Invalid preview")
+        local = updated.astimezone(timezone(timedelta(hours=8)))
+        if data["date"] != local.date().isoformat():
+            raise ValueError("Mismatched preview date")
+
+        def item_html(item: dict, lead: bool) -> str:
+            def text(key: str) -> str:
+                value = item[key]
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(f"Invalid preview {key}")
+                # Headlines are external text, including any literal template delimiters.
+                return html.escape(value.strip()).replace("{", "&#123;")
+
+            tag = f'<span class="oracle-scroll__tag">{text("region")}</span>'
+            source = f'<span class="oracle-scroll__source">{text("source")}</span>'
+            title = text("title")
+            if lead:
+                return (
+                    f'<a class="oracle-scroll__lead" href="{news_href}">'
+                    f'<div class="oracle-scroll__lead-meta">{tag}{source}</div>'
+                    f'<strong class="oracle-scroll__lead-title">{title}</strong></a>'
+                )
+            return (
+                f'<li><a href="{news_href}">{tag}'
+                f'<span class="oracle-scroll__headline">{title}</span>{source}</a></li>'
+            )
+
+        first, *rest = data["items"][:4]
+        body = (
+            f'<div class="oracle-scroll__body">{item_html(first, True)}'
+            f'<ul class="oracle-scroll__list">{"".join(item_html(row, False) for row in rest)}</ul></div>'
+        )
+        date_line = (
+            f'<time class="oracle-scroll__date" datetime="{local.isoformat()}">'
+            f'{local:%Y-%m-%d · %H:%M} 更新</time>'
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+        print(f"Skipping news preview ({exc}); keeping reader link", file=sys.stderr)
+
     return (
         f'  <section class="oracle-scroll" aria-labelledby="oracle-scroll-title">\n'
         f'    <div class="oracle-scroll__head">\n'
         f'      <span id="oracle-scroll-title" class="oracle-scroll__badge">ORACULUM · 神谕日报</span>\n'
-        f'      <time class="oracle-scroll__date" data-news-date>正在呈递…</time>\n'
+        f'      {date_line}\n'
         f'    </div>\n'
-        f'    <div class="oracle-scroll__body" data-news-preview hidden>\n'
-        f'      <a class="oracle-scroll__lead" data-news-lead href="{news_href}"></a>\n'
-        f'      <ul class="oracle-scroll__list" data-news-headlines></ul>\n'
-        f'    </div>\n'
+        f'    {body}\n'
         f'    <div class="oracle-scroll__foot">\n'
         f'      <a class="oracle-scroll__cta ren-btn ren-crown" href="{news_href}"><span class="ren-label">阅读每日速报 →</span>{CROWN_ORNAMENTS}</a>\n'
         f'    </div>\n'
@@ -487,7 +532,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     origin = site_origin.rstrip("/")
     canonical_root = f"{origin}{base}"
 
-    # Verify required templates and assets exist before wiping output_dir
+    # Check the stylesheet and script inputs before clearing the output directory.
     for bundle_files in CSS_BUNDLES.values():
         for fname in bundle_files:
             if not (STYLES_DIR / fname).exists():
@@ -501,7 +546,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         "sakura.js",
         "renaissance-fx.js",
         "envelope.js",
-        "news-preview.js",
+        "ambient.js",
         "search.js",
         "main-enhancers.js",
     ]
@@ -518,10 +563,24 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     fonts_out = output_dir / "assets" / "fonts"
     manifest: dict[str, dict] = {"css": {}, "js": {}, "pages": {}}
 
-    # 1. Concatenate, minify, and SHA-256 hash CSS bundles
+    # Fonts share the immutable /assets/ cache policy. Resolve their names before hashing CSS.
+    font_names = {}
+    fonts_out.mkdir(parents=True, exist_ok=True)
+    for font in sorted(FONTS_DIR.glob("*.woff2")):
+        raw = font.read_bytes()
+        if not raw.startswith(b"wOF2"):
+            raise ValueError(f"Expected WOFF2 data in {font.name}")
+        name = f"{font.stem}.{sha256_8(raw)}.woff2"
+        (fonts_out / name).write_bytes(raw)
+        font_names[font.name] = name
+    for license_file in FONTS_DIR.glob("OFL-*.txt"):
+        shutil.copy2(license_file, fonts_out / license_file.name)
+
+    # Resolve font URLs before minifying and hashing each CSS bundle.
     css_hrefs: dict[str, str] = {}
     for bundle, parts in CSS_BUNDLES.items():
         combined = "\n".join((STYLES_DIR / p).read_text(encoding="utf-8") for p in parts)
+        combined = re.sub(r"(?<=\.\./fonts/)[\w.-]+\.woff2", lambda m: font_names[m[0]], combined)
         minified = minify_css(combined).encode("utf-8")
         digest = sha256_8(minified)
         fname = f"{bundle}.{digest}.css"
@@ -533,7 +592,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             "gz": len(gzip.compress(minified, compresslevel=9)),
         }
 
-    # 2. Hash JS modules from src/js/ and src/templates/scripts/
+    # Hash scripts from src/js/ and src/templates/scripts/.
     js_hrefs: dict[str, str] = {}
     for src_dir in (JS_DIR, TEMPLATE_SCRIPTS_DIR):
         for js_file in sorted(src_dir.glob("*.js")):
@@ -541,12 +600,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             js_hrefs[js_file.stem] = hashed
             manifest["js"][hashed] = {"raw": raw_len, "gz": gz_len}
 
-    # 3. Copy fonts (*.woff2 only; skip license text files from public output)
-    fonts_out.mkdir(parents=True, exist_ok=True)
-    for woff2 in sorted(FONTS_DIR.glob("*.woff2")):
-        shutil.copy2(woff2, fonts_out / woff2.name)
-
-    # 4. Copy optimized visual assets & favicons
+    # Copy optimized visual assets & favicons
     season_src = ASSETS_DIR / "season"
     if season_src.exists():
         shutil.copytree(season_src, output_dir / "assets" / "season", dirs_exist_ok=True)
@@ -560,7 +614,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         elif (ROOT / fav).exists():
             shutil.copy2(ROOT / fav, output_dir / fav)
 
-    # 5. Copy live2d/ (excluding README, old waifu.css, and *.cdi3.json)
+    # Copy the Live2D runtime. The widget stylesheet comes from src/styles/.
     l2d_out = output_dir / "live2d"
     for item in LIVE2D_DIR.rglob("*"):
         if item.is_dir():
@@ -574,32 +628,31 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     # Place newly built waifu.css cleanly where live2d/loader.js expects it
     (l2d_out / "waifu.css").write_bytes((css_out / css_hrefs["waifu"]).read_bytes())
 
-    # 6. Copy Cloudflare Pages config (_headers, _redirects)
+    # Copy Cloudflare Pages config (_headers, _redirects)
     for cfg in ("_headers", "_redirects"):
         if (ROOT / cfg).exists():
             shutil.copy2(ROOT / cfg, output_dir / cfg)
 
-    # 7. Copy p/daily-news/ scripts & decoupled news-data payload
+    # Copy p/daily-news/ scripts & decoupled news-data payload
     dn_out = output_dir / "p" / "daily-news"
     dn_out.mkdir(parents=True, exist_ok=True)
     for js_name in ("edition.js", "reader-ui.js"):
         shutil.copy2(ROOT / "p" / "daily-news" / js_name, dn_out / js_name)
 
-    news_src = news_dir if (news_dir / "edition.json").exists() else (ROOT / "p" / "daily-news")
+    # Keep reader and homepage on the same snapshot even when a preview is missing.
+    news_src = news_dir if (news_dir / "edition.json").is_file() else (ROOT / "p" / "daily-news")
     for json_name in ("edition.json", "preview.json"):
         src_j = news_src / json_name
-        if not src_j.exists() and (ROOT / "p" / "daily-news" / json_name).exists():
-            src_j = ROOT / "p" / "daily-news" / json_name
-        if src_j.exists():
+        if src_j.is_file():
             shutil.copy2(src_j, dn_out / json_name)
     media_src = news_src / "media"
-    if media_src.exists():
+    if media_src.is_dir():
         media_out = dn_out / "media"
         media_out.mkdir(parents=True, exist_ok=True)
         for webp in sorted(media_src.glob("*.webp")):
             shutil.copy2(webp, media_out / webp.name)
 
-    # 8. Copy p/advantage/ runtime & local snapshot files
+    # Copy p/advantage/ runtime & local snapshot files
     adv_out = output_dir / "p" / "advantage"
     adv_out.mkdir(parents=True, exist_ok=True)
     for name in ("advantage.js", "files.json", "releases-cache.json"):
@@ -607,7 +660,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         if src_f.exists():
             shutil.copy2(src_f, adv_out / name)
 
-    # 9. Load templates & content
+    # Load templates & content
     base_tpl = (TEMPLATES / "base.html").read_text(encoding="utf-8")
     dn_tpl = (TEMPLATES / "daily-news.html").read_text(encoding="utf-8")
     sprites_svg = load_merged_sprite()
@@ -632,6 +685,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         right_sidebar_html: str = "",
         css_bundle: str = "site",
         extra_scripts: str = "",
+        vercount: bool = False,
     ) -> None:
         html_out = render_template(
             base_tpl,
@@ -646,6 +700,8 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
                 "extra_meta": extra_meta,
                 "css_href": f"{base}assets/css/{css_hrefs[css_bundle]}",
                 "js_theme_init": f"{base}assets/js/{js_hrefs['theme-init']}",
+                "js_ambient": f"{base}assets/js/{js_hrefs['ambient']}",
+                "vercount": " data-vercount" if vercount else "",
                 "js_season_anchors": f"{base}assets/js/{js_hrefs['season-anchors']}",
                 "js_living_backdrop": f"{base}assets/js/{js_hrefs['living-backdrop']}",
                 "js_season": f"{base}assets/js/{js_hrefs['season']}",
@@ -681,7 +737,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         for idx, p in enumerate(posts, start=1)
     ]
     home_main = (
-        f'{render_oracle_scroll(base)}\n'
+        f'{render_oracle_scroll(base, dn_out / "preview.json")}\n'
         f'  <section class="article-list">\n' + "\n".join(cards) + "\n  </section>"
     )
     write_page(
@@ -693,10 +749,9 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         main_html=home_main,
         right_sidebar_html=render_right_sidebar_home(base, posts, categories),
         extra_meta=lcp_preload,
-        extra_scripts=f'<script src="{base}assets/js/{js_hrefs["news-preview"]}" defer></script>',
     )
 
-    # Article detail pages (ONLY these include vercount!)
+    # Only articles with vercount enabled request the optional counter.
     for idx, p in enumerate(posts, start=1):
         href = f"{base}{encode_rel_url(p['url_path'])}"
         cover = p.get("cover") or {}
@@ -754,7 +809,6 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             f'    <footer class="article-footer"></footer>\n'
             f'  </article>'
         )
-        vercount = '\n  <script defer src="https://cn.vercount.one/js"></script>' if p.get("vercount") else ""
         write_page(
             f"{p['url_path']}index.html",
             page_title=f"{p['title']} · tachika",
@@ -766,7 +820,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             extra_meta=extra_meta,
             right_sidebar_html=render_right_sidebar_toc(p.get("toc_html", "")),
             main_html=article_main,
-            extra_scripts=vercount,
+            vercount=p.get("vercount", False),
         )
 
     # p/tachika/
@@ -930,7 +984,9 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         {
             "base_path": base,
             "css_href": f"../../assets/css/{css_hrefs['news']}",
+            "news_media": "" if any((dn_out / "media").glob("*.webp")) else " data-text-only",
             "js_theme_init": f"../../assets/js/{js_hrefs['theme-init']}",
+            "js_ambient": f"../../assets/js/{js_hrefs['ambient']}",
             "js_season_anchors": f"../../assets/js/{js_hrefs['season-anchors']}",
             "js_living_backdrop": f"../../assets/js/{js_hrefs['living-backdrop']}",
             "js_envelope": f"../../assets/js/{js_hrefs['envelope']}",
@@ -946,7 +1002,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         "gz": len(gzip.compress(dn_html.encode("utf-8"), 9)),
     }
 
-    # archives/
+    # Group articles by publication year.
     year_groups: dict[str, list[dict]] = {}
     for p in posts:
         year_groups.setdefault(p["year"], []).append(p)
@@ -971,7 +1027,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         ),
     )
 
-    # search/ & search/index.json (real posts only!)
+    # Search indexes articles, excluding standalone pages.
     search_index = [
         {
             "title": p["title"],
@@ -1009,7 +1065,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         extra_scripts=f'<script src="{base}assets/js/{js_hrefs["search"]}" defer></script>',
     )
 
-    # categories/ (ONLY real categories: 免费, 机场)
+    # Category pages follow the article metadata.
     cat_list_html = "\n".join(
         f'      <article><a href="{base}categories/{encode_rel_url(cat)}/">'
         f'<div class="article-details"><h2 class="article-title">{html.escape(cat)}</h2>'
@@ -1043,7 +1099,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
             ),
         )
 
-    # tags/ (clean empty state, zero demo tags!)
+    # The tags page currently has no entries.
     write_page(
         "tags/index.html",
         page_title="标签 · tachika",

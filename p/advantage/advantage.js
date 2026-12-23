@@ -676,6 +676,12 @@
         var repoLinkEl = document.getElementById('vault-repo-releases-link');
 
         var repo = cleanString(root.dataset.repo) || DEFAULT_REPO;
+        // Keep off-screen silk animations out of the incoming page snapshot.
+        var progressObserver = window.IntersectionObserver && new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+            });
+        }, { rootMargin: '48px 0px' });
         var state = {
             items: [],
             sort: 'latest',
@@ -717,6 +723,7 @@
             var filtered = filterArchiveItems(state.items, state.query);
             var sorted = sortArchiveItems(filtered, state.sort);
 
+            if (progressObserver) progressObserver.disconnect();
             listEl.replaceChildren();
             if (sorted.length > 0) {
                 var frag = document.createDocumentFragment();
@@ -724,6 +731,12 @@
                     frag.appendChild(renderCard(sorted[i], i));
                 }
                 listEl.appendChild(frag);
+                if (progressObserver) {
+                    listEl.querySelectorAll('.silk-track').forEach(function (track) {
+                        track.classList.add('is-offscreen');
+                        progressObserver.observe(track);
+                    });
+                }
                 listEl.hidden = false;
                 emptyEl.hidden = true;
             } else {

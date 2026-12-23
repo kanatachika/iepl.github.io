@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Build self-hosted 1800s British quill & LXGW WenKai CJK font subsets.
+"""Copy the Latin fonts and generate self-hosted LXGW WenKai WOFF2 subsets.
 
 Generates:
-  - fonts/pinyon-script-latin-400-normal.woff2         (1800s English Copperplate quill)
-  - fonts/im-fell-english-latin-400-{normal,italic}.woff2 (Historic Oxford dip-pen serif)
-  - fonts/im-fell-english-sc-latin-400-normal.woff2    (Historic Oxford small caps)
+   - fonts/pinyon-script-latin-400-normal.woff2
+   - fonts/im-fell-english-latin-400-{normal,italic}.woff2
+   - fonts/im-fell-english-sc-latin-400-normal.woff2
   - fonts/lxgw-wenkai-{reg,med}-{0..N}.woff2           (Tiered unicode-range CJK subsets)
   - src/styles/fonts.css                               (@font-face declarations)
 
-Zero external runtime CDN dependencies; 100% compatible with strict CSP font-src 'self'.
+Run after build.py to extract the static text from dist/. Rebuild to publish the new fonts.
 """
 from __future__ import annotations
 
 import argparse
 import gzip
 import html.parser
-import json
 import os
 import pathlib
 import re
@@ -49,9 +48,15 @@ class _VisibleHtmlText(html.parser.HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self._skip = 0
+        self._preview_depth = 0
         self.chunks: list[str] = []
 
     def handle_starttag(self, tag: str, attrs) -> None:
+        # Rendered headlines use local CJK fonts and change with every edition.
+        if tag == "div" and (self._preview_depth or dict(attrs).get("class") == "oracle-scroll__body"):
+            self._preview_depth += 1
+        if self._preview_depth:
+            return
         if tag in ("script", "style", "svg", "noscript"):
             self._skip += 1
         for k, v in attrs:
@@ -59,11 +64,13 @@ class _VisibleHtmlText(html.parser.HTMLParser):
                 self.chunks.append(v)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "div" and self._preview_depth:
+            self._preview_depth -= 1
         if tag in ("script", "style", "svg", "noscript") and self._skip:
             self._skip -= 1
 
     def handle_data(self, data: str) -> None:
-        if not self._skip:
+        if not self._skip and not self._preview_depth:
             self.chunks.append(data)
 
 
@@ -131,12 +138,11 @@ def format_unicode_range(codepoints: list[int]) -> str:
 
 
 def subset_ttf(ttf_path: pathlib.Path, chars: list[str], out_path: pathlib.Path) -> tuple[int, list[int]]:
-    font = TTFont(str(ttf_path))
+    font = TTFont(str(ttf_path), recalcTimestamp=False)
     cmap = font.getBestCmap() or {}
     present_cps = sorted({ord(ch) for ch in chars if ord(ch) in cmap})
 
     opts = Options()
-    opts.flavor = "woff2"
     opts.layout_features = ["kern", "liga", "ccmp", "locl"]
     opts.hinting = False
     opts.desubroutinize = False
@@ -145,6 +151,8 @@ def subset_ttf(ttf_path: pathlib.Path, chars: list[str], out_path: pathlib.Path)
     subsetter = Subsetter(options=opts)
     subsetter.populate(unicodes=present_cps)
     subsetter.subset(font)
+    # Subsetter only selects glyphs. TTFont.save reads the container format from the font.
+    font.flavor = "woff2"
     font.save(str(out_path))
     font.close()
     os.chmod(out_path, 0o644)
@@ -153,11 +161,15 @@ def subset_ttf(ttf_path: pathlib.Path, chars: list[str], out_path: pathlib.Path)
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source-dir", default="/tmp/v4-fonts", help="Directory containing downloaded source fonts")
+    ap.add_argument("--source-dir", type=pathlib.Path, required=True, help="Directory containing source fonts and licenses")
     ap.add_argument("--ext-chunk-size", type=int, default=460, help="Glyphs per lazy GB2312 extension chunk")
     args = ap.parse_args()
 
-    src_dir = pathlib.Path(args.source_dir)
+    if args.ext_chunk_size < 1:
+        ap.error("--ext-chunk-size must be positive")
+    if not (DIST_DIR / "index.html").is_file():
+        ap.error("Run build.py first: the core subset uses the rendered pages in dist/")
+    src_dir = args.source_dir
     reg_ttf = src_dir / "LXGWWenKai-Regular.ttf"
     med_ttf = src_dir / "LXGWWenKai-Medium.ttf"
     for req in [
@@ -178,7 +190,7 @@ def main() -> int:
         if old.name.startswith(("playfair-display-", "eb-garamond-", "cinzel-", "lxgw-wenkai-", "OFL-Playfair", "OFL-EBGaramond", "OFL-Cinzel")):
             old.unlink()
 
-    # Copy English 1800s British quill fonts & SIL OFL licenses
+    # Copy the Latin fonts and any supplied SIL OFL licenses.
     for name in [
         "pinyon-script-latin-400-normal.woff2",
         "im-fell-english-latin-400-normal.woff2",
@@ -204,7 +216,6 @@ def main() -> int:
         "src/templates/daily-news.html",
         "src/js/season.js",
         "src/js/envelope.js",
-        "src/js/news-preview.js",
         "src/js/main-enhancers.js",
         "src/js/search.js",
         "p/daily-news/edition.js",
@@ -212,17 +223,16 @@ def main() -> int:
     ]:
         tier0 |= extract_string_literals_cjk(ROOT / rel)
 
-    # Tier 1 (Site pages & Advantage Vault & Works & Guestbook & Live2D tips)
+    # Tier 1 (Site pages, Advantage Vault, Works and Guestbook)
     tier1: set[str] = set()
     for html_file in DIST_DIR.rglob("*.html"):
         tier1 |= extract_html_cjk(html_file)
     for rel in [
         "p/advantage/files.json",
         "p/advantage/advantage.js",
-        "live2d/waifu-tips.json",
-        "src/js/works.js",
-        "src/js/guestbook.js",
-        "src/js/not-found.js",
+        "src/templates/scripts/works.js",
+        "src/templates/scripts/guestbook.js",
+        "src/templates/scripts/not-found.js",
     ]:
         tier1 |= extract_string_literals_cjk(ROOT / rel)
     for md in (ROOT / "src" / "content").rglob("*"):
@@ -230,12 +240,8 @@ def main() -> int:
             tier1 |= extract_string_literals_cjk(md)
     tier1 -= tier0
 
-    # Tier 2..N (GB2312 Level-1 + cached daily news + extra modern chars, sorted by codepoint for tiny CSS ranges)
+    # Tier 2..N: stable coverage independent of today's headlines and the local cache.
     ext_pool: set[str] = set(gb2312_level1()) | set(EXTRA_MODERN)
-    news_cache = ROOT / ".cache" / "news-data"
-    if news_cache.exists():
-        for jf in news_cache.rglob("*.json"):
-            ext_pool |= extract_string_literals_cjk(jf)
     ext_pool -= (tier0 | tier1)
     ext_sorted = sorted(ext_pool, key=ord)
 

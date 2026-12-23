@@ -99,20 +99,6 @@ svg.ren-sprite { display: none !important; }
     background: var(--body-background);
 }
 
-#season-backdrop .season-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    will-change: opacity;
-}
-
-#season-backdrop .season-bg.is-shown { opacity: 1; }
-
 #living-backdrop {
     position: fixed;
     inset: 0;
@@ -528,6 +514,7 @@ main.main {
 }
 
 .season-toggle-icon svg, .scheme-toggle-icon svg, .sound-toggle-icon svg { width: 16px; height: 16px; }
+.scheme-label-text { font-family: var(--font-live); }
 .season-current-label { font-weight: 700; margin-left: 3px; }
 .season-current-label.is-bump { animation: label-bump 0.34s var(--spring-ease); }
 @keyframes label-bump { 0% { transform: scale(0.84); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
@@ -910,8 +897,6 @@ footer.site-footer .copyright {
     margin-bottom: 4px;
 }
 
-#backTopBtn { display: none !important; }
-
 #site-backtop {
     position: fixed;
     right: 10px;
@@ -970,5 +955,5 @@ html.is-theme-switching footer.site-footer {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     #season-backdrop::after, .season-spinner, .season-current-label.is-bump { animation: none !important; transform: none !important; }
-    #season-backdrop .season-bg, #site-backtop, .site-avatar a, .menu > li > a { transition: none !important; }
+    #site-backtop, .site-avatar a, .menu > li > a { transition: none !important; }
 }
