@@ -26,8 +26,8 @@
 .advantage-page .advantage-vault > * { position: relative; z-index: 2; }
 .advantage-page .advantage-vault-heading { padding-right: 120px; }
 .advantage-page .advantage-kicker { margin: 0 0 0.6rem; color: var(--accent-color); font-family: var(--font-caps); font-size: 1.24rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
-.advantage-page .advantage-vault-heading h3, .advantage-page .advantage-afterword h3 { margin: 0 0 0.9rem; color: var(--card-text-color-main); font-family: var(--font-display); font-style: normal; font-size: 2.3rem; font-weight: 700; line-height: 1.32; }
-.advantage-page .advantage-rule { margin: 0; color: var(--card-text-color-secondary); font-size: 1.52rem; line-height: 1.78; overflow-wrap: anywhere; }
+.advantage-page .advantage-vault-heading h3, .advantage-page .advantage-afterword h3 { margin: 0 0 0.9rem; color: var(--card-text-color-main); font-family: var(--font-display); font-style: normal; font-size: 2.35rem; font-weight: 600; line-height: 1.32; letter-spacing: 0.03em; text-shadow: var(--ink-bleed-title); }
+.advantage-page .advantage-rule { margin: 0; color: var(--card-text-color-secondary); font-size: 1.54rem; line-height: 1.8; overflow-wrap: anywhere; }
 
 /* Sculpted heraldic wax-seal stamp */
 .advantage-page .advantage-seal {
@@ -40,14 +40,14 @@
 }
 .advantage-page .advantage-seal::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--wax-border); opacity: 0.65; border-radius: 50%; }
 .advantage-page .advantage-seal span { font-size: 0.94rem; font-weight: 600; letter-spacing: 0.1em; }
-.advantage-page .advantage-seal small { font-family: var(--font-body); font-size: 1.04rem; font-weight: 700; }
-.advantage-page .advantage-seal strong { font-family: var(--font-display); font-style: italic; font-size: 2.15rem; font-weight: 700; }
+.advantage-page .advantage-seal small { font-family: var(--font-body); font-size: 1.04rem; font-weight: 600; }
+.advantage-page .advantage-seal strong { font-family: var(--font-quill); font-style: normal; font-size: 2.65rem; font-weight: 400; line-height: 0.9; text-shadow: var(--ink-bleed-quill); }
 
 .advantage-page .advantage-ledger { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.4rem 1.8rem; margin: 2.4rem 0 1.8rem; padding: 1.3rem 0; border-top: 1px solid var(--metal-line); border-bottom: 1px solid var(--gold-faint); }
 .advantage-page .advantage-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2.4rem; margin: 0; padding: 0; list-style: none; }
 .advantage-page .advantage-stats li { display: flex; flex-direction: column; gap: 0.25rem; line-height: 1.3; }
-.advantage-page .advantage-stats .stat-label { font-family: var(--font-caps); font-size: 1.12rem; font-weight: 700; letter-spacing: 0.16em; color: var(--card-text-color-tertiary); }
-.advantage-page .advantage-stats .stat-value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; color: var(--card-text-color-main); font-variant-numeric: lining-nums; }
+.advantage-page .advantage-stats .stat-label { font-family: var(--font-caps); font-size: 1.14rem; font-weight: 600; letter-spacing: 0.16em; color: var(--card-text-color-tertiary); }
+.advantage-page .advantage-stats .stat-value { font-family: var(--font-display); font-size: 1.82rem; font-weight: 600; color: var(--card-text-color-main); font-variant-numeric: lining-nums; text-shadow: var(--ink-bleed-body); }
 
 .advantage-page .advantage-pill-btn, .advantage-page .advantage-btn-primary, .advantage-page .advantage-btn--primary,
 .advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link, .advantage-page .advantage-sort-btn {
@@ -56,7 +56,7 @@
 .advantage-page .advantage-pill-btn, .advantage-page .advantage-btn-primary, .advantage-page .advantage-btn--primary,
 .advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link {
     position: relative; overflow: visible; display: inline-flex; align-items: center; justify-content: center;
-    gap: 0.6rem; min-height: 42px; border-radius: 999px; font-family: var(--font-body); font-weight: 700;
+    gap: 0.6rem; min-height: 42px; border-radius: 999px; font-family: var(--font-body); font-weight: 600;
     text-decoration: none; cursor: pointer; white-space: nowrap;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--spring-ease), box-shadow 0.24s ease;
 }
@@ -70,12 +70,12 @@
 .advantage-page .advantage-btn-primary, .advantage-page .advantage-btn--primary {
     min-height: 46px; padding: 0.85rem 2.8rem;
     border: 1.5px solid var(--orn-gold); background: var(--crown-bg); color: var(--crown-fg);
-    font-size: 1.5rem; letter-spacing: 0.06em;
+    font-size: 1.52rem; letter-spacing: 0.06em;
     box-shadow: inset 0 0 0 1.5px rgba(14, 8, 12, 0.50), inset 0 0 0 2.5px rgba(242, 236, 222, 0.46), 0 8px 20px -9px rgba(0, 0, 0, 0.56);
 }
 .advantage-page .advantage-btn-primary:hover, .advantage-page .advantage-btn--primary:hover { color: var(--crown-fg); transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px rgba(14, 8, 12, 0.42), inset 0 0 0 2.5px var(--orn-gold-hi), 0 12px 26px -9px rgba(0, 0, 0, 0.65); }
 .advantage-page .advantage-btn-primary svg, .advantage-page .advantage-btn--primary svg { width: 18px; height: 18px; flex: 0 0 auto; }
-.advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link { min-height: 44px; padding: 0.75rem 1.7rem; border: 1px solid var(--metal-line); background: var(--crest-bg); color: var(--accent-color); font-size: 1.4rem; }
+.advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link { min-height: 44px; padding: 0.75rem 1.7rem; border: 1px solid var(--metal-line); background: var(--crest-bg); color: var(--accent-color); font-size: 1.42rem; }
 
 .advantage-page .advantage-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; margin: 0 0 1.8rem; }
 .advantage-page .advantage-search-wrap { position: relative; flex: 1 1 240px; min-width: 0; }
@@ -89,7 +89,7 @@
 .advantage-page .advantage-sort-btn:hover { color: var(--accent-color); }
 .advantage-page .advantage-sort-btn[aria-pressed="true"] { background: var(--wax-bg); color: var(--wax-fg); }
 
-.advantage-page .advantage-status { margin: 0 0 1.8rem; padding: 1rem 1.4rem; background: var(--plaque-bg); border-left: 2px solid var(--metal-line); border-radius: 0 8px 8px 0; color: var(--card-text-color-secondary); font-size: 1.4rem; }
+.advantage-page .advantage-status { margin: 0 0 1.8rem; padding: 1rem 1.4rem; background: var(--plaque-bg); border-left: 2px solid var(--metal-line); border-radius: 0 8px 8px 0; color: var(--card-text-color-secondary); font-size: 1.42rem; }
 .advantage-page .advantage-vault [hidden] { display: none !important; }
 
 .advantage-page .advantage-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.8rem; }
@@ -103,57 +103,107 @@
 .advantage-page .advantage-card:hover { --ty: -2px; border-color: var(--orn-gold-hi); box-shadow: var(--glass-shadow); }
 .advantage-page .advantage-card[data-pinned="true"] { border-color: var(--orn-gold); }
 .advantage-page .advantage-card__index { display: flex; flex-direction: column; align-items: center; padding-top: 0.2rem; user-select: none; }
-.advantage-page .advantage-card__num { width: 64px; padding-bottom: 10px; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 3.8rem; line-height: 0.9; color: var(--accent-color); border-bottom: 1px solid var(--gold-rule); }
+.advantage-page .advantage-card__num { width: 64px; padding-bottom: 10px; text-align: center; font-family: var(--font-quill); font-style: normal; font-size: 4.5rem; font-weight: 400; line-height: 0.85; color: var(--accent-color); text-shadow: var(--ink-bleed-quill); border-bottom: 1px solid var(--gold-rule); }
 .advantage-page .advantage-card__body { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
 .advantage-page .advantage-card__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.advantage-page .advantage-badge { display: inline-flex; align-items: center; padding: 0.2rem 0.9rem; border-radius: 999px; border: 1px solid var(--metal-line); background: var(--crest-bg); color: var(--accent-color); font-family: var(--font-caps); font-size: 1.14rem; font-weight: 700; letter-spacing: 0.08em; }
+.advantage-page .advantage-badge { display: inline-flex; align-items: center; padding: 0.2rem 0.9rem; border-radius: 999px; border: 1px solid var(--metal-line); background: var(--crest-bg); color: var(--accent-color); font-family: var(--font-caps); font-size: 1.18rem; font-weight: 600; letter-spacing: 0.08em; }
 .advantage-page .advantage-badge--zip { background: var(--wax-bg); border-color: var(--wax-border); color: var(--wax-fg); }
 .advantage-page .advantage-badge--size { font-family: var(--font-body); font-variant-numeric: lining-nums; }
 .advantage-page .advantage-badge--pinned { border-color: var(--orn-gold); color: var(--gold); }
-.advantage-page .advantage-card__title { margin: 0; font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; line-height: 1.32; color: var(--card-text-color-main); overflow-wrap: anywhere; }
-.advantage-page .advantage-card__filename { display: inline-flex; align-items: center; gap: 0.6rem; align-self: flex-start; max-width: 100%; padding: 0.35rem 0.95rem; border-radius: 8px; border: 1px dashed var(--card-separator-color); background: var(--card-background-solid); color: var(--card-text-color-secondary); font-family: var(--font-mono); font-size: 1.26rem; overflow-wrap: anywhere; }
+.advantage-page .advantage-card__title { margin: 0; font-family: var(--font-display); font-size: 2.15rem; font-weight: 600; line-height: 1.34; letter-spacing: 0.02em; color: var(--card-text-color-main); text-shadow: var(--ink-bleed-title); overflow-wrap: anywhere; }
+.advantage-page .advantage-card__filename { display: inline-flex; align-items: center; gap: 0.6rem; align-self: flex-start; max-width: 100%; padding: 0.35rem 0.95rem; border-radius: 8px; border: 1px dashed var(--card-separator-color); background: var(--card-background-solid); color: var(--card-text-color-secondary); font-family: var(--font-mono); font-style: normal; text-shadow: none; font-size: 1.24rem; overflow-wrap: anywhere; }
 .advantage-page .advantage-card__filename svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--accent-color); }
-.advantage-page .advantage-card__desc { color: var(--card-text-color-secondary); font-size: 1.5rem; line-height: 1.72; overflow-wrap: anywhere; }
+.advantage-page .advantage-card__desc { color: var(--card-text-color-secondary); font-size: 1.52rem; line-height: 1.76; overflow-wrap: anywhere; }
 .advantage-page .advantage-card__desc p { margin: 0 0 0.5rem; }
 .advantage-page .advantage-card__desc p:last-child { margin-bottom: 0; }
-.advantage-page .advantage-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; padding-top: 0.8rem; border-top: 1px solid var(--card-separator-color); color: var(--card-text-color-tertiary); font-size: 1.3rem; }
+.advantage-page .advantage-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; padding-top: 0.8rem; border-top: 1px solid var(--card-separator-color); color: var(--card-text-color-tertiary); font-size: 1.34rem; font-style: italic; }
 .advantage-page .advantage-card__meta span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .advantage-page .advantage-card__meta svg { width: 14px; height: 14px; flex: 0 0 auto; }
 
 .advantage-page .advantage-checksum { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.7rem 1rem; border-radius: 10px; background: var(--card-background-solid); border: 1px solid var(--card-separator-color); font-size: 1.24rem; }
-.advantage-page .advantage-checksum__label { font-family: var(--font-caps); font-weight: 700; letter-spacing: 0.1em; color: var(--accent-color); }
-.advantage-page .advantage-checksum__hash { font-family: var(--font-mono); font-size: 1.2rem; color: var(--card-text-color-main); background: transparent; border: 0; padding: 0; word-break: break-all; flex: 1 1 180px; }
-.advantage-page .advantage-checksum__copy { min-height: 30px; padding: 0.25rem 0.9rem; border-radius: 999px; border: 1px solid var(--metal-line); background: transparent; color: var(--accent-color); font-size: 1.2rem; font-weight: 600; cursor: pointer; }
+.advantage-page .advantage-checksum__label { font-family: var(--font-caps); font-weight: 600; letter-spacing: 0.1em; color: var(--accent-color); }
+.advantage-page .advantage-checksum__hash { font-family: var(--font-mono); font-style: normal; font-feature-settings: normal; text-shadow: none; font-size: 1.2rem; color: var(--card-text-color-main); background: transparent; border: 0; padding: 0; word-break: break-all; flex: 1 1 180px; }
+.advantage-page .advantage-checksum__copy { min-height: 30px; padding: 0.25rem 0.9rem; border-radius: 999px; border: 1px solid var(--metal-line); background: transparent; color: var(--accent-color); font-size: 1.22rem; font-weight: 600; cursor: pointer; }
 .advantage-page .advantage-checksum__copy:hover { background: var(--crown-bg); color: var(--crown-fg); }
 
 .advantage-page .advantage-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.4rem; }
-.advantage-page .advantage-progress { margin-top: 0.6rem; padding: 1rem 1.3rem 1.15rem; border-radius: 10px; background: var(--card-background-solid); border: 1px solid var(--metal-line); }
-.advantage-page .advantage-progress__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.65rem; }
-.advantage-page .advantage-progress__label { font-size: 1.36rem; font-weight: 600; color: var(--card-text-color-secondary); }
-.advantage-page .advantage-progress__value { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--accent-color); }
-.advantage-page .advantage-progress__track { position: relative; height: 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--gold-faint); overflow: hidden; }
-.advantage-page .advantage-progress__fill { height: 100%; border-radius: 999px; background: var(--metal-grad); transition: width 0.45s var(--spring-ease); }
+.advantage-page .advantage-progress {
+    position: relative; margin-top: 0.7rem; padding: 1.15rem 1.45rem 1.4rem;
+    border-radius: 11px; background: var(--card-background-solid);
+    border: 1px solid var(--metal-line);
+    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 18px rgba(0, 0, 0, 0.14);
+}
+.advantage-page .advantage-progress__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+.advantage-page .advantage-progress__label {
+    font-family: var(--font-display); font-size: 1.48rem; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--card-text-color-secondary); text-shadow: var(--ink-bleed-body);
+}
+.advantage-page .advantage-progress__value {
+    font-family: var(--font-quill); font-style: normal; font-size: 3.15rem; font-weight: 400; line-height: 0.88;
+    letter-spacing: 0.02em; color: var(--silk-a, var(--orn-gold-hi));
+    text-shadow: var(--ink-bleed-quill);
+}
+html[data-scheme="light"] .advantage-page .advantage-progress__value,
+html:not([data-scheme="dark"]) .advantage-page .advantage-progress__value {
+    color: var(--accent-color);
+}
+.advantage-page .advantage-progress__track,
+.advantage-page .silk-track {
+    position: relative; height: 26px; border-radius: 999px;
+    background: var(--silk-channel-bg);
+    border: 1px solid var(--metal-line);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.44), inset 0 -1px 0 var(--glass-edge), 0 1px 0 rgba(255, 248, 224, 0.10);
+    overflow: visible;
+}
+.advantage-page .silk-track__eyelet {
+    position: absolute; left: -3px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%);
+    border-radius: 50%; z-index: 6; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, var(--card-background-solid) 0 32%, var(--silk-under-tone) 38%, var(--silk-b) 56%, var(--silk-hi) 74%, var(--silk-c) 92%, var(--silk-under-tone) 100%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.58), 0 0 7px var(--silk-glow);
+}
+.advantage-page .silk-track__warp {
+    position: absolute; left: 12px; right: 12px; top: 50%; height: 1px; transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent 0%, var(--gold-faint) 8%, var(--gold-faint) 92%, transparent 100%);
+    pointer-events: none; z-index: 1;
+}
+.advantage-page .silk-track__tick {
+    position: absolute; top: 50%; width: 5px; height: 5px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--card-background-solid); border: 1px solid var(--metal-line); opacity: 0.78;
+}
+.advantage-page .silk-track__tick--25 { left: 25%; }
+.advantage-page .silk-track__tick--50 { left: 50%; }
+.advantage-page .silk-track__tick--75 { left: 75%; }
+.advantage-page .advantage-progress__fill,
+.advantage-page .silk-fill {
+    position: relative; height: 100%; min-width: 0; border-radius: 999px; z-index: 2;
+    background: transparent;
+    transition: width 0.55s var(--spring-ease);
+}
+.advantage-page .silk-fill.is-empty .silk-fill__clip,
+.advantage-page .silk-fill.is-empty .silk-fill__knot { display: none; }
+.advantage-page .silk-fill.is-complete .silk-fill__knot { right: -3px; }
 
 .advantage-page .advantage-empty { padding: 3.4rem 2.2rem 3rem; text-align: center; background: var(--plaque-bg); border: 1px solid var(--metal-line); border-radius: 10px; }
 .advantage-page .advantage-empty__icon { width: 58px; height: 58px; margin: 0 auto 1.4rem; border-radius: 50%; border: 1px solid var(--metal-line); outline: 1px solid var(--gold-faint); outline-offset: 4px; display: grid; place-items: center; color: var(--accent-color); background: var(--card-background-solid); }
 .advantage-page .advantage-empty__icon svg { width: 26px; height: 26px; }
-.advantage-page .advantage-empty__title { margin: 0 0 0.8rem; font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--card-text-color-main); }
+.advantage-page .advantage-empty__title { margin: 0 0 0.8rem; font-family: var(--font-display); font-size: 2.2rem; font-weight: 600; color: var(--card-text-color-main); text-shadow: var(--ink-bleed-title); }
 .advantage-page .advantage-empty__fleuron { width: 152px; max-width: 68%; height: 15px; margin: 0 auto 1.4rem; background: var(--metal-grad); -webkit-mask: var(--mask-fleuron) center / contain no-repeat; mask: var(--mask-fleuron) center / contain no-repeat; }
 .advantage-page .advantage-empty__desc { max-width: 48ch; margin: 0 auto 2rem; color: var(--card-text-color-secondary); font-size: 1.5rem; line-height: 1.8; }
 .advantage-page .advantage-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 
 .advantage-page .advantage-error { padding: 1.8rem; border: 1px solid var(--accent-border); border-radius: 10px; background: var(--plaque-bg); color: var(--card-text-color-main); }
 .advantage-page .advantage-error p { margin: 0 0 1.2rem; }
-.advantage-page .advantage-afterword { margin-top: 2.6rem; padding-top: 2rem; border-top: 1px solid var(--card-separator-color); color: var(--card-text-color-secondary); line-height: 1.82; font-size: 1.5rem; }
+.advantage-page .advantage-afterword { margin-top: 2.6rem; padding-top: 2rem; border-top: 1px solid var(--card-separator-color); color: var(--card-text-color-secondary); line-height: 1.84; font-size: 1.54rem; }
 .advantage-page .advantage-afterword p { margin: 0 0 1rem; }
 
 .advantage-page .advantage-guide { margin-top: 1.6rem; border: 1px solid var(--metal-line); border-radius: 10px; background: var(--card-background-solid); overflow: hidden; }
-.advantage-page .advantage-guide summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.8rem; cursor: pointer; list-style: none; color: var(--accent-color); font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; user-select: none; }
+.advantage-page .advantage-guide summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.8rem; cursor: pointer; list-style: none; color: var(--accent-color); font-family: var(--font-display); font-size: 1.64rem; font-weight: 600; user-select: none; text-shadow: var(--ink-bleed-body); }
 .advantage-page .advantage-guide summary::-webkit-details-marker { display: none; }
-.advantage-page .advantage-guide summary::after { content: "展开 ▾"; font-family: var(--font-body); font-size: 1.3rem; color: var(--card-text-color-tertiary); }
+.advantage-page .advantage-guide summary::after { content: "展开 ▾"; font-family: var(--font-body); font-size: 1.3rem; color: var(--card-text-color-tertiary); white-space: nowrap; flex-shrink: 0; }
 .advantage-page .advantage-guide[open] summary::after { content: "收起 ▴"; }
-.advantage-page .advantage-guide__body { padding: 0 1.8rem 1.8rem; border-top: 1px solid var(--card-separator-color); font-size: 1.46rem; line-height: 1.8; }
-.advantage-page .advantage-guide__body h4 { margin: 1.4rem 0 0.6rem; font-family: var(--font-display); font-size: 1.6rem; color: var(--card-text-color-main); }
+.advantage-page .advantage-guide__body { padding: 0 1.8rem 1.8rem; border-top: 1px solid var(--card-separator-color); font-size: 1.48rem; line-height: 1.82; }
+.advantage-page .advantage-guide__body h4 { margin: 1.4rem 0 0.6rem; font-family: var(--font-display); font-size: 1.64rem; font-weight: 600; color: var(--card-text-color-main); }
 .advantage-page .advantage-guide__body ol { margin: 0.5rem 0 1rem; padding-left: 2rem; }
 
 @media (max-width: 767px) {
@@ -161,15 +211,20 @@
     .advantage-page .advantage-vault-heading { padding-right: 84px; }
     .advantage-page .advantage-seal { top: 18px; right: 16px; width: 70px; height: 70px; }
     .advantage-page .advantage-seal span, .advantage-page .advantage-seal small { font-size: 0.8rem; }
-    .advantage-page .advantage-seal strong { font-size: 1.65rem; }
+    .advantage-page .advantage-seal strong { font-size: 2rem; }
     .advantage-page .advantage-card { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.8rem 1.5rem; }
     .advantage-page .advantage-card__index { align-items: flex-start; }
-    .advantage-page .advantage-card__num { width: 54px; font-size: 3.1rem; }
+    .advantage-page .advantage-card__num { width: 54px; font-size: 3.6rem; }
     .advantage-page .advantage-btn-primary, .advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link { width: 100%; }
+    .advantage-page .advantage-progress__value { font-size: 2.85rem; }
+    .advantage-page .advantage-afterword { padding-bottom: 1.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .advantage-page .advantage-card, .advantage-page .advantage-pill-btn, .advantage-page .advantage-btn-primary,
     .advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link, .advantage-page .advantage-progress__fill,
-    .advantage-page .advantage-pill-btn.is-spinning svg { transition: none !important; animation: none !important; transform: none !important; }
+    .advantage-page .advantage-pill-btn.is-spinning svg,
+    .advantage-page .silk-braid, .advantage-page .silk-fill__sheen, .advantage-page .silk-fill__knot { transition: none !important; animation: none !important; }
+    .advantage-page .advantage-card, .advantage-page .advantage-pill-btn, .advantage-page .advantage-btn-primary,
+    .advantage-page .advantage-btn-secondary, .advantage-page .advantage-btn-link { transform: none !important; }
 }

@@ -570,14 +570,36 @@
             var progHead = makeEl('div', 'advantage-progress__head');
             progHead.appendChild(makeEl('span', 'advantage-progress__label', progLabel));
             progHead.appendChild(makeEl('strong', 'advantage-progress__value', pct + '%'));
-            var progTrack = makeEl('div', 'advantage-progress__track');
+            var progTrack = makeEl('div', 'advantage-progress__track silk-track');
             progTrack.setAttribute('role', 'progressbar');
             progTrack.setAttribute('aria-label', progLabel);
             progTrack.setAttribute('aria-valuemin', '0');
             progTrack.setAttribute('aria-valuemax', '100');
             progTrack.setAttribute('aria-valuenow', String(pct));
-            var progFill = makeEl('div', 'advantage-progress__fill');
+            var eyelet = makeEl('span', 'silk-track__eyelet');
+            eyelet.setAttribute('aria-hidden', 'true');
+            progTrack.appendChild(eyelet);
+            var warp = makeEl('span', 'silk-track__warp');
+            warp.setAttribute('aria-hidden', 'true');
+            ['25', '50', '75'].forEach(function (mark) {
+                var tick = makeEl('i', 'silk-track__tick silk-track__tick--' + mark);
+                warp.appendChild(tick);
+            });
+            progTrack.appendChild(warp);
+            var progFill = makeEl('div', 'advantage-progress__fill silk-fill' + (pct <= 0 ? ' is-empty' : '') + (pct >= 100 ? ' is-complete' : ''));
             progFill.style.width = pct + '%';
+            var clip = makeEl('span', 'silk-fill__clip');
+            clip.setAttribute('aria-hidden', 'true');
+            var braid = makeEl('span', 'silk-braid');
+            ['under', 'shadow', 'a', 'b', 'c', 'glint'].forEach(function (layer) {
+                braid.appendChild(makeEl('i', 'silk-strand silk-strand--' + layer));
+            });
+            clip.appendChild(braid);
+            clip.appendChild(makeEl('span', 'silk-fill__sheen'));
+            progFill.appendChild(clip);
+            var knot = makeEl('span', 'silk-fill__knot');
+            knot.setAttribute('aria-hidden', 'true');
+            progFill.appendChild(knot);
             progTrack.appendChild(progFill);
             progWrap.appendChild(progHead);
             progWrap.appendChild(progTrack);

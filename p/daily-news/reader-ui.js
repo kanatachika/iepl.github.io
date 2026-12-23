@@ -26,6 +26,8 @@
   const filterBtns = Array.from(document.querySelectorAll('.news-filter-btn[data-filter]'));
   const sectionsEl = document.getElementById('sections');
   const progressEl = document.getElementById('news-progress');
+  const silkWrapEl = document.getElementById('news-silk-progress');
+  const silkBarEl = silkWrapEl ? silkWrapEl.querySelector('.reading-progress__bar') : null;
   const backTopBtn = document.getElementById('site-backtop');
 
   // Ensure V2 ornament tier classes coexist safely without clobbering template classes
@@ -291,10 +293,20 @@
     const scrollY = window.scrollY || window.pageYOffset || 0;
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
+    const pct = maxScroll > 0
+      ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100))
+      : 0;
+
     if (progressEl) {
-      progressEl.value = maxScroll > 0
-        ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100))
-        : 0;
+      progressEl.value = pct;
+    }
+
+    if (silkWrapEl) {
+      silkWrapEl.classList.toggle('is-active', pct > 0.2);
+    }
+
+    if (silkBarEl) {
+      silkBarEl.style.width = `${pct.toFixed(2)}%`;
     }
 
     if (backTopBtn) {

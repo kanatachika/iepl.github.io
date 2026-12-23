@@ -615,19 +615,20 @@
       });
     }
 
+    let progressWrap = null;
     let progressBar = null;
     if (document.body.classList.contains('article-page')) {
-      let wrap = document.querySelector('.reading-progress');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.className = 'reading-progress';
-        wrap.setAttribute('aria-hidden', 'true');
+      progressWrap = document.querySelector('.reading-progress');
+      if (!progressWrap) {
+        progressWrap = document.createElement('div');
+        progressWrap.className = 'reading-progress';
+        progressWrap.setAttribute('aria-hidden', 'true');
         const bar = document.createElement('div');
         bar.className = 'reading-progress__bar';
-        wrap.appendChild(bar);
-        document.body.appendChild(wrap);
+        progressWrap.appendChild(bar);
+        document.body.appendChild(progressWrap);
       }
-      progressBar = wrap.querySelector('.reading-progress__bar');
+      progressBar = progressWrap.querySelector('.reading-progress__bar');
     }
 
     const ringCircle = backTop.querySelector('.site-backtop__progress');
@@ -640,7 +641,8 @@
       const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       backTop.classList.toggle('is-visible', y > 240);
       if (ringCircle) ringCircle.style.strokeDashoffset = (c * (1 - ratio)).toFixed(2);
-      if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      if (progressWrap) progressWrap.classList.toggle('is-active', ratio > 0.002);
+      if (progressBar) progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
     };
 
     const schedule = () => {

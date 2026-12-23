@@ -36,6 +36,12 @@ REQUIRED_PATTERN_VARS = (
     '--mask-leaf',
     '--mask-rivet',
     '--mask-wax-seal',
+    '--silk-under',
+    '--silk-shadow',
+    '--silk-over-a',
+    '--silk-over-b',
+    '--silk-over-c',
+    '--silk-glint',
 )
 
 
@@ -134,6 +140,10 @@ class CspAndCssHygieneTest(unittest.TestCase):
                 self.assertIn('--damask-spring:', text)
                 self.assertIn('--lace-edge-h:', text)
                 self.assertIn('--lace-corner-tl:', text)
+                self.assertIn('--silk-over-a:', text)
+                self.assertIn('Pinyon Script', text)
+                self.assertIn('IM Fell English', text)
+                self.assertIn('LXGW WenKai', text)
                 self.assertIn('data:image/svg+xml', text)
                 _check_css_data_uris(self, bundle.name, text)
 

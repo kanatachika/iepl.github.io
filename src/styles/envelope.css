@@ -53,7 +53,7 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
     background: var(--wax-bg);
     box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.38), inset 0 2px 3px rgba(255, 240, 224, 0.24), 0 4px 10px rgba(12, 8, 12, 0.52);
     display: grid; place-items: center; color: var(--orn-gold-hi);
-    font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 800; font-size: calc(var(--env-w) * 0.095); line-height: 1;
+    font-family: var(--font-quill, "Pinyon Script", Georgia, serif); font-style: normal; font-weight: 400; font-size: calc(var(--env-w) * 0.125); line-height: 1;
     text-shadow: 0 1px 1px rgba(12, 8, 10, 0.7);
 }
 .envelope-intro .seal-half::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid var(--wax-border); opacity: 0.7; }
@@ -96,7 +96,7 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
 .envelope-intro .letter-drop { display: inline-block; margin-right: 0.04em; font-size: 1.65em; line-height: 1; vertical-align: -0.12em; color: var(--orn-rose); text-shadow: 1px 1px 0 rgba(120, 96, 68, 0.3); }
 .envelope-intro .letter-fleuron { width: 152px; max-width: 70%; height: 15px; margin: 14px auto; background: var(--orn-gold-lo); -webkit-mask: var(--mask-fleuron) center / contain no-repeat; mask: var(--mask-fleuron) center / contain no-repeat; }
 .envelope-intro .letter-ja { margin: 0 0 8px; font-family: var(--ja-serif); font-size: clamp(15px, 1.4vw, 19px); line-height: 1.6; color: var(--env-ink); }
-.envelope-intro .letter-en { margin: 0; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: clamp(16px, 1.45vw, 20px); line-height: 1.5; color: #2b1719; }
+.envelope-intro .letter-en { margin: 0; font-family: var(--font-quill, "Pinyon Script", Georgia, serif); font-style: normal; font-size: clamp(23px, 2.1vw, 30px); line-height: 1.35; color: #2b1719; text-shadow: 0 0 1px rgba(56, 30, 14, 0.25); }
 
 .envelope-intro .letter-enter {
     position: relative; overflow: visible; display: inline-flex; align-items: center; justify-content: center;

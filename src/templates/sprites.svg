@@ -89,7 +89,7 @@
       <circle cx="20" cy="20" r="18" fill="currentColor" opacity=".16"/>
       <circle cx="20" cy="20" r="15.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
       <circle cx="20" cy="20" r="12.5" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="2 2"/>
-      <text x="20" y="25" text-anchor="middle" font-family="Cinzel, Playfair Display, Georgia, serif" font-size="14" font-weight="700" fill="currentColor">T</text>
+      <text x="20" y="25" text-anchor="middle" font-family="'Pinyon Script', 'IM Fell English', Georgia, serif" font-size="16" font-weight="400" fill="currentColor">T</text>
     </symbol>
   </defs>
 </svg>

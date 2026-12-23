@@ -1,56 +1,12 @@
 /* ==========================================================================
-   tachika V3 — Couture Crystal Damask & Warm-Tea Parchment Tokens
-   - Zero hardcoded antique brass SVG data URIs; all lace,
-     damask, watermarks & dividers tint dynamically via per-realm metal tokens.
+   tachika V4 — Couture Crystal Damask, 1800s British Quill & Golden Silk Tokens
+   - Zero hardcoded antique brass SVG data URIs; all lace, damask, watermarks,
+     dividers & 3-strand braided silk progress tint dynamically per realm.
    - Dark modes: translucent crystal velvet glaze (0.80–0.82 opacity)
    - Light modes: classical warm-tea parchment manuscript (0.83–0.85 opacity)
-   - Self-hosted fonts only: Playfair Display, EB Garamond, Cinzel.
+   - Self-hosted OFL fonts loaded via fonts.css:
+     Pinyon Script, IM Fell English (Normal/Italic/SC), LXGW WenKai (Regular/Medium).
    ========================================================================== */
-
-@font-face {
-    font-family: "Playfair Display";
-    font-style: normal;
-    font-weight: 400 900;
-    font-display: swap;
-    src: url("../fonts/playfair-display-latin-wght-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: "Playfair Display";
-    font-style: italic;
-    font-weight: 400 900;
-    font-display: swap;
-    src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: "EB Garamond";
-    font-style: normal;
-    font-weight: 400 800;
-    font-display: swap;
-    src: url("../fonts/eb-garamond-latin-wght-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: "EB Garamond";
-    font-style: italic;
-    font-weight: 400 800;
-    font-display: swap;
-    src: url("../fonts/eb-garamond-latin-wght-italic.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: "Cinzel";
-    font-style: normal;
-    font-weight: 400 900;
-    font-display: swap;
-    src: url("../fonts/cinzel-latin-wght-normal.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 @property --ren-angle {
     syntax: "<angle>";
@@ -59,16 +15,33 @@
 }
 
 :root {
-    --zh-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", serif;
-    --zh-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", var(--zh-serif);
-    --ja-serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
-    --font-display: "Playfair Display", Georgia, var(--zh-serif);
-    --font-body: "EB Garamond", Georgia, var(--zh-serif);
-    --font-caps: "Cinzel", "Playfair Display", var(--zh-serif);
+    --zh-quill: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif;
+    --zh-serif: var(--zh-quill);
+    --zh-kai: var(--zh-quill);
+    --ja-serif: "LXGW WenKai", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+    --font-quill: "Pinyon Script", "IM Fell English", var(--zh-quill), Georgia, serif;
+    --font-display: "IM Fell English", var(--zh-quill), Georgia, serif;
+    --font-body: "IM Fell English", var(--zh-quill), Georgia, serif;
+    --font-caps: "IM Fell English SC", "IM Fell English", var(--zh-quill), Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --base-font-family: var(--font-body);
     --article-font-family: var(--font-body);
     --code-font-family: var(--font-mono);
+
+    /* Vintage 1800s dip-ink manuscript halos (re-tuned per scheme below) */
+    --ink-bleed-title: 0 1px 0 rgba(255, 250, 236, 0.56), 0 0 1.4px rgba(52, 30, 14, 0.28), 0 2px 5px rgba(48, 28, 12, 0.14);
+    --ink-bleed-quill: 0 1px 0 rgba(255, 248, 230, 0.64), 0 0 1.6px rgba(68, 36, 16, 0.34), 0 2px 7px rgba(56, 30, 12, 0.18);
+    --ink-bleed-body: 0 0 0.45px rgba(48, 30, 18, 0.16);
+
+    /* 3-strand braided golden silk defaults (refined across all 8 deity modes) */
+    --silk-hi: #fff8df;
+    --silk-a: #f2d58b;
+    --silk-b: #d4a64a;
+    --silk-c: #a87b2c;
+    --silk-under-tone: #6f4e18;
+    --silk-cast-shadow: rgba(40, 24, 10, 0.52);
+    --silk-glow: rgba(226, 186, 98, 0.46);
+    --silk-channel-bg: linear-gradient(180deg, rgba(46, 32, 18, 0.22) 0%, rgba(28, 18, 10, 0.14) 55%, rgba(56, 40, 24, 0.18) 100%);
 
     /* Layout geometry */
     --card-border-radius: 14px;
@@ -664,6 +637,236 @@ html[data-season="winter"][data-scheme="dark"] {
     --crest-bg: linear-gradient(180deg, rgba(20, 29, 49, 0.86) 0%, rgba(11, 17, 31, 0.88) 100%);
 }
 
+/* ==========================================================================
+   V4 — 8-Mode Vintage Dip-Ink Aura & 3-Strand Golden Silk Palettes
+   ========================================================================== */
+html[data-scheme="dark"] {
+    --ink-bleed-title: 0 1px 2px rgba(0, 0, 0, 0.62), 0 0 10px rgba(242, 224, 178, 0.16), 0 0 1.4px rgba(248, 234, 198, 0.22);
+    --ink-bleed-quill: 0 1px 3px rgba(0, 0, 0, 0.72), 0 0 14px var(--silk-glow), 0 0 2px rgba(255, 244, 214, 0.28);
+    --ink-bleed-body: 0 1px 1px rgba(0, 0, 0, 0.36);
+    --silk-cast-shadow: rgba(5, 3, 7, 0.78);
+    --silk-channel-bg: linear-gradient(180deg, rgba(4, 6, 12, 0.68) 0%, rgba(10, 14, 24, 0.44) 55%, rgba(4, 6, 12, 0.58) 100%);
+}
+
+html[data-season="spring"][data-scheme="dark"] {
+    --silk-hi: #fffbe8; --silk-a: #f3e6be; --silk-b: #d8be7a; --silk-c: #b08f4a; --silk-under-tone: #735c2c;
+    --silk-glow: rgba(232, 210, 146, 0.52);
+    --silk-channel-bg: linear-gradient(180deg, rgba(4, 14, 14, 0.72) 0%, rgba(10, 24, 24, 0.46) 55%, rgba(4, 14, 14, 0.62) 100%);
+}
+html[data-season="spring"][data-scheme="light"],
+html[data-season="spring"]:not([data-scheme="dark"]) {
+    --silk-hi: #fff8de; --silk-a: #e8cf86; --silk-b: #c29c46; --silk-c: #8e6c24; --silk-under-tone: #5e4516;
+    --silk-glow: rgba(196, 158, 74, 0.40);
+}
+
+html[data-season="summer"][data-scheme="dark"] {
+    --silk-hi: #fff8dc; --silk-a: #fae2a4; --silk-b: #ddb050; --silk-c: #b4802a; --silk-under-tone: #744f16;
+    --silk-glow: rgba(236, 188, 92, 0.56);
+    --silk-channel-bg: linear-gradient(180deg, rgba(3, 12, 20, 0.72) 0%, rgba(8, 22, 34, 0.48) 55%, rgba(3, 12, 20, 0.62) 100%);
+}
+html[data-season="summer"][data-scheme="light"],
+html[data-season="summer"]:not([data-scheme="dark"]) {
+    --silk-hi: #fff7da; --silk-a: #f0cf78; --silk-b: #c99636; --silk-c: #92661a; --silk-under-tone: #624210;
+    --silk-glow: rgba(206, 154, 58, 0.42);
+}
+
+html[data-season="autumn"][data-scheme="dark"] {
+    --silk-hi: #fff5e4; --silk-a: #f8ddba; --silk-b: #dca264; --silk-c: #b47740; --silk-under-tone: #734722;
+    --silk-glow: rgba(232, 170, 108, 0.54);
+    --silk-channel-bg: linear-gradient(180deg, rgba(14, 4, 8, 0.72) 0%, rgba(26, 10, 16, 0.48) 55%, rgba(14, 4, 8, 0.62) 100%);
+}
+html[data-season="autumn"][data-scheme="light"],
+html[data-season="autumn"]:not([data-scheme="dark"]) {
+    --silk-hi: #fff4e0; --silk-a: #ebca88; --silk-b: #c48c44; --silk-c: #8e5c24; --silk-under-tone: #5e3a16;
+    --silk-glow: rgba(198, 140, 74, 0.42);
+}
+
+html[data-season="winter"][data-scheme="dark"] {
+    --silk-hi: #fffbef; --silk-a: #f5e6bc; --silk-b: #d5b874; --silk-c: #aa8844; --silk-under-tone: #6c5426;
+    --silk-glow: rgba(228, 200, 134, 0.54);
+    --silk-channel-bg: linear-gradient(180deg, rgba(5, 8, 18, 0.72) 0%, rgba(12, 18, 34, 0.48) 55%, rgba(5, 8, 18, 0.62) 100%);
+}
+html[data-season="winter"][data-scheme="light"],
+html[data-season="winter"]:not([data-scheme="dark"]) {
+    --silk-hi: #fff8e2; --silk-a: #e8cf88; --silk-b: #bf9846; --silk-c: #8c6824; --silk-under-tone: #5c4214;
+    --silk-glow: rgba(192, 154, 72, 0.40);
+}
+
+/* ==========================================================================
+   Shared 3-Strand Braided Dynamic Golden Silk Engine (Vault & Top Bars)
+   ========================================================================== */
+@keyframes silk-weave-advance {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(72px, 0, 0); }
+}
+@keyframes silk-weave-advance-compact {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(48px, 0, 0); }
+}
+@keyframes silk-glint-flow {
+    from { background-position: 200% 0; }
+    to   { background-position: 0% 0; }
+}
+@keyframes silk-knot-pulse {
+    0%, 100% {
+        transform: translateY(-50%) scale(0.95);
+        box-shadow: 0 0 0 1.5px var(--silk-under-tone), 0 0 8px 1px var(--silk-glow), 0 0 16px 2px var(--silk-glow);
+    }
+    50% {
+        transform: translateY(-50%) scale(1.10);
+        box-shadow: 0 0 0 2px var(--silk-a), 0 0 12px 3px var(--silk-glow), 0 0 22px 4px var(--silk-glow);
+    }
+}
+
+.silk-fill__clip {
+    position: absolute;
+    inset: 1px 0 1px 6px;
+    overflow: hidden;
+    border-radius: 999px 4px 4px 999px;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 4px var(--silk-glow));
+}
+.silk-braid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -72px;
+    width: calc(100% + 72px);
+    animation: silk-weave-advance 2.15s linear infinite;
+    will-change: transform;
+}
+.silk-braid--compact {
+    left: -48px;
+    width: calc(100% + 48px);
+    animation: silk-weave-advance-compact 1.85s linear infinite;
+}
+.silk-strand {
+    position: absolute;
+    inset: 0;
+    display: block;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: left center;
+    mask-position: left center;
+    -webkit-mask-size: 72px 100%;
+    mask-size: 72px 100%;
+}
+.silk-braid--compact .silk-strand {
+    -webkit-mask-size: 48px 100%;
+    mask-size: 48px 100%;
+}
+.silk-strand--under {
+    z-index: 1;
+    background: linear-gradient(180deg, var(--silk-under-tone) 0%, var(--silk-c) 50%, var(--silk-under-tone) 100%);
+    -webkit-mask-image: var(--silk-under);
+    mask-image: var(--silk-under);
+}
+.silk-strand--shadow {
+    z-index: 2;
+    background: var(--silk-cast-shadow);
+    -webkit-mask-image: var(--silk-shadow);
+    mask-image: var(--silk-shadow);
+}
+.silk-strand--a {
+    z-index: 3;
+    background: linear-gradient(180deg, var(--silk-hi) 0%, var(--silk-a) 52%, var(--silk-b) 100%);
+    -webkit-mask-image: var(--silk-over-a);
+    mask-image: var(--silk-over-a);
+}
+.silk-strand--b {
+    z-index: 4;
+    background: linear-gradient(180deg, var(--silk-a) 0%, var(--silk-b) 54%, var(--silk-c) 100%);
+    -webkit-mask-image: var(--silk-over-b);
+    mask-image: var(--silk-over-b);
+}
+.silk-strand--c {
+    z-index: 5;
+    background: linear-gradient(180deg, var(--silk-b) 0%, var(--silk-c) 54%, var(--silk-under-tone) 100%);
+    -webkit-mask-image: var(--silk-over-c);
+    mask-image: var(--silk-over-c);
+}
+.silk-strand--glint {
+    z-index: 6;
+    background: linear-gradient(90deg, rgba(255, 252, 238, 0.35) 0%, #fffef8 22%, rgba(255, 250, 230, 0.25) 48%, #fffef8 74%, rgba(255, 252, 238, 0.35) 100%);
+    background-size: 200% 100%;
+    opacity: 0.94;
+    -webkit-mask-image: var(--silk-glint);
+    mask-image: var(--silk-glint);
+    animation: silk-glint-flow 2.4s linear infinite;
+}
+.silk-fill__sheen { display: none; }
+.silk-fill__knot {
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    z-index: 8;
+    pointer-events: none;
+    background: radial-gradient(circle at 34% 30%, #fffef8 0%, var(--silk-hi) 32%, var(--silk-a) 62%, var(--silk-c) 100%);
+    border: 1.5px solid var(--silk-hi);
+    transform: translateY(-50%);
+    animation: silk-knot-pulse 2.2s ease-in-out infinite;
+}
+.silk-fill__knot::before,
+.silk-fill__knot::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 50%;
+    height: 1.8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--silk-c), var(--silk-hi), var(--silk-b));
+    opacity: 0.65;
+}
+.silk-fill__knot::before { transform: translateY(-50%) rotate(32deg); }
+.silk-fill__knot::after { transform: translateY(-50%) rotate(-32deg); }
+
+/* Compact top reading progress silk bar (shared by article pages & daily-news) */
+.reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 11px;
+    z-index: 65;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    background: linear-gradient(180deg, rgba(6, 8, 16, 0.34) 0%, transparent 100%);
+}
+html[data-scheme="light"] .reading-progress,
+html:not([data-scheme="dark"]) .reading-progress {
+    background: linear-gradient(180deg, rgba(48, 32, 16, 0.14) 0%, transparent 100%);
+}
+.reading-progress.is-active { opacity: 1; }
+.reading-progress__bar {
+    position: relative;
+    display: block;
+    width: 0;
+    height: 100%;
+    min-width: 0;
+    transition: width 0.08s linear;
+}
+.reading-progress .silk-fill__clip {
+    inset: 0;
+    border-radius: 0;
+}
+.silk-fill__knot--compact {
+    right: -4px;
+    width: 9px;
+    height: 9px;
+    border-width: 1px;
+}
+.silk-fill__knot--compact::before,
+.silk-fill__knot--compact::after {
+    left: -2px;
+    right: -2px;
+    height: 1.5px;
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :root,
     html[data-scheme="light"] {
@@ -689,5 +892,7 @@ html[data-season="winter"][data-scheme="dark"] {
 @keyframes soft-light-drift { from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); } to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); } }
 @keyframes ren-gold-flow { 0% { --ren-angle: 0deg; } 100% { --ren-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+    ::view-transition-old(root), ::view-transition-new(root),
+    .silk-braid, .silk-braid--compact, .silk-strand--glint, .silk-fill__sheen, .silk-fill__knot { animation: none !important; }
+    .reading-progress__bar { transition: none !important; }
 }

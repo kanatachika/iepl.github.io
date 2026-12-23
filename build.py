@@ -36,9 +36,9 @@ FONTS_DIR = ROOT / "fonts"
 LIVE2D_DIR = ROOT / "live2d"
 
 CSS_BUNDLES: dict[str, list[str]] = {
-    "site": ["tokens.css", "patterns.css", "base.css", "components.css", "envelope.css"],
-    "news": ["tokens.css", "patterns.css", "news.css", "envelope.css"],
-    "advantage": ["tokens.css", "patterns.css", "base.css", "components.css", "advantage.css", "envelope.css"],
+    "site": ["fonts.css", "tokens.css", "patterns.css", "base.css", "components.css", "envelope.css"],
+    "news": ["fonts.css", "tokens.css", "patterns.css", "news.css", "envelope.css"],
+    "advantage": ["fonts.css", "tokens.css", "patterns.css", "base.css", "components.css", "advantage.css", "envelope.css"],
     "waifu": ["waifu.css"],
 }
 

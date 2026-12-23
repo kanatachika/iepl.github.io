@@ -1196,15 +1196,15 @@ html[data-news-filter="intl"] .story-card.is-domestic { display: none; }
 
 /* ==========================================================================
    巴洛克 · 毛玻璃报刊层 (feat/soft-glass-redesign)
-   与主站共用 /fonts 下的 Playfair Display / EB Garamond / Cinzel（同源，符合 font-src 'self'）
+   与主站共用 /fonts 下的 Pinyon Script / IM Fell English / LXGW WenKai（同源，符合 font-src 'self'）
    配色：酒红、古金、象牙白；玻璃底色按“任意照片像素”最坏情况取值，正文对比度 >= 4.5:1
    ========================================================================== */
 
 :root,
 html[data-scheme="light"] {
-  --serif: "Playfair Display", Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --sans: "EB Garamond", Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --caps: "Cinzel", "Playfair Display", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  --serif: "IM Fell English", "LXGW WenKai", Georgia, "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --sans: "IM Fell English", "LXGW WenKai", Georgia, "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --caps: "IM Fell English SC", "IM Fell English", "LXGW WenKai", Georgia, serif;
   --ink: #2A1118;
   --quiet: #4A2C33;
   --body-background: #EFE4CF;
