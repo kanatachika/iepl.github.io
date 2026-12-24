@@ -150,6 +150,21 @@ class CspAndCssHygieneTest(unittest.TestCase):
                     self.assertIn('min-width: 768px', outer)
         self.assertGreaterEqual(used, 8)
 
+    def test_theme_switch_fades_panels_together_with_their_text(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'base.css').read_text(encoding='utf-8')
+        fading = {selector.strip()
+                  for context, body in _rules_with_context(css)
+                  if len(context) == 1 and re.search(r'transition:[^;]*background-color[^;]*\bcolor\b', body)
+                  for selector in re.split(r',(?![^()]*\))', context[0])}
+        for target in (
+            '.section-header',
+            '.search-panel',
+            '.article-list--compact',
+            '.article-list--compact :is(.article-title, .article-preview, time)',
+        ):
+            with self.subTest(target=target):
+                self.assertIn(f'html.is-theme-switching {target}', fading)
+
     def test_left_sidebar_sticks_only_when_the_window_is_tall_enough(self) -> None:
         css = (ROOT / 'src' / 'styles' / 'base.css').read_text(encoding='utf-8')
         sticky = [context[:-1] for context, body in _rules_with_context(css)
