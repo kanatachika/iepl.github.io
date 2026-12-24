@@ -680,9 +680,10 @@
         controls.seasonLi.addEventListener('focus', warmNextSeason, { passive: true });
       }
       bindActivate(controls.seasonLi, () => {
-        const next = SEASONS[(seasonIdx(currentSeasonKey) + 1) % SEASONS.length].key;
-        applySeason(next, { li: controls.seasonLi, source: 'user' });
-        if (window.TachikaFX) window.TachikaFX.play('season');
+        const next = SEASONS[(seasonIdx(currentSeasonKey) + 1) % SEASONS.length];
+        applySeason(next.key, { li: controls.seasonLi, source: 'user' });
+        window.TachikaFX?.play('season');
+        window.TachikaFX?.emblem?.(next.full);
       });
       bindActivate(controls.schemeLi, toggleScheme);
       bindActivate(controls.soundLi, toggleSound);

@@ -48,7 +48,7 @@
 }
 #waifu-tool .waifu-tool-btn:hover { background: var(--crown-bg, #283652); color: var(--crown-fg, #f1f3f8); transform: scale(1.08); }
 #waifu-tool .waifu-tool-btn:active { transform: scale(0.94); }
-#waifu-tool .waifu-tool-btn:focus-visible, #waifu-toggle:focus-visible, .waifu-badge:focus-visible { outline: 2px solid var(--orn-gold-hi, #eef1f7); outline-offset: 2px; }
+#waifu-tool .waifu-tool-btn:focus-visible, #waifu-toggle:focus-visible, .waifu-badge:focus-visible { outline: 2px solid var(--focus-ring, #eef1f7); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus-halo, transparent); }
 #waifu-tool .waifu-tool-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; pointer-events: none; }
 
 #waifu-toggle, .waifu-badge {
@@ -72,6 +72,25 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     #waifu-tips, #waifu-toggle, .waifu-badge { background-color: var(--card-background-solid, #f2ecdf); }
+}
+
+/* Crystal glass, tablet and up (tokens live in tokens.css). */
+@supports (color: color-mix(in srgb, red, red)) {
+    @media (min-width: 768px) {
+        #waifu-tips, #waifu-toggle:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+        #waifu-toggle:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
+    }
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, red, red)) {
+    @media (min-width: 768px) {
+        #waifu-tips, #waifu-toggle:not(:hover) {
+            background-image: var(--crystal-float-image);
+            -webkit-backdrop-filter: var(--crystal-float-filter);
+            backdrop-filter: var(--crystal-float-filter);
+        }
+        #waifu-tips { background-color: var(--crystal-bubble-bg); }
+        #waifu-toggle:not(:hover) { background-color: var(--crystal-float-bg); }
+    }
 }
 
 /* The expanded canvas and its toolbar occupy the bottom-right corner. */

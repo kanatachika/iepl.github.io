@@ -176,6 +176,8 @@
       const idx = SEASONS.indexOf(cur);
       const next = SEASONS[(idx + 1) % SEASONS.length];
       applySeason(next, true, true);
+      // The emblem names the deity first, as the other pages do.
+      window.TachikaFX?.emblem?.(SEASON_NAMES[next].split(' · ').reverse().join(' · '));
     });
   }
 

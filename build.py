@@ -262,8 +262,9 @@ def render_post_card(post: dict, base: str, index_label: str, is_lcp: bool = Fal
         w = int(cover.get("width", 800))
         h = int(cover.get("height", 450))
         alt = html.escape(cover.get("alt", post["title"]))
+        frame = "article-image article-image--wide" if w >= 2 * h else "article-image"
         image_html = (
-            f'      <div class="article-image">\n'
+            f'      <div class="{frame}">\n'
             f'        <a href="{href}">\n'
             f'          <img src="{src}"{srcset_attr} width="{w}" height="{h}" '
             f'loading="{loading}" decoding="async"{fetchpriority} alt="{alt}">\n'
@@ -331,6 +332,21 @@ def render_compact_post(post: dict, base: str) -> str:
         f'{thumb_html}'
         f'      </a>\n'
         f'    </article>'
+    )
+
+
+def render_search_panel(base: str, input_id: str, required: bool = False) -> str:
+    required_attr = " required" if required else ""
+    return (
+        f'  <form action="{base}search/" class="search-form search-panel" data-json="{base}search/index.json">\n'
+        f'    <label for="{input_id}">搜索</label>\n'
+        f'    <p>\n'
+        f'      <input id="{input_id}" name="keyword"{required_attr} placeholder="输入关键词…">\n'
+        f'      <button type="submit" title="搜索" aria-label="搜索">\n'
+        f'        <svg width="20" height="20" aria-hidden="true"><use href="#icon-search"/></svg>\n'
+        f'      </button>\n'
+        f'    </p>\n'
+        f'  </form>\n'
     )
 
 
@@ -1040,15 +1056,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
     ]
     write_text(output_dir / "search" / "index.json", json.dumps(search_index, ensure_ascii=False, separators=(",", ":")))
     search_main = (
-        f'  <form action="{base}search/" class="search-form" data-json="{base}search/index.json">\n'
-        f'    <p>\n'
-        f'      <label for="search-keyword">搜索</label>\n'
-        f'      <input id="search-keyword" name="keyword" placeholder="输入关键词…">\n'
-        f'    </p>\n'
-        f'    <button type="submit" title="搜索" aria-label="搜索">\n'
-        f'      <svg width="20" height="20" aria-hidden="true"><use href="#icon-search"/></svg>\n'
-        f'    </button>\n'
-        f'  </form>\n'
+        f'{render_search_panel(base, "search-keyword")}'
         f'  <div class="search-result">\n'
         f'    <h3 class="search-result--title section-title"></h3>\n'
         f'    <div class="search-result--list article-list--compact"></div>\n'
@@ -1122,15 +1130,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         f'    <h2 class="article-subtitle">此卷失落于时间长廊</h2>\n'
         f'    <p><a class="ren-btn ren-crown" href="{base}"><span class="ren-label">返回主页</span>{CROWN_ORNAMENTS}</a></p>\n'
         f'  </div>\n'
-        f'  <form action="{base}search/" class="search-form widget" data-json="{base}search/index.json">\n'
-        f'    <p>\n'
-        f'      <label for="searchInput">搜索</label>\n'
-        f'      <input id="searchInput" name="keyword" required placeholder="输入关键词…">\n'
-        f'      <button type="submit" title="搜索" aria-label="搜索">\n'
-        f'        <svg width="20" height="20" aria-hidden="true"><use href="#icon-search"/></svg>\n'
-        f'      </button>\n'
-        f'    </p>\n'
-        f'  </form>\n'
+        f'{render_search_panel(base, "searchInput", required=True)}'
         f'  <div class="search-result">\n'
         f'    <h3 class="search-result--title section-title"></h3>\n'
         f'    <div class="search-result--list article-list--compact"></div>\n'

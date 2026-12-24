@@ -47,6 +47,63 @@
     mask-composite: add;
 }
 
+/* Crystal rim and the stronger corner watermark. Both need color-mix(); without it the rules above stand. */
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list > article, .article-page .main-article, .oracle-scroll, .section-card, .not-found-card {
+        border-color: var(--crystal-line);
+        box-shadow: var(--crystal-edge), var(--crystal-drop);
+    }
+
+    .article-list > article::before,
+    .article-page .main-article::before,
+    .oracle-scroll::before,
+    .section-card::before,
+    .not-found-card::before {
+        /* One ink for two motifs: the flat bottom mask layer thins only the damask,
+           so the corner watermark can be stronger than the weave. */
+        --watermark-at: right 14px bottom 2px;
+        --watermark-size: 150px 150px;
+        background: color-mix(in srgb, var(--accent-color) var(--watermark-strength), transparent);
+        -webkit-mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+        -webkit-mask-repeat: no-repeat, repeat, repeat;
+        -webkit-mask-position: var(--watermark-at), 0 0, 0 0;
+        -webkit-mask-size: var(--watermark-size), 136px 136px, auto;
+        -webkit-mask-composite: source-over, source-in, source-over;
+        mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+        mask-repeat: no-repeat, repeat, repeat;
+        mask-position: var(--watermark-at), 0 0, 0 0;
+        mask-size: var(--watermark-size), 136px 136px, auto;
+        mask-composite: add, intersect, add;
+    }
+
+    @media (min-width: 768px) {
+        .article-list > article::before,
+        .article-page .main-article::before,
+        .oracle-scroll::before,
+        .section-card::before,
+        .not-found-card::before { --watermark-size: 190px 190px; }
+
+        /* News sources hug the right edge, so this motif is fainter and stands clear of them. */
+        .oracle-scroll::before {
+            --watermark-at: right 150px bottom 10px;
+            --watermark-size: 210px 210px;
+            --watermark-strength: var(--watermark-faint);
+            --damask-share: var(--damask-share-faint);
+        }
+    }
+    @media (min-width: 768px) and (max-width: 1279.98px) {
+        .oracle-scroll::before { --watermark-size: 150px 150px; }
+    }
+    @media (max-width: 767.98px) {
+        .oracle-scroll::before {
+            --watermark-at: right -10px bottom -10px;
+            --watermark-size: 196px 196px;
+            --watermark-strength: 9.5%;
+            --damask-share: 1;
+        }
+    }
+}
+
 .article-list > article::after,
 .article-page .main-article::after,
 .oracle-scroll::after,
@@ -107,6 +164,12 @@
     box-shadow: var(--glass-shadow), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--gold-faint);
     backdrop-filter: var(--glass-blur-lite);
     -webkit-backdrop-filter: var(--glass-blur-lite);
+}
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list--compact, .pagination {
+        border-color: var(--crystal-line);
+        box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint);
+    }
 }
 
 .article-list--compact::after,
@@ -373,6 +436,11 @@ span.ren-petal-burst {
     translate: 0 -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold);
     transition: translate 0.3s var(--spring-ease), box-shadow 0.28s ease, border-color 0.28s ease;
 }
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list > article:hover, .oracle-scroll:hover {
+        box-shadow: var(--crystal-edge), 0 26px 50px -22px rgba(0, 0, 0, 0.56), 0 0 18px -6px var(--metal-line);
+    }
+}
 
 .reveal-pending { opacity: 0.01; transform: translateY(10px); }
 .reveal-pending.is-revealed { opacity: 1; transform: translateY(0); transition: opacity 0.4s var(--spring-ease), transform 0.4s var(--spring-ease); }
@@ -617,11 +685,21 @@ span.ren-petal-burst {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: 360px;
     object-fit: cover;
+    /* Faces sit high in this artwork, so crop from the bottom. */
+    object-position: 50% 5%;
     transition: transform 0.55s var(--spring-ease);
 }
+
+@media (max-width: 767.98px) {
+    .article-list > article .article-image img { aspect-ratio: 16 / 9; max-height: 360px; }
+}
+/* Banner-shaped art keeps its own ratio on wide screens instead of losing its sides. */
+@media (min-width: 768px) {
+    .article-list > article .article-image:not(.article-image--wide) img { aspect-ratio: 16 / 10; max-height: 500px; }
+}
+
+.article-image:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 
 .article-list > article:hover .article-image img { transform: scale(1.03); }
 
@@ -756,7 +834,7 @@ span.ren-petal-burst {
     overflow-wrap: anywhere;
 }
 
-.article-content > p:first-of-type::first-letter {
+.article-content > p:first-of-type:not(.deal-note)::first-letter {
     float: left;
     margin: 0.05em 0.16em 0 0;
     font-family: var(--font-quill);
@@ -870,12 +948,26 @@ span.ren-petal-burst {
 }
 .article-content pre code { background: transparent; border: 0; padding: 0; color: inherit; }
 
+/* A promo written as a note between two gold rules, not as code. */
+.article-content .deal-note {
+    margin: 1.4em 0;
+    padding: 14px 18px;
+    border-block: 1px solid var(--gold-rule);
+    border-radius: 4px;
+    background: var(--quote-bg);
+    font-size: 1.6rem;
+    line-height: 1.8;
+}
+
 .copyCodeButton {
     position: absolute; top: 10px; right: 10px; padding: 4px 11px; border-radius: 999px;
     border: 1px solid var(--orn-gold); background: rgba(16, 20, 30, 0.88); color: var(--orn-gold-hi);
     font-family: var(--font-caps); font-size: 1.1rem; letter-spacing: 0.1em; cursor: pointer;
 }
 .copyCodeButton:hover { background: var(--orn-gold); color: #12151e; }
+/* Code blocks and video covers stay dark by day, so their ring stays pale. */
+.copyCodeButton:focus-visible { outline-color: var(--orn-gold-hi); }
+.work-play:focus-visible { outline-color: var(--orn-gold-hi); outline-offset: -4px; }
 
 .article-content img.gallery-image, .article-content img {
     display: block; border-radius: 9px; border: 1px solid var(--metal-line);
@@ -907,10 +999,61 @@ span.ren-petal-burst {
 .article-list--compact { overflow: hidden; }
 .article-list--compact article { padding: 16px 22px; }
 .article-list--compact article + article { border-top: 1px solid var(--card-separator-color); }
-.article-list--compact article .article-details { padding: 0; min-height: 0; gap: 4px; }
+/* Table-of-contents rows: text on the left, a small thumbnail on the right. */
+.article-list--compact article > a { display: flex; align-items: center; gap: 20px; }
+.article-list--compact article .article-details { flex: 1; min-width: 0; padding: 0; min-height: 0; gap: 4px; }
 .article-list--compact article .article-details::before { content: none; }
 .article-list--compact .article-title { font-size: 1.85rem; }
+.article-list--compact .article-preview { font-size: 1.42rem; line-height: 1.7; color: var(--card-text-color-secondary); }
+.article-list--compact .article-image { flex: 0 0 180px; margin: 0; }
+.article-list--compact .article-image::after { box-shadow: inset 0 0 10px rgba(10, 12, 20, 0.22), inset 0 0 0 2px rgba(242, 236, 222, 0.14); }
+.article-list--compact .article-image img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 5%; }
+@media (max-width: 767.98px) {
+    .article-list--compact article > a { gap: 14px; }
+    .article-list--compact .article-image { flex-basis: 96px; }
+}
+@media (max-width: 360px) {
+    .article-list--compact article { padding: 14px; }
+    .article-list--compact article > a { gap: 10px; }
+    .article-list--compact .article-image { flex-basis: 64px; }
+}
+
+/* Archive-page titles sit on a parchment plaque with a swash. */
+.section-header,
+.search-panel {
+    position: relative;
+    border-radius: var(--card-border-radius);
+    background-color: var(--card-background);
+    background-image: var(--reading-scrim), var(--glass-sheen), var(--grain-tex);
+    border: 1px solid var(--metal-line);
+}
+.section-header {
+    align-self: flex-start;
+    width: fit-content;
+    padding: 20px 64px 26px 28px;
+    box-shadow: var(--glass-shadow), inset 0 0 0 6px var(--gold-faint);
+}
+.section-header .section-title { font-size: 2.6rem; letter-spacing: 0.12em; }
+.section-header::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    bottom: 12px;
+    width: 112px;
+    height: 11px;
+    background: var(--metal-grad);
+    -webkit-mask: var(--mask-swash) left center / contain no-repeat;
+    mask: var(--mask-swash) left center / contain no-repeat;
+}
+
+.search-panel { padding: 16px 22px 20px; box-shadow: var(--glass-shadow); }
+.search-panel label { display: block; margin-bottom: 8px; font-size: 1.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--card-text-color-main); }
 .article-list--compact:empty, .search-result--title:empty { display: none; }
+@supports (color: color-mix(in srgb, red, red)) {
+    .section-header, .search-panel { border-color: var(--crystal-line); }
+    .section-header { box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 6px var(--gold-faint); }
+    .search-panel { box-shadow: var(--crystal-edge), var(--crystal-drop); }
+}
 
 .search-result { display: flex; flex-direction: column; gap: 14px; }
 .search-result--title { margin: 0; }
@@ -1031,6 +1174,61 @@ html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal { color: #ff
     .guestbook-page .guestbook-postmark { top: 16px; right: 16px; width: 68px; height: 68px; }
     .guestbook-page .guestbook-time-scale small { display: none; }
     .oracle-scroll__headline { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+
+/* ==========================================================================
+   Crystal glass: dark content cards, tablet and up
+   :where() keeps the weight low, so nested panels still drop their own filter.
+   ========================================================================== */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, red, red)) {
+    @media (min-width: 768px) {
+        :where(html[data-scheme="dark"]) .article-list > article,
+        :where(html[data-scheme="dark"]) .main-article,
+        :where(html[data-scheme="dark"]) .oracle-scroll,
+        :where(html[data-scheme="dark"]) .section-card,
+        :where(html[data-scheme="dark"]) .not-found-card,
+        :where(html[data-scheme="dark"]) .article-list--compact,
+        :where(html[data-scheme="dark"]) .pagination,
+        :where(html[data-scheme="dark"]) .section-header,
+        :where(html[data-scheme="dark"]) .search-panel,
+        :where(html[data-scheme="dark"]) footer.site-footer {
+            background-color: var(--crystal-card-bg);
+            background-image: var(--crystal-card-image);
+            -webkit-backdrop-filter: var(--crystal-card-filter);
+            backdrop-filter: var(--crystal-card-filter);
+            /* The site's tertiary ink falls below 4.5:1 over bright paint. */
+            --card-text-color-tertiary: color-mix(in srgb, var(--card-text-color-secondary) 60%, #fff);
+        }
+        :where(html[data-scheme="dark"]) .article-list > article,
+        :where(html[data-scheme="dark"]) .oracle-scroll { background-color: var(--crystal-list-bg); }
+        :where(html[data-scheme="dark"]) .article-page .main-article {
+            background-color: var(--crystal-page-bg);
+            -webkit-backdrop-filter: var(--crystal-page-filter);
+            backdrop-filter: var(--crystal-page-filter);
+        }
+    }
+}
+
+/* A view-transition name on <main> or the right column cuts its glass off from the wallpaper.
+   Stay on the solid fills while names are set, then ease back (theme-init.js sets the classes). */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    html:is(.page-leaving, .page-arriving, .page-enter)[data-scheme="dark"] :is(.article-list > article, .main-article, .oracle-scroll, .section-card, .not-found-card,
+        .article-list--compact, .pagination, .section-header, .search-panel, footer.site-footer) {
+        background-color: var(--card-background);
+    }
+    html:is(.page-leaving, .page-arriving, .page-enter) .codex-panel { background-color: var(--glass-sidebar-bg); }
+    html.page-settling[data-scheme="dark"] :is(.article-list > article, .main-article, .oracle-scroll, .section-card, .not-found-card,
+        .article-list--compact, .pagination, .section-header, .search-panel, footer.site-footer) {
+        animation: ren-glass-settle 0.4s ease;
+    }
+    html.page-settling .codex-panel { animation: ren-glass-settle-side 0.4s ease; }
+}
+/* The blur eases in too: switching it on in one frame is visible even over a solid-looking fill. */
+@keyframes ren-glass-settle {
+    from { background-color: var(--card-background); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+@keyframes ren-glass-settle-side {
+    from { background-color: var(--glass-sidebar-bg); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

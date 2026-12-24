@@ -53,6 +53,22 @@ def _check_css_data_uris(test: unittest.TestCase, label: str, text: str) -> None
     test.assertEqual(ext, [], f'external URLs found in {label}: {ext[:5]}')
 
 
+def _rules_with_context(css: str):
+    """Yield (enclosing preludes, declarations) for every style rule."""
+    stack, buf = [], ''
+    for token in re.split(r'([{}])', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        if token == '{':
+            stack.append(buf.strip())
+        elif token == '}':
+            if stack:
+                prelude = stack.pop()
+                if not prelude.startswith('@'):
+                    yield stack + [prelude], buf
+            buf = ''
+        else:
+            buf = token
+
+
 def _extract_csp(html: str) -> str:
     match = re.search(
         r'<meta\s+[^>]*http-equiv=["\']Content-Security-Policy["\'][^>]*content=(?:"([^"]+)"|\'([^\']+)\')',
@@ -118,6 +134,65 @@ class CspAndCssHygieneTest(unittest.TestCase):
             self.assertIn(f'{var}:', text, f'missing {var} in patterns.css')
         self.assertIn('data:image/svg+xml', text)
         _check_css_data_uris(self, 'src/styles/patterns.css', text)
+
+    def test_glass_fills_need_backdrop_support_and_a_wide_viewport(self) -> None:
+        used = 0
+        for name in ('base.css', 'components.css', 'waifu.css'):
+            css = (ROOT / 'src' / 'styles' / name).read_text(encoding='utf-8')
+            for context, body in _rules_with_context(css):
+                if not re.search(r'background(?:-color)?:\s*var\(--crystal-[a-z-]+-bg\)', body):
+                    continue
+                used += 1
+                with self.subTest(file=name, rule=context[-1]):
+                    outer = ' '.join(context[:-1])
+                    self.assertRegex(outer, r'@supports .*backdrop-filter')
+                    self.assertIn('color-mix(', outer)
+                    self.assertIn('min-width: 768px', outer)
+        self.assertGreaterEqual(used, 8)
+
+    def test_theme_switch_fades_panels_together_with_their_text(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'base.css').read_text(encoding='utf-8')
+        fading = {selector.strip()
+                  for context, body in _rules_with_context(css)
+                  if len(context) == 1 and re.search(r'transition:[^;]*background-color[^;]*\bcolor\b', body)
+                  for selector in re.split(r',(?![^()]*\))', context[0])}
+        for target in (
+            '.section-header',
+            '.search-panel',
+            '.article-list--compact',
+            '.article-list--compact :is(.article-title, .article-preview, .article-time > *)',
+        ):
+            with self.subTest(target=target):
+                self.assertIn(f'html.is-theme-switching {target}', fading)
+
+    def test_left_sidebar_sticks_only_when_the_window_is_tall_enough(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'base.css').read_text(encoding='utf-8')
+        sticky = [context[:-1] for context, body in _rules_with_context(css)
+                  if context[-1] == '.left-sidebar.sticky' and 'position: sticky' in body]
+        self.assertEqual(sticky, [['@media (min-width: 768px) and (min-height: 37.5em)']])
+
+    def test_accessibility_preferences_get_solid_unblurred_surfaces(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'tokens.css').read_text(encoding='utf-8')
+        rules = [(context[0], body) for context, body in _rules_with_context(css)
+                 if context[-1] == 'html[data-season][data-scheme]' and 'prefers-reduced-transparency' in context[0]]
+        self.assertEqual(len(rules), 1)
+        query, body = rules[0]
+        for feature in ('(prefers-reduced-transparency: reduce)', '(forced-colors: active)', '(prefers-contrast: more)'):
+            self.assertIn(feature, query)
+        for name in ('card-background', 'glass-sidebar-bg', 'glass-subtle-bg', 'glass-chip-bg'):
+            self.assertIn(f'--{name}: var(--card-background-solid);', body)
+        for name in ('glass-blur', 'glass-blur-lite', 'crystal-float-filter', 'crystal-card-filter', 'crystal-page-filter'):
+            self.assertIn(f'--{name}: none;', body)
+        emblem = [body for context, body in _rules_with_context(css)
+                  if context == ['@media (forced-colors: active)', '.season-emblem::before']]
+        self.assertEqual(len(emblem), 1)
+        self.assertIn('background: CanvasText', emblem[0])
+
+    def test_cjk_is_never_synthetically_slanted(self) -> None:
+        for name in ('base.css', 'news.css'):
+            css = (ROOT / 'src' / 'styles' / name).read_text(encoding='utf-8')
+            rules = [body for context, body in _rules_with_context(css) if context == ['body']]
+            self.assertTrue(any('font-synthesis-style: none' in body for body in rules), name)
 
     def test_built_css_bundles_include_masks_without_old_brass(self) -> None:
         if not DIST_CSS_DIR.is_dir():

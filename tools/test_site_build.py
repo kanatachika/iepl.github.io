@@ -170,6 +170,32 @@ class SiteBuildTest(unittest.TestCase):
                         body = (out / p["url_path"] / "index.html").read_text(encoding="utf-8")
                         self.assertEqual("data-vercount" in body, bool(p.get("vercount")), p["url_path"])
 
+    def test_cover_frames_keep_wide_banners_uncropped(self) -> None:
+        post = {"url_path": "p/x/", "title": "t", "date": "2025-07-03", "display_date": "Jul 03, 2025"}
+        for size, wide in (((1600, 900), False), ((855, 360), True), ((800, 400), True)):
+            cover = {"src": "img/c.webp", "width": size[0], "height": size[1]}
+            card = build.render_post_card({**post, "cover": cover}, "/", "01")
+            with self.subTest(size=size):
+                self.assertEqual("article-image--wide" in card, wide)
+
+    def test_search_panels_and_deal_notes(self) -> None:
+        items = [{"region": "国内", "source": "源", "title": "标题"}]
+        with tempfile.TemporaryDirectory() as td:
+            news = write_news(Path(td) / "news", preview_json(items))
+            out = Path(td) / "out"
+            build.build_site("/", out, news, ORIGIN)
+            for rel in ("search/index.html", "404.html"):
+                page = (out / rel).read_text(encoding="utf-8")
+                form = re.search(r'<form[^>]*class="search-form search-panel".*?</form>', page, re.S)
+                with self.subTest(page=rel):
+                    self.assertIsNotNone(form)
+                    label = re.search(r'<label for="([^"]+)">', form.group(0))
+                    self.assertIn(f'<input id="{label.group(1)}" name="keyword"', form.group(0))
+                    self.assertIn('type="submit"', form.group(0))
+            post = (out / "p" / "test-chinese" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<p class="deal-note">', post)
+            self.assertNotIn("<pre", post)
+
     def test_news_dir_missing_preview_does_not_mix_bundled_snapshot(self) -> None:
         bundled = ROOT / "p" / "daily-news"
         items = [{"region": "国内", "source": "独立源", "title": "独立源预览"}]

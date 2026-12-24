@@ -71,7 +71,7 @@ test('only the selected wallpaper holds the previous background; the text enters
   assert.equal(p.wallpaperClasses.size, 0);
   assert.deepEqual(p.modes(), ['page-arriving']);
   await Promise.resolve();
-  assert.deepEqual(p.modes(), []);
+  assert.deepEqual(p.modes(), ['page-settling']);
 });
 
 test('a stalled wallpaper cannot hold the snapshot indefinitely and can arrive after it ends', async () => {
@@ -81,7 +81,7 @@ test('a stalled wallpaper cannot hold the snapshot indefinitely and can arrive a
   assert.deepEqual(p.modes(), ['page-arriving']);
   assert.ok(p.wallpaperClasses.has('is-pending'));
   await Promise.resolve();
-  assert.deepEqual(p.modes(), []);
+  assert.deepEqual(p.modes(), ['page-settling']);
   p.images[0].onload();
   assert.equal(p.wallpaperClasses.size, 0);
 });
@@ -132,6 +132,8 @@ test('finished and interrupted transitions both release the snapshot', async () 
     p.fire('pagereveal', { finished });
     assert.deepEqual(p.modes(), ['page-arriving']);
     await Promise.resolve();
+    assert.deepEqual(p.modes(), ['page-settling']);
+    p.settle();
     assert.deepEqual(p.modes(), []);
   }
 });

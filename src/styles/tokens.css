@@ -185,6 +185,46 @@ html[data-scheme="light"] {
     --crown-fg: #f8f2e8;
     --crest-bg: linear-gradient(180deg, rgba(250, 245, 236, 0.94) 0%, rgba(236, 227, 212, 0.90) 100%);
     --tap-flash-color: rgba(188, 146, 118, 0.36);
+    --focus-ring: var(--accent-color);
+    --focus-halo: var(--card-background-solid);
+
+    /* Corner watermark strength. Strength x damask share stays near the 9.5% weave. */
+    --watermark-strength: 24%;
+    --damask-share: 0.4;
+    --watermark-faint: 14%;
+    --damask-share-faint: 0.68;
+
+    /* Crystal glass: a fine rim on cards, clear warm glass on the floating layer. */
+    --crystal-line: rgba(255, 255, 255, 0.92);
+    --crystal-edge:
+        inset 0 1px 0 #fff,
+        inset 0 0 0 1px color-mix(in srgb, var(--metal-line) 40%, transparent),
+        inset 0 0 14px -4px rgba(255, 255, 255, 0.85),
+        0 0 0 1px color-mix(in srgb, var(--metal-line) 80%, transparent);
+    --crystal-drop: 0 18px 38px -20px rgba(28, 18, 10, 0.46), 0 5px 14px -9px rgba(28, 18, 10, 0.26);
+    --crystal-tint: #fffaee;
+    --crystal-glow: rgba(255, 206, 140, 0.50);
+    --crystal-sky: rgba(255, 255, 255, 0);
+    --crystal-sepia: 0.22;
+    --crystal-sat: 1.8;
+    --crystal-fill: 50%;
+    --crystal-sidebar-bg: color-mix(in srgb, var(--crystal-tint) var(--crystal-fill), transparent);
+    --crystal-float-bg: var(--crystal-sidebar-bg);
+    --crystal-panel-bg: color-mix(in srgb, var(--crystal-tint) 72%, transparent);
+    /* The speech bubble sits over the busiest paint and holds the smallest text. */
+    --crystal-bubble-bg: color-mix(in srgb, var(--crystal-tint) 66%, transparent);
+    --crystal-float-image:
+        radial-gradient(130% 55% at 50% 106%, var(--crystal-glow), transparent 72%),
+        linear-gradient(180deg, var(--crystal-sky), transparent 42%),
+        linear-gradient(168deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0) 32%);
+    --crystal-float-filter: blur(18px) brightness(1.55) sepia(var(--crystal-sepia)) saturate(var(--crystal-sat));
+    --crystal-input: rgba(255, 253, 248, 0.56);
+    --crystal-input-shadow: inset 0 1.5px 4px rgba(60, 40, 20, 0.16), 0 0 0 1px color-mix(in srgb, var(--metal-line) 46%, transparent);
+    --crystal-input-line: rgba(255, 255, 255, 0.86);
+    /* Painted glass for controls already inside a glass panel. */
+    --crystal-chip-line: rgba(255, 255, 255, 0.82);
+    --crystal-chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, color-mix(in srgb, var(--crystal-tint) 34%, transparent) 52%, color-mix(in srgb, var(--crystal-tint) 52%, transparent) 100%);
+    --crystal-chip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 1px color-mix(in srgb, var(--metal-line) 34%, transparent), 0 5px 11px -8px rgba(28, 18, 10, 0.50);
 }
 
 html[data-scheme="dark"] {
@@ -246,6 +286,50 @@ html[data-scheme="dark"] {
     --crown-fg: #f1f3f8;
     --crest-bg: linear-gradient(180deg, rgba(22, 30, 48, 0.86) 0%, rgba(12, 18, 31, 0.88) 100%);
     --tap-flash-color: rgba(222, 228, 242, 0.30);
+    --focus-ring: var(--orn-gold-hi);
+    --focus-halo: transparent;
+
+    --watermark-strength: 18%;
+    --damask-share: 0.5;
+    --watermark-faint: 11%;
+    --damask-share-faint: 0.86;
+
+    --crystal-line: color-mix(in srgb, var(--metal-line) 62%, rgba(255, 255, 255, 0.22));
+    --crystal-edge:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 20px -6px rgba(255, 255, 255, 0.16),
+        0 0 0 1px rgba(0, 0, 0, 0.45);
+    --crystal-drop: 0 22px 44px -22px rgba(0, 0, 0, 0.76), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+    --crystal-sidebar-bg: color-mix(in srgb, var(--card-background-solid) 70%, transparent);
+    --crystal-panel-bg: var(--crystal-sidebar-bg);
+    --crystal-float-bg: color-mix(in srgb, color-mix(in srgb, var(--card-background-solid) 87%, var(--accent-color)) 46%, transparent);
+    --crystal-bubble-bg: color-mix(in srgb, var(--card-background-solid) 66%, transparent);
+    --crystal-float-image:
+        linear-gradient(165deg, rgba(255, 246, 232, 0.09), transparent 34%, transparent 74%, color-mix(in srgb, var(--accent-color) 10%, transparent)),
+        var(--grain-tex);
+    --crystal-float-filter: blur(12px) saturate(1.75) contrast(0.94) brightness(0.82);
+    --crystal-input: rgba(0, 0, 0, 0.22);
+    --crystal-input-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --crystal-input-line: var(--metal-line);
+    --crystal-chip-line: rgba(255, 255, 255, 0.15);
+    --crystal-chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 52%, rgba(255, 255, 255, 0.07) 100%);
+    --crystal-chip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 5px 11px -8px rgba(0, 0, 0, 0.60);
+    /* Dark content cards: clear glass under the lace and damask. */
+    --crystal-card-bg: color-mix(in srgb, color-mix(in srgb, var(--card-background-solid) 89%, var(--accent-color)) 48%, transparent);
+    --crystal-list-bg: color-mix(in srgb, color-mix(in srgb, var(--card-background-solid) 89%, var(--accent-color)) 66%, transparent);
+    --crystal-page-bg: color-mix(in srgb, color-mix(in srgb, var(--card-background-solid) 93%, var(--accent-color)) 58%, transparent);
+    --crystal-card-image:
+        linear-gradient(165deg, rgba(255, 246, 232, 0.085) 0%, transparent 34%, transparent 74%, color-mix(in srgb, var(--accent-color) 8%, transparent) 100%),
+        var(--grain-tex);
+    --crystal-card-filter: blur(11px) saturate(1.7) brightness(0.88);
+    --crystal-page-filter: blur(16px) saturate(1.6) brightness(0.80);
+}
+
+@media (max-width: 767.98px) {
+    :root, html[data-scheme="light"] { --watermark-strength: 16%; --damask-share: 0.6; }
+    html[data-scheme="dark"] { --watermark-strength: 12%; --damask-share: 0.75; }
 }
 
 /* ==========================================================================
@@ -265,6 +349,11 @@ html[data-season="spring"]:not([data-scheme="dark"]) {
     --card-text-color-secondary: #344a46;
     --card-text-color-tertiary: #3b504c;
     --parchment-lining: #e8e9de;
+    --crystal-tint: #fbfcf2;
+    --crystal-glow: rgba(255, 196, 206, 0.50);
+    --crystal-sky: rgba(206, 232, 206, 0.34);
+    --crystal-sepia: 0.08;
+    --crystal-fill: 58%;
     --card-separator-color: rgba(88, 102, 90, 0.24);
     --accent-color: #2c524b;
     --accent-color-darker: #1d3934;
@@ -370,6 +459,10 @@ html[data-season="summer"]:not([data-scheme="dark"]) {
     --card-text-color-secondary: #32434f;
     --card-text-color-tertiary: #3a4c57;
     --parchment-lining: #ece4d2;
+    --crystal-tint: #fff8e8;
+    --crystal-glow: rgba(150, 214, 220, 0.46);
+    --crystal-sky: rgba(255, 226, 160, 0.34);
+    --crystal-sepia: 0.14;
     --card-separator-color: rgba(130, 106, 68, 0.24);
     --accent-color: #1f4459;
     --accent-color-darker: #132d3d;
@@ -475,6 +568,10 @@ html[data-season="autumn"]:not([data-scheme="dark"]) {
     --card-text-color-secondary: #4e2e36;
     --card-text-color-tertiary: #633e47;
     --parchment-lining: #f0e2d6;
+    --crystal-tint: #fff5e8;
+    --crystal-glow: rgba(244, 166, 112, 0.46);
+    --crystal-sky: rgba(255, 220, 170, 0.30);
+    --crystal-sepia: 0.18;
     --card-separator-color: rgba(140, 92, 82, 0.24);
     --accent-color: #6e2133;
     --accent-color-darker: #4f1523;
@@ -580,6 +677,13 @@ html[data-season="winter"]:not([data-scheme="dark"]) {
     --card-text-color-secondary: #2e3c54;
     --card-text-color-tertiary: #45546b;
     --parchment-lining: #e8e7e2;
+    --crystal-tint: #f3f5f9;
+    --crystal-glow: rgba(176, 208, 242, 0.42);
+    --crystal-sky: rgba(204, 216, 236, 0.34);
+    --crystal-sepia: 0;
+    --crystal-sat: 0.3;
+    --crystal-fill: 60%;
+    --crystal-input: rgba(249, 251, 255, 0.60);
     --card-separator-color: rgba(88, 96, 112, 0.22);
     --accent-color: #1c2a44;
     --accent-color-darker: #0f182a;
@@ -922,6 +1026,30 @@ html:not([data-scheme="dark"]) .reading-progress {
     }
 }
 
+/* Near-solid surfaces that sample nothing. The doubled attributes outrank the season palettes. */
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+    html[data-season][data-scheme] {
+        --card-background: var(--card-background-solid);
+        --glass-sidebar-bg: var(--card-background-solid);
+        --glass-subtle-bg: var(--card-background-solid);
+        --glass-chip-bg: var(--card-background-solid);
+        --glass-blur: none;
+        --glass-blur-lite: none;
+        --crystal-sidebar-bg: color-mix(in srgb, var(--card-background-solid) 97%, transparent);
+        --crystal-panel-bg: var(--crystal-sidebar-bg);
+        --crystal-float-bg: var(--crystal-sidebar-bg);
+        --crystal-bubble-bg: var(--crystal-sidebar-bg);
+        --crystal-card-bg: var(--crystal-sidebar-bg);
+        --crystal-list-bg: var(--crystal-sidebar-bg);
+        --crystal-page-bg: var(--crystal-sidebar-bg);
+        --crystal-float-image: none;
+        --crystal-card-image: none;
+        --crystal-float-filter: none;
+        --crystal-card-filter: none;
+        --crystal-page-filter: none;
+    }
+}
+
 /* The site and standalone news reader share one viewport-relative click effect. */
 .ren-ripple {
     position: fixed;
@@ -937,6 +1065,49 @@ html:not([data-scheme="dark"]) .reading-progress {
 @keyframes ren-ripple-kf {
     from { transform: scale(0); }
     to { transform: scale(1); opacity: 0; }
+}
+
+/* The deity's emblem and name, shown once when the season is toggled. */
+.season-emblem {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--glass-subtle-bg);
+    animation: season-emblem-kf 0.9s ease both;
+}
+@supports (color: color-mix(in srgb, red, red)) {
+    .season-emblem { background: color-mix(in srgb, var(--card-background-solid) 45%, transparent); }
+}
+.season-emblem::before {
+    content: "";
+    width: min(320px, 60vmin);
+    aspect-ratio: 1;
+    background: var(--accent-color);
+    opacity: 0.75;
+    -webkit-mask: var(--season-watermark) center / contain no-repeat;
+    mask: var(--season-watermark) center / contain no-repeat;
+}
+.season-emblem__name {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 8vw, 44px);
+    letter-spacing: 0.12em;
+    color: var(--accent-color);
+    text-shadow: 0 0 6px var(--card-background-solid), 0 0 20px var(--card-background-solid);
+}
+/* Forced colours would paint the masked symbol the same as the page behind it. */
+@media (forced-colors: active) {
+    .season-emblem::before { background: CanvasText; forced-color-adjust: none; }
+}
+@keyframes season-emblem-kf {
+    0% { opacity: 0; }
+    18%, 72% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
 /* Keep the wallpaper opaque. Fade navigation independently of the page columns. */
