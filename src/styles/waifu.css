@@ -74,6 +74,23 @@
     #waifu-tips, #waifu-toggle, .waifu-badge { background-color: var(--card-background-solid, #f2ecdf); }
 }
 
+/* Crystal glass, tablet and up (tokens live in tokens.css). */
+@media (min-width: 768px) {
+    #waifu-tips, #waifu-toggle:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+    #waifu-toggle:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (min-width: 768px) {
+        #waifu-tips, #waifu-toggle:not(:hover) {
+            background-image: var(--crystal-float-image);
+            -webkit-backdrop-filter: var(--crystal-float-filter);
+            backdrop-filter: var(--crystal-float-filter);
+        }
+        #waifu-tips { background-color: var(--crystal-bubble-bg); }
+        #waifu-toggle:not(:hover) { background-color: var(--crystal-float-bg); }
+    }
+}
+
 /* The expanded canvas and its toolbar occupy the bottom-right corner. */
 @media (max-width: 1023.98px) {
     body:has(> #waifu:not(.waifu-hidden)) #site-backtop {

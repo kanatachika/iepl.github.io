@@ -135,6 +135,20 @@ class CspAndCssHygieneTest(unittest.TestCase):
         self.assertIn('data:image/svg+xml', text)
         _check_css_data_uris(self, 'src/styles/patterns.css', text)
 
+    def test_glass_fills_need_backdrop_support_and_a_wide_viewport(self) -> None:
+        used = 0
+        for name in ('base.css', 'components.css', 'waifu.css'):
+            css = (ROOT / 'src' / 'styles' / name).read_text(encoding='utf-8')
+            for context, body in _rules_with_context(css):
+                if not re.search(r'background(?:-color)?:\s*var\(--crystal-[a-z-]+-bg\)', body):
+                    continue
+                used += 1
+                with self.subTest(file=name, rule=context[-1]):
+                    outer = ' '.join(context[:-1])
+                    self.assertIn('@supports (backdrop-filter', outer)
+                    self.assertIn('min-width: 768px', outer)
+        self.assertGreaterEqual(used, 8)
+
     def test_cjk_is_never_synthetically_slanted(self) -> None:
         for name in ('base.css', 'news.css'):
             css = (ROOT / 'src' / 'styles' / name).read_text(encoding='utf-8')

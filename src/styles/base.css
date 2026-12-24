@@ -876,8 +876,8 @@ footer.site-footer {
     border-radius: calc(var(--card-border-radius) - 1px);
     background-color: var(--glass-subtle-bg);
     background-image: var(--reading-scrim), var(--glass-sheen);
-    border: 1px solid var(--metal-line);
-    box-shadow: var(--glass-shadow);
+    border: 1px solid var(--crystal-line);
+    box-shadow: var(--crystal-edge), var(--crystal-drop);
     backdrop-filter: var(--glass-blur-lite);
     -webkit-backdrop-filter: var(--glass-blur-lite);
     text-align: center;
@@ -943,6 +943,52 @@ footer.site-footer .copyright {
 .site-backtop__track { fill: none; stroke: var(--gold-faint); stroke-width: 2; }
 .site-backtop__progress { fill: none; stroke: var(--orn-gold-hi); stroke-width: 2.2; stroke-linecap: round; }
 .site-backtop__arrow { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+
+/* ==========================================================================
+   Crystal Glass — floating layer. Tablet and up; phones keep solid surfaces.
+   ========================================================================== */
+@media (min-width: 768px) {
+    .left-sidebar,
+    .codex-panel,
+    #site-backtop:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+    .codex-panel { box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint); }
+}
+/* It floats over the painting, so the light-theme ring needs its own parchment halo. */
+#site-backtop:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (min-width: 768px) {
+        .left-sidebar,
+        .codex-panel,
+        #site-backtop:not(:hover) {
+            background-image: var(--crystal-float-image);
+            -webkit-backdrop-filter: var(--crystal-float-filter);
+            backdrop-filter: var(--crystal-float-filter);
+        }
+        .left-sidebar { background-color: var(--crystal-sidebar-bg); }
+        .codex-panel { background-color: var(--crystal-panel-bg); }
+        #site-backtop:not(:hover) { background-color: var(--crystal-float-bg); }
+        .left-sidebar::before, .codex-panel::before { opacity: 0.55; }
+
+        /* Controls inside a glass panel are painted, never filtered a second time. */
+        :is(.left-sidebar .menu > li:not(.current) > a, .menu-social a:not(:hover), .codex-chips a:not(:hover),
+            .left-sidebar :is(#season-toggle, #scheme-toggle, #sound-toggle:not([aria-pressed="true"]))) {
+            border-color: var(--crystal-chip-line);
+            background: var(--crystal-chip-bg);
+            box-shadow: var(--crystal-chip-shadow);
+        }
+        :is(.left-sidebar .menu > li:not(.current) > a,
+            .left-sidebar :is(#season-toggle, #scheme-toggle, #sound-toggle:not([aria-pressed="true"]))):hover {
+            border-color: var(--orn-gold);
+            background: color-mix(in srgb, var(--accent-color) 13%, transparent);
+        }
+        :is(.codex-panel, .search-panel) input:not(:focus) {
+            border-color: var(--crystal-input-line);
+            background: var(--crystal-input);
+            box-shadow: var(--crystal-input-shadow);
+        }
+    }
+}
 
 html.is-theme-switching body,
 html.is-theme-switching #season-backdrop .season-veil,
