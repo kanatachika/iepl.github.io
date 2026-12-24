@@ -34,17 +34,48 @@
     border-radius: inherit;
     pointer-events: none;
     z-index: 0;
-    background: var(--damask-tint);
-    -webkit-mask-image: var(--season-damask), var(--season-watermark);
-    -webkit-mask-repeat: repeat, no-repeat;
-    -webkit-mask-position: 0 0, right -10px bottom -10px;
-    -webkit-mask-size: 136px 136px, 196px 196px;
-    -webkit-mask-composite: source-over;
-    mask-image: var(--season-damask), var(--season-watermark);
-    mask-repeat: repeat, no-repeat;
-    mask-position: 0 0, right -10px bottom -10px;
-    mask-size: 136px 136px, 196px 196px;
-    mask-composite: add;
+    /* One ink for two motifs: the flat bottom mask layer thins only the damask,
+       so the corner watermark can be stronger than the weave. */
+    --watermark-at: right 14px bottom 2px;
+    --watermark-size: 150px 150px;
+    background: color-mix(in srgb, var(--accent-color) var(--watermark-strength), transparent);
+    -webkit-mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+    -webkit-mask-repeat: no-repeat, repeat, repeat;
+    -webkit-mask-position: var(--watermark-at), 0 0, 0 0;
+    -webkit-mask-size: var(--watermark-size), 136px 136px, auto;
+    -webkit-mask-composite: source-over, source-in, source-over;
+    mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+    mask-repeat: no-repeat, repeat, repeat;
+    mask-position: var(--watermark-at), 0 0, 0 0;
+    mask-size: var(--watermark-size), 136px 136px, auto;
+    mask-composite: add, intersect, add;
+}
+
+@media (min-width: 768px) {
+    .article-list > article::before,
+    .article-page .main-article::before,
+    .oracle-scroll::before,
+    .section-card::before,
+    .not-found-card::before { --watermark-size: 190px 190px; }
+
+    /* News sources hug the right edge, so this motif is fainter and stands clear of them. */
+    .oracle-scroll::before {
+        --watermark-at: right 150px bottom 10px;
+        --watermark-size: 210px 210px;
+        --watermark-strength: var(--watermark-faint);
+        --damask-share: var(--damask-share-faint);
+    }
+}
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    .oracle-scroll::before { --watermark-size: 150px 150px; }
+}
+@media (max-width: 767.98px) {
+    .oracle-scroll::before {
+        --watermark-at: right -10px bottom -10px;
+        --watermark-size: 196px 196px;
+        --watermark-strength: 9.5%;
+        --damask-share: 1;
+    }
 }
 
 .article-list > article::after,

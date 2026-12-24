@@ -188,6 +188,11 @@ html[data-scheme="light"] {
     --focus-ring: var(--accent-color);
     --focus-halo: var(--card-background-solid);
 
+    /* Corner watermark strength. Strength x damask share stays near the 9.5% weave. */
+    --watermark-strength: 24%;
+    --damask-share: 0.4;
+    --watermark-faint: 14%;
+    --damask-share-faint: 0.68;
 
     /* Crystal glass: a fine rim on cards, clear warm glass on the floating layer. */
     --crystal-line: rgba(255, 255, 255, 0.92);
@@ -284,6 +289,11 @@ html[data-scheme="dark"] {
     --focus-ring: var(--orn-gold-hi);
     --focus-halo: transparent;
 
+    --watermark-strength: 18%;
+    --damask-share: 0.5;
+    --watermark-faint: 11%;
+    --damask-share-faint: 0.86;
+
     --crystal-line: color-mix(in srgb, var(--metal-line) 62%, rgba(255, 255, 255, 0.22));
     --crystal-edge:
         inset 0 1px 0 rgba(255, 255, 255, 0.34),
@@ -315,6 +325,11 @@ html[data-scheme="dark"] {
         var(--grain-tex);
     --crystal-card-filter: blur(11px) saturate(1.7) brightness(0.88);
     --crystal-page-filter: blur(16px) saturate(1.6) brightness(0.80);
+}
+
+@media (max-width: 767.98px) {
+    :root, html[data-scheme="light"] { --watermark-strength: 16%; --damask-share: 0.6; }
+    html[data-scheme="dark"] { --watermark-strength: 12%; --damask-share: 0.75; }
 }
 
 /* ==========================================================================
@@ -1050,6 +1065,42 @@ html:not([data-scheme="dark"]) .reading-progress {
 @keyframes ren-ripple-kf {
     from { transform: scale(0); }
     to { transform: scale(1); opacity: 0; }
+}
+
+/* The deity's emblem and name, shown once when the season is toggled. */
+.season-emblem {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: color-mix(in srgb, var(--card-background-solid) 45%, transparent);
+    animation: season-emblem-kf 0.9s ease both;
+}
+.season-emblem::before {
+    content: "";
+    width: min(320px, 60vmin);
+    aspect-ratio: 1;
+    background: var(--accent-color);
+    opacity: 0.75;
+    -webkit-mask: var(--season-watermark) center / contain no-repeat;
+    mask: var(--season-watermark) center / contain no-repeat;
+}
+.season-emblem__name {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 8vw, 44px);
+    letter-spacing: 0.12em;
+    color: var(--accent-color);
+    text-shadow: 0 0 6px var(--card-background-solid), 0 0 20px var(--card-background-solid);
+}
+@keyframes season-emblem-kf {
+    0% { opacity: 0; }
+    18%, 72% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
 /* Keep the wallpaper opaque. Fade navigation independently of the page columns. */

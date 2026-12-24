@@ -176,6 +176,7 @@
       const idx = SEASONS.indexOf(cur);
       const next = SEASONS[(idx + 1) % SEASONS.length];
       applySeason(next, true, true);
+      window.TachikaFX?.emblem?.(SEASON_NAMES[next]);
     });
   }
 

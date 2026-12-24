@@ -486,6 +486,30 @@
     window.setTimeout(remove, 650);
   }
 
+  /* ---------------- Season Emblem ---------------- */
+
+  let dismissEmblem = () => {};
+
+  function emblem(name) {
+    dismissEmblem();
+    if (isReduced() || document.hidden) return;
+    const veil = document.createElement('div');
+    veil.className = 'season-emblem';
+    veil.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'season-emblem__name';
+    label.textContent = name;
+    veil.appendChild(label);
+    document.body.appendChild(veil);
+    let fallback = 0;
+    const remove = () => { window.clearTimeout(fallback); veil.remove(); };
+    veil.addEventListener('animationend', remove, { once: true });
+    veil.addEventListener('animationcancel', remove, { once: true });
+    // animationend never fires if styles are missing or the page is frozen.
+    fallback = window.setTimeout(remove, 950);
+    dismissEmblem = remove;
+  }
+
   /* ---------------- Ornament Draw-In ---------------- */
 
   function initOrnaments() {
@@ -577,6 +601,7 @@
       setPaused(true);
       onLeave();
       for (const ripple of document.querySelectorAll('.ren-ripple')) ripple.remove();
+      dismissEmblem();
       if (fxRaf) {
         window.cancelAnimationFrame(fxRaf);
         fxRaf = 0;
@@ -613,5 +638,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.TachikaFX = { play, burst, petals };
+  window.TachikaFX = { play, burst, petals, emblem };
 })();

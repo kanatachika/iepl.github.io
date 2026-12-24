@@ -121,7 +121,7 @@ test('news skips Live2D and stats; stats require data-vercount', () => {
   assert.equal(stats(article), 1, 'empty data-vercount attribute enables stats');
 });
 
-function effectsPage() {
+function effectsPage({ reduced = false } = {}) {
   const fx = readFileSync(join(__dirname, '../src/js/renaissance-fx.js'), 'utf8');
   const classes = new Set();
   const root = Object.assign(new EventTarget(), {
@@ -141,6 +141,9 @@ function effectsPage() {
     clearTimeout(id) { timers.delete(id); },
     requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
   });
+  if (reduced) {
+    window.matchMedia = query => Object.assign(new EventTarget(), { matches: query.includes('reduced-motion') });
+  }
   const changes = [];
   window.addEventListener('tachika:motionchange', () => changes.push(classes.has('ambient-paused')));
   vm.runInNewContext(fx, { window, document, Event, performance: { now: () => now } });
@@ -201,4 +204,54 @@ test('a ripple keeps the pointer coordinates outside a transformed button and cl
   document.hidden = true;
   document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(document.querySelectorAll('.ren-ripple').length, 0);
+});
+
+function emblemPage(options) {
+  const page = effectsPage(options);
+  const overlays = new Set();
+  page.document.createElement = () => {
+    const el = Object.assign(new EventTarget(), {
+      attrs: {}, children: [],
+      setAttribute(name, value) { el.attrs[name] = value; },
+      appendChild: child => el.children.push(child),
+      remove() { overlays.delete(el); },
+    });
+    return el;
+  };
+  page.document.body = { appendChild: el => overlays.add(el) };
+  return { ...page, overlays, idleTimers: page.timers.size };
+}
+
+test('season emblem never stacks and leaves no node or timer behind', () => {
+  const { window, advance, timers, overlays, idleTimers } = emblemPage();
+  for (const name of ['波塞冬 · 夏', '狄俄尼索斯 · 秋', '宙斯 · 冬']) window.TachikaFX.emblem(name);
+  assert.equal(overlays.size, 1);
+  const [veil] = overlays;
+  assert.equal(veil.className, 'season-emblem');
+  assert.equal(veil.attrs['aria-hidden'], 'true');
+  assert.equal(veil.children[0].textContent, '宙斯 · 冬');
+  assert.equal(timers.size, idleTimers + 1, 'replaced emblems cancel their fallback');
+  veil.dispatchEvent(new Event('animationend'));
+  assert.equal(overlays.size, 0);
+  assert.equal(timers.size, idleTimers);
+
+  window.TachikaFX.emblem('阿尔忒弥斯 · 春');
+  advance(999);
+  assert.equal(overlays.size, 0, 'gone within a second even without animation events');
+});
+
+test('season emblem clears when the tab hides and is skipped for reduced motion', () => {
+  const shown = emblemPage();
+  shown.window.TachikaFX.emblem('宙斯 · 冬');
+  shown.document.hidden = true;
+  shown.document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(shown.overlays.size, 0);
+  assert.equal(shown.timers.size, 0);
+  shown.window.TachikaFX.emblem('宙斯 · 冬');
+  assert.equal(shown.overlays.size, 0);
+
+  const still = emblemPage({ reduced: true });
+  still.window.TachikaFX.emblem('宙斯 · 冬');
+  assert.equal(still.overlays.size, 0);
+  assert.equal(still.timers.size, still.idleTimers);
 });
