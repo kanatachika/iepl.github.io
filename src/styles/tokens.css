@@ -1027,7 +1027,7 @@ html:not([data-scheme="dark"]) .reading-progress {
 }
 
 /* Near-solid surfaces that sample nothing. The doubled attributes outrank the season palettes. */
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
     html[data-season][data-scheme] {
         --card-background: var(--card-background-solid);
         --glass-sidebar-bg: var(--card-background-solid);
@@ -1078,8 +1078,11 @@ html:not([data-scheme="dark"]) .reading-progress {
     align-items: center;
     justify-content: center;
     gap: 14px;
-    background: color-mix(in srgb, var(--card-background-solid) 45%, transparent);
+    background: var(--glass-subtle-bg);
     animation: season-emblem-kf 0.9s ease both;
+}
+@supports (color: color-mix(in srgb, red, red)) {
+    .season-emblem { background: color-mix(in srgb, var(--card-background-solid) 45%, transparent); }
 }
 .season-emblem::before {
     content: "";
@@ -1096,6 +1099,10 @@ html:not([data-scheme="dark"]) .reading-progress {
     letter-spacing: 0.12em;
     color: var(--accent-color);
     text-shadow: 0 0 6px var(--card-background-solid), 0 0 20px var(--card-background-solid);
+}
+/* Forced colours would paint the masked symbol the same as the page behind it. */
+@media (forced-colors: active) {
+    .season-emblem::before { background: CanvasText; forced-color-adjust: none; }
 }
 @keyframes season-emblem-kf {
     0% { opacity: 0; }

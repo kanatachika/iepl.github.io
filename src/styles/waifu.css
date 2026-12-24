@@ -75,11 +75,13 @@
 }
 
 /* Crystal glass, tablet and up (tokens live in tokens.css). */
-@media (min-width: 768px) {
-    #waifu-tips, #waifu-toggle:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
-    #waifu-toggle:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
+@supports (color: color-mix(in srgb, red, red)) {
+    @media (min-width: 768px) {
+        #waifu-tips, #waifu-toggle:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+        #waifu-toggle:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
+    }
 }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, red, red)) {
     @media (min-width: 768px) {
         #waifu-tips, #waifu-toggle:not(:hover) {
             background-image: var(--crystal-float-image);

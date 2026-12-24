@@ -255,3 +255,49 @@ test('season emblem clears when the tab hides and is skipped for reduced motion'
   assert.equal(still.overlays.size, 0);
   assert.equal(still.timers.size, still.idleTimers);
 });
+
+// Enough of the DOM for season.js and reader-ui.js to bind their season buttons.
+function seasonButtonPage(file, buttonId) {
+  const element = () => {
+    const listeners = {}, children = [];
+    return {
+      listeners, dataset: {}, style: {}, children,
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      setAttribute() {}, getAttribute: () => null,
+      addEventListener(type, fn) { listeners[type] = fn; },
+      appendChild(child) { children.push(child); return child; },
+      append(...nodes) { children.push(...nodes); },
+      replaceChildren(...nodes) { children.splice(0, children.length, ...nodes); },
+      insertBefore(child) { children.unshift(child); return child; },
+      querySelector: () => null, querySelectorAll: () => [],
+    };
+  };
+  const button = element(), names = [];
+  const root = Object.assign(element(), { dataset: { season: 'spring' } });
+  const document = Object.assign(element(), {
+    documentElement: root, body: element(), readyState: 'complete', currentScript: null,
+    createElement: element, createElementNS: element,
+    getElementById: id => id === buttonId ? button : null,
+  });
+  const window = {
+    TachikaFX: { emblem: name => names.push(name), play() {} },
+    location: { origin: 'https://example.org', pathname: '/', search: '' },
+    innerWidth: 1280, scrollY: 0,
+    addEventListener() {}, dispatchEvent() {},
+    setTimeout: () => 1, clearTimeout() {}, requestAnimationFrame: () => 1,
+  };
+  vm.runInNewContext(readFileSync(join(__dirname, '..', file), 'utf8'), {
+    window, document, URL, URLSearchParams, Image: class {}, CustomEvent: class {},
+    localStorage: { getItem: () => null, setItem() {} },
+  });
+  return { names, click: () => button.listeners.click() };
+}
+
+for (const [file, buttonId] of [['src/js/season.js', 'season-toggle'], ['p/daily-news/reader-ui.js', 'news-season-toggle']]) {
+  test(`${file}: the season button shows the emblem, deity first`, () => {
+    const { names, click } = seasonButtonPage(file, buttonId);
+    assert.deepEqual(names, [], 'nothing on page load');
+    click(); click(); click(); click();
+    assert.deepEqual(names, ['波塞冬 · 夏', '丘比特 · 秋', '宙斯 · 冬', '阿尔忒弥斯 · 春']);
+  });
+}

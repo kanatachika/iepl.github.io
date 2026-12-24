@@ -183,7 +183,7 @@ main.main {
 
 /* Two classes beat the pedestal's own `position: relative`. Windows shorter than
    the pedestal let it scroll with the page, so its foot stays reachable. */
-@media (min-width: 768px) and (min-height: 600px) {
+@media (min-width: 768px) and (min-height: 37.5em) {
     .left-sidebar.sticky { position: sticky; top: var(--main-top-padding); }
 }
 
@@ -876,8 +876,8 @@ footer.site-footer {
     border-radius: calc(var(--card-border-radius) - 1px);
     background-color: var(--glass-subtle-bg);
     background-image: var(--reading-scrim), var(--glass-sheen);
-    border: 1px solid var(--crystal-line);
-    box-shadow: var(--crystal-edge), var(--crystal-drop);
+    border: 1px solid var(--metal-line);
+    box-shadow: var(--glass-shadow);
     backdrop-filter: var(--glass-blur-lite);
     -webkit-backdrop-filter: var(--glass-blur-lite);
     text-align: center;
@@ -947,16 +947,19 @@ footer.site-footer .copyright {
 /* ==========================================================================
    Crystal Glass — floating layer. Tablet and up; phones keep solid surfaces.
    ========================================================================== */
-@media (min-width: 768px) {
-    .left-sidebar,
-    .codex-panel,
-    #site-backtop:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
-    .codex-panel { box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint); }
+@supports (color: color-mix(in srgb, red, red)) {
+    footer.site-footer { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+    @media (min-width: 768px) {
+        .left-sidebar,
+        .codex-panel,
+        #site-backtop:not(:hover) { border-color: var(--crystal-line); box-shadow: var(--crystal-edge), var(--crystal-drop); }
+        .codex-panel { box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint); }
+    }
 }
 /* It floats over the painting, so the light-theme ring needs its own parchment halo. */
 #site-backtop:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--crystal-drop); }
 
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, red, red)) {
     @media (min-width: 768px) {
         .left-sidebar,
         .codex-panel,

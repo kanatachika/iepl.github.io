@@ -145,9 +145,33 @@ class CspAndCssHygieneTest(unittest.TestCase):
                 used += 1
                 with self.subTest(file=name, rule=context[-1]):
                     outer = ' '.join(context[:-1])
-                    self.assertIn('@supports (backdrop-filter', outer)
+                    self.assertRegex(outer, r'@supports .*backdrop-filter')
+                    self.assertIn('color-mix(', outer)
                     self.assertIn('min-width: 768px', outer)
         self.assertGreaterEqual(used, 8)
+
+    def test_left_sidebar_sticks_only_when_the_window_is_tall_enough(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'base.css').read_text(encoding='utf-8')
+        sticky = [context[:-1] for context, body in _rules_with_context(css)
+                  if context[-1] == '.left-sidebar.sticky' and 'position: sticky' in body]
+        self.assertEqual(sticky, [['@media (min-width: 768px) and (min-height: 37.5em)']])
+
+    def test_accessibility_preferences_get_solid_unblurred_surfaces(self) -> None:
+        css = (ROOT / 'src' / 'styles' / 'tokens.css').read_text(encoding='utf-8')
+        rules = [(context[0], body) for context, body in _rules_with_context(css)
+                 if context[-1] == 'html[data-season][data-scheme]' and 'prefers-reduced-transparency' in context[0]]
+        self.assertEqual(len(rules), 1)
+        query, body = rules[0]
+        for feature in ('(prefers-reduced-transparency: reduce)', '(forced-colors: active)', '(prefers-contrast: more)'):
+            self.assertIn(feature, query)
+        for name in ('card-background', 'glass-sidebar-bg', 'glass-subtle-bg', 'glass-chip-bg'):
+            self.assertIn(f'--{name}: var(--card-background-solid);', body)
+        for name in ('glass-blur', 'glass-blur-lite', 'crystal-float-filter', 'crystal-card-filter', 'crystal-page-filter'):
+            self.assertIn(f'--{name}: none;', body)
+        emblem = [body for context, body in _rules_with_context(css)
+                  if context == ['@media (forced-colors: active)', '.season-emblem::before']]
+        self.assertEqual(len(emblem), 1)
+        self.assertIn('background: CanvasText', emblem[0])
 
     def test_cjk_is_never_synthetically_slanted(self) -> None:
         for name in ('base.css', 'news.css'):

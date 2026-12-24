@@ -16,8 +16,8 @@
     border-radius: var(--card-border-radius);
     background-color: var(--card-background);
     background-image: var(--reading-scrim), var(--glass-sheen), var(--grain-tex);
-    border: 1px solid var(--crystal-line);
-    box-shadow: var(--crystal-edge), var(--crystal-drop);
+    border: 1px solid var(--metal-line);
+    box-shadow: var(--glass-shadow);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     overflow: hidden;
@@ -34,47 +34,73 @@
     border-radius: inherit;
     pointer-events: none;
     z-index: 0;
-    /* One ink for two motifs: the flat bottom mask layer thins only the damask,
-       so the corner watermark can be stronger than the weave. */
-    --watermark-at: right 14px bottom 2px;
-    --watermark-size: 150px 150px;
-    background: color-mix(in srgb, var(--accent-color) var(--watermark-strength), transparent);
-    -webkit-mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
-    -webkit-mask-repeat: no-repeat, repeat, repeat;
-    -webkit-mask-position: var(--watermark-at), 0 0, 0 0;
-    -webkit-mask-size: var(--watermark-size), 136px 136px, auto;
-    -webkit-mask-composite: source-over, source-in, source-over;
-    mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
-    mask-repeat: no-repeat, repeat, repeat;
-    mask-position: var(--watermark-at), 0 0, 0 0;
-    mask-size: var(--watermark-size), 136px 136px, auto;
-    mask-composite: add, intersect, add;
+    background: var(--damask-tint);
+    -webkit-mask-image: var(--season-damask), var(--season-watermark);
+    -webkit-mask-repeat: repeat, no-repeat;
+    -webkit-mask-position: 0 0, right -10px bottom -10px;
+    -webkit-mask-size: 136px 136px, 196px 196px;
+    -webkit-mask-composite: source-over;
+    mask-image: var(--season-damask), var(--season-watermark);
+    mask-repeat: repeat, no-repeat;
+    mask-position: 0 0, right -10px bottom -10px;
+    mask-size: 136px 136px, 196px 196px;
+    mask-composite: add;
 }
 
-@media (min-width: 768px) {
+/* Crystal rim and the stronger corner watermark. Both need color-mix(); without it the rules above stand. */
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list > article, .article-page .main-article, .oracle-scroll, .section-card, .not-found-card {
+        border-color: var(--crystal-line);
+        box-shadow: var(--crystal-edge), var(--crystal-drop);
+    }
+
     .article-list > article::before,
     .article-page .main-article::before,
     .oracle-scroll::before,
     .section-card::before,
-    .not-found-card::before { --watermark-size: 190px 190px; }
-
-    /* News sources hug the right edge, so this motif is fainter and stands clear of them. */
-    .oracle-scroll::before {
-        --watermark-at: right 150px bottom 10px;
-        --watermark-size: 210px 210px;
-        --watermark-strength: var(--watermark-faint);
-        --damask-share: var(--damask-share-faint);
+    .not-found-card::before {
+        /* One ink for two motifs: the flat bottom mask layer thins only the damask,
+           so the corner watermark can be stronger than the weave. */
+        --watermark-at: right 14px bottom 2px;
+        --watermark-size: 150px 150px;
+        background: color-mix(in srgb, var(--accent-color) var(--watermark-strength), transparent);
+        -webkit-mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+        -webkit-mask-repeat: no-repeat, repeat, repeat;
+        -webkit-mask-position: var(--watermark-at), 0 0, 0 0;
+        -webkit-mask-size: var(--watermark-size), 136px 136px, auto;
+        -webkit-mask-composite: source-over, source-in, source-over;
+        mask-image: var(--season-watermark), var(--season-damask), linear-gradient(rgba(0, 0, 0, var(--damask-share)) 0 0);
+        mask-repeat: no-repeat, repeat, repeat;
+        mask-position: var(--watermark-at), 0 0, 0 0;
+        mask-size: var(--watermark-size), 136px 136px, auto;
+        mask-composite: add, intersect, add;
     }
-}
-@media (min-width: 768px) and (max-width: 1279.98px) {
-    .oracle-scroll::before { --watermark-size: 150px 150px; }
-}
-@media (max-width: 767.98px) {
-    .oracle-scroll::before {
-        --watermark-at: right -10px bottom -10px;
-        --watermark-size: 196px 196px;
-        --watermark-strength: 9.5%;
-        --damask-share: 1;
+
+    @media (min-width: 768px) {
+        .article-list > article::before,
+        .article-page .main-article::before,
+        .oracle-scroll::before,
+        .section-card::before,
+        .not-found-card::before { --watermark-size: 190px 190px; }
+
+        /* News sources hug the right edge, so this motif is fainter and stands clear of them. */
+        .oracle-scroll::before {
+            --watermark-at: right 150px bottom 10px;
+            --watermark-size: 210px 210px;
+            --watermark-strength: var(--watermark-faint);
+            --damask-share: var(--damask-share-faint);
+        }
+    }
+    @media (min-width: 768px) and (max-width: 1279.98px) {
+        .oracle-scroll::before { --watermark-size: 150px 150px; }
+    }
+    @media (max-width: 767.98px) {
+        .oracle-scroll::before {
+            --watermark-at: right -10px bottom -10px;
+            --watermark-size: 196px 196px;
+            --watermark-strength: 9.5%;
+            --damask-share: 1;
+        }
     }
 }
 
@@ -134,10 +160,16 @@
     border-radius: calc(var(--card-border-radius) - 1px);
     background-color: var(--card-background);
     background-image: var(--reading-scrim), var(--glass-sheen);
-    border: 1px solid var(--crystal-line);
-    box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint);
+    border: 1px solid var(--metal-line);
+    box-shadow: var(--glass-shadow), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--gold-faint);
     backdrop-filter: var(--glass-blur-lite);
     -webkit-backdrop-filter: var(--glass-blur-lite);
+}
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list--compact, .pagination {
+        border-color: var(--crystal-line);
+        box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 4px var(--gold-faint);
+    }
 }
 
 .article-list--compact::after,
@@ -404,9 +436,10 @@ span.ren-petal-burst {
     translate: 0 -3px; box-shadow: var(--glass-shadow-hover); border-color: var(--orn-gold);
     transition: translate 0.3s var(--spring-ease), box-shadow 0.28s ease, border-color 0.28s ease;
 }
-.article-list > article:hover, .oracle-scroll:hover {
-    border-color: var(--crystal-line);
-    box-shadow: var(--crystal-edge), 0 26px 50px -22px rgba(0, 0, 0, 0.56), 0 0 18px -6px var(--metal-line);
+@supports (color: color-mix(in srgb, red, red)) {
+    .article-list > article:hover, .oracle-scroll:hover {
+        box-shadow: var(--crystal-edge), 0 26px 50px -22px rgba(0, 0, 0, 0.56), 0 0 18px -6px var(--metal-line);
+    }
 }
 
 .reveal-pending { opacity: 0.01; transform: translateY(10px); }
@@ -979,6 +1012,11 @@ span.ren-petal-burst {
     .article-list--compact article > a { gap: 14px; }
     .article-list--compact .article-image { flex-basis: 96px; }
 }
+@media (max-width: 360px) {
+    .article-list--compact article { padding: 14px; }
+    .article-list--compact article > a { gap: 10px; }
+    .article-list--compact .article-image { flex-basis: 64px; }
+}
 
 /* Archive-page titles sit on a parchment plaque with a swash. */
 .section-header,
@@ -987,13 +1025,13 @@ span.ren-petal-burst {
     border-radius: var(--card-border-radius);
     background-color: var(--card-background);
     background-image: var(--reading-scrim), var(--glass-sheen), var(--grain-tex);
-    border: 1px solid var(--crystal-line);
+    border: 1px solid var(--metal-line);
 }
 .section-header {
     align-self: flex-start;
     width: fit-content;
     padding: 20px 64px 26px 28px;
-    box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 6px var(--gold-faint);
+    box-shadow: var(--glass-shadow), inset 0 0 0 6px var(--gold-faint);
 }
 .section-header .section-title { font-size: 2.6rem; letter-spacing: 0.12em; }
 .section-header::after {
@@ -1008,9 +1046,14 @@ span.ren-petal-burst {
     mask: var(--mask-swash) left center / contain no-repeat;
 }
 
-.search-panel { padding: 16px 22px 20px; box-shadow: var(--crystal-edge), var(--crystal-drop); }
+.search-panel { padding: 16px 22px 20px; box-shadow: var(--glass-shadow); }
 .search-panel label { display: block; margin-bottom: 8px; font-size: 1.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--card-text-color-main); }
 .article-list--compact:empty, .search-result--title:empty { display: none; }
+@supports (color: color-mix(in srgb, red, red)) {
+    .section-header, .search-panel { border-color: var(--crystal-line); }
+    .section-header { box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 6px var(--gold-faint); }
+    .search-panel { box-shadow: var(--crystal-edge), var(--crystal-drop); }
+}
 
 .search-result { display: flex; flex-direction: column; gap: 14px; }
 .search-result--title { margin: 0; }
@@ -1137,7 +1180,7 @@ html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal { color: #ff
    Crystal glass: dark content cards, tablet and up
    :where() keeps the weight low, so nested panels still drop their own filter.
    ========================================================================== */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, red, red)) {
     @media (min-width: 768px) {
         :where(html[data-scheme="dark"]) .article-list > article,
         :where(html[data-scheme="dark"]) .main-article,
