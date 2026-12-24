@@ -621,10 +621,18 @@ span.ren-petal-burst {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: 360px;
     object-fit: cover;
+    /* Faces sit high in this artwork, so crop from the bottom. */
+    object-position: 50% 5%;
     transition: transform 0.55s var(--spring-ease);
+}
+
+@media (max-width: 767.98px) {
+    .article-list > article .article-image img { aspect-ratio: 16 / 9; max-height: 360px; }
+}
+/* Banner-shaped art keeps its own ratio on wide screens instead of losing its sides. */
+@media (min-width: 768px) {
+    .article-list > article .article-image:not(.article-image--wide) img { aspect-ratio: 16 / 10; max-height: 500px; }
 }
 
 .article-image:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
@@ -762,7 +770,7 @@ span.ren-petal-burst {
     overflow-wrap: anywhere;
 }
 
-.article-content > p:first-of-type::first-letter {
+.article-content > p:first-of-type:not(.deal-note)::first-letter {
     float: left;
     margin: 0.05em 0.16em 0 0;
     font-family: var(--font-quill);
@@ -876,6 +884,17 @@ span.ren-petal-burst {
 }
 .article-content pre code { background: transparent; border: 0; padding: 0; color: inherit; }
 
+/* A promo written as a note between two gold rules, not as code. */
+.article-content .deal-note {
+    margin: 1.4em 0;
+    padding: 14px 18px;
+    border-block: 1px solid var(--gold-rule);
+    border-radius: 4px;
+    background: var(--quote-bg);
+    font-size: 1.6rem;
+    line-height: 1.8;
+}
+
 .copyCodeButton {
     position: absolute; top: 10px; right: 10px; padding: 4px 11px; border-radius: 999px;
     border: 1px solid var(--orn-gold); background: rgba(16, 20, 30, 0.88); color: var(--orn-gold-hi);
@@ -916,9 +935,50 @@ span.ren-petal-burst {
 .article-list--compact { overflow: hidden; }
 .article-list--compact article { padding: 16px 22px; }
 .article-list--compact article + article { border-top: 1px solid var(--card-separator-color); }
-.article-list--compact article .article-details { padding: 0; min-height: 0; gap: 4px; }
+/* Table-of-contents rows: text on the left, a small thumbnail on the right. */
+.article-list--compact article > a { display: flex; align-items: center; gap: 20px; }
+.article-list--compact article .article-details { flex: 1; min-width: 0; padding: 0; min-height: 0; gap: 4px; }
 .article-list--compact article .article-details::before { content: none; }
 .article-list--compact .article-title { font-size: 1.85rem; }
+.article-list--compact .article-preview { font-size: 1.42rem; line-height: 1.7; color: var(--card-text-color-secondary); }
+.article-list--compact .article-image { flex: 0 0 180px; margin: 0; }
+.article-list--compact .article-image::after { box-shadow: inset 0 0 10px rgba(10, 12, 20, 0.22), inset 0 0 0 2px rgba(242, 236, 222, 0.14); }
+.article-list--compact .article-image img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 5%; }
+@media (max-width: 767.98px) {
+    .article-list--compact article > a { gap: 14px; }
+    .article-list--compact .article-image { flex-basis: 96px; }
+}
+
+/* Archive-page titles sit on a parchment plaque with a swash. */
+.section-header,
+.search-panel {
+    position: relative;
+    border-radius: var(--card-border-radius);
+    background-color: var(--card-background);
+    background-image: var(--reading-scrim), var(--glass-sheen), var(--grain-tex);
+    border: 1px solid var(--crystal-line);
+}
+.section-header {
+    align-self: flex-start;
+    width: fit-content;
+    padding: 20px 64px 26px 28px;
+    box-shadow: var(--crystal-edge), var(--crystal-drop), inset 0 0 0 6px var(--gold-faint);
+}
+.section-header .section-title { font-size: 2.6rem; letter-spacing: 0.12em; }
+.section-header::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    bottom: 12px;
+    width: 112px;
+    height: 11px;
+    background: var(--metal-grad);
+    -webkit-mask: var(--mask-swash) left center / contain no-repeat;
+    mask: var(--mask-swash) left center / contain no-repeat;
+}
+
+.search-panel { padding: 16px 22px 20px; box-shadow: var(--crystal-edge), var(--crystal-drop); }
+.search-panel label { display: block; margin-bottom: 8px; font-size: 1.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--card-text-color-main); }
 .article-list--compact:empty, .search-result--title:empty { display: none; }
 
 .search-result { display: flex; flex-direction: column; gap: 14px; }
