@@ -160,7 +160,7 @@ class CspAndCssHygieneTest(unittest.TestCase):
             '.section-header',
             '.search-panel',
             '.article-list--compact',
-            '.article-list--compact :is(.article-title, .article-preview, time)',
+            '.article-list--compact :is(.article-title, .article-preview, .article-time > *)',
         ):
             with self.subTest(target=target):
                 self.assertIn(f'html.is-theme-switching {target}', fading)

@@ -1007,7 +1007,7 @@ html.is-theme-switching .section-header .section-title,
 html.is-theme-switching .search-panel,
 html.is-theme-switching .search-panel :is(label, input),
 html.is-theme-switching .article-list--compact,
-html.is-theme-switching .article-list--compact :is(.article-title, .article-preview, time),
+html.is-theme-switching .article-list--compact :is(.article-title, .article-preview, .article-time > *),
 html.is-theme-switching footer.site-footer {
     transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
