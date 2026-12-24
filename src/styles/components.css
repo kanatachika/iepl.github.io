@@ -1166,6 +1166,28 @@ html[data-scheme="dark"] .guestbook-waline .wl-text-number .illegal { color: #ff
     }
 }
 
+/* A view-transition name on <main> or the right column cuts its glass off from the wallpaper.
+   Stay on the solid fills while names are set, then ease back (theme-init.js sets the classes). */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    html:is(.page-leaving, .page-arriving, .page-enter)[data-scheme="dark"] :is(.article-list > article, .main-article, .oracle-scroll, .section-card, .not-found-card,
+        .article-list--compact, .pagination, .section-header, .search-panel, footer.site-footer) {
+        background-color: var(--card-background);
+    }
+    html:is(.page-leaving, .page-arriving, .page-enter) .codex-panel { background-color: var(--glass-sidebar-bg); }
+    html.page-settling[data-scheme="dark"] :is(.article-list > article, .main-article, .oracle-scroll, .section-card, .not-found-card,
+        .article-list--compact, .pagination, .section-header, .search-panel, footer.site-footer) {
+        animation: ren-glass-settle 0.4s ease;
+    }
+    html.page-settling .codex-panel { animation: ren-glass-settle-side 0.4s ease; }
+}
+/* The blur eases in too: switching it on in one frame is visible even over a solid-looking fill. */
+@keyframes ren-glass-settle {
+    from { background-color: var(--card-background); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+@keyframes ren-glass-settle-side {
+    from { background-color: var(--glass-sidebar-bg); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .article-list > article, .oracle-scroll, .work-item, .article-list > article .article-image img,
     .work-cover, .work-play-icon, .ren-btn, .ren-crown, .ren-crest, .oracle-scroll__cta,

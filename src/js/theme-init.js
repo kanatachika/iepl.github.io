@@ -3,7 +3,7 @@
   const r = document.documentElement;
   const internal = document.referrer.startsWith(location.origin + '/');
   // Give each snapshot its own position, even across different columns or scroll offsets.
-  let enterTimer, wallpaperTimer, incoming;
+  let enterTimer, wallpaperTimer, settleTimer, incoming;
   let revealed = false;
   function waitForWallpaper(transition) {
     const layer = document.querySelector('.season-bg');
@@ -30,12 +30,19 @@
     incoming = null;
     clearTimeout(enterTimer);
     clearTimeout(wallpaperTimer);
-    r.classList.remove('page-enter', 'page-arriving', 'page-leaving', 'page-loading');
+    clearTimeout(settleTimer);
+    r.classList.remove('page-enter', 'page-arriving', 'page-leaving', 'page-loading', 'page-settling');
+  }
+  // Glass panels stay solid during a transition; this window lets their fill ease back.
+  function settle() {
+    reset();
+    r.classList.add('page-settling');
+    settleTimer = setTimeout(() => r.classList.remove('page-settling'), 450);
   }
   function fallback() {
     if (!internal || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     r.classList.add('page-enter');
-    enterTimer = setTimeout(() => r.classList.remove('page-enter'), 450);
+    enterTimer = setTimeout(settle, 450);
   }
   if ('onpagereveal' in window) {
     window.addEventListener('pageswap', ({ viewTransition }) => {
@@ -62,7 +69,7 @@
         waitForWallpaper(viewTransition);
       }
       const done = () => {
-        if (incoming === viewTransition) reset();
+        if (incoming === viewTransition) settle();
       };
       viewTransition.finished.then(done, done);
     });
