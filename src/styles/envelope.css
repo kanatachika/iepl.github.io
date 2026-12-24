@@ -118,7 +118,9 @@ html[data-season="winter"][data-scheme="dark"] .envelope-intro__veil {
 }
 .envelope-intro .letter-enter:hover { transform: translateY(-2px); }
 .envelope-intro .letter-enter:active, .envelope-intro .letter-enter.is-tap-flash { transform: scale(0.955) translateY(1px); }
-.envelope-intro .letter-enter:focus-visible { outline: 2px solid var(--orn-gold-hi); outline-offset: 4px; }
+.envelope-intro .letter-enter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+/* The letter stays parchment at night, where the pale dark-theme ring would vanish. */
+html[data-scheme="dark"] .envelope-intro .letter-enter:focus-visible { outline-color: var(--env-ink); }
 
 .envelope-intro.is-closing { pointer-events: none; }
 .envelope-intro.is-closing .envelope-intro__veil, .envelope-intro.is-closing .envelope-intro__stage { animation: env-close 0.42s ease forwards; }

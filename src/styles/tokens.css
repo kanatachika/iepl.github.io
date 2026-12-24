@@ -185,6 +185,9 @@ html[data-scheme="light"] {
     --crown-fg: #f8f2e8;
     --crest-bg: linear-gradient(180deg, rgba(250, 245, 236, 0.94) 0%, rgba(236, 227, 212, 0.90) 100%);
     --tap-flash-color: rgba(188, 146, 118, 0.36);
+    --focus-ring: var(--accent-color);
+    --focus-halo: var(--card-background-solid);
+
 }
 
 html[data-scheme="dark"] {
@@ -246,6 +249,9 @@ html[data-scheme="dark"] {
     --crown-fg: #f1f3f8;
     --crest-bg: linear-gradient(180deg, rgba(22, 30, 48, 0.86) 0%, rgba(12, 18, 31, 0.88) 100%);
     --tap-flash-color: rgba(222, 228, 242, 0.30);
+    --focus-ring: var(--orn-gold-hi);
+    --focus-halo: transparent;
+
 }
 
 /* ==========================================================================

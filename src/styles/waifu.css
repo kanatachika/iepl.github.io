@@ -48,7 +48,7 @@
 }
 #waifu-tool .waifu-tool-btn:hover { background: var(--crown-bg, #283652); color: var(--crown-fg, #f1f3f8); transform: scale(1.08); }
 #waifu-tool .waifu-tool-btn:active { transform: scale(0.94); }
-#waifu-tool .waifu-tool-btn:focus-visible, #waifu-toggle:focus-visible, .waifu-badge:focus-visible { outline: 2px solid var(--orn-gold-hi, #eef1f7); outline-offset: 2px; }
+#waifu-tool .waifu-tool-btn:focus-visible, #waifu-toggle:focus-visible, .waifu-badge:focus-visible { outline: 2px solid var(--focus-ring, #eef1f7); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus-halo, transparent); }
 #waifu-tool .waifu-tool-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; pointer-events: none; }
 
 #waifu-toggle, .waifu-badge {

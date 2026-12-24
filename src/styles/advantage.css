@@ -82,7 +82,7 @@
 .advantage-page .advantage-search-wrap svg { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--card-text-color-tertiary); pointer-events: none; }
 .advantage-page .advantage-search-input { width: 100%; min-height: 42px; padding: 0.7rem 1.2rem 0.7rem 3.6rem; border: 1px solid var(--metal-line); border-radius: 999px; background: var(--plaque-bg); color: var(--card-text-color-main); font-size: 1.45rem; }
 .advantage-page .advantage-search-input::placeholder { color: var(--card-text-color-tertiary); }
-.advantage-page .advantage-search-input:focus { outline: none; border-color: var(--orn-gold-hi); box-shadow: 0 0 0 2px var(--gold-faint); }
+.advantage-page .advantage-search-input:focus { outline: none; border-color: var(--focus-ring); box-shadow: 0 0 0 1px var(--focus-ring); }
 
 .advantage-page .advantage-sort-group { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem; border-radius: 999px; border: 1px solid var(--metal-line); background: var(--plaque-bg); }
 .advantage-page .advantage-sort-btn { min-height: 34px; padding: 0.4rem 1.2rem; border: 0; border-radius: 999px; background: transparent; color: var(--card-text-color-secondary); font-size: 1.32rem; font-weight: 600; cursor: pointer; }

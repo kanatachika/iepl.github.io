@@ -18,6 +18,7 @@ body {
     line-height: 1.74;
     letter-spacing: 0.018em;
     font-synthesis-weight: none;
+    font-synthesis-style: none;
     font-feature-settings: "kern" 1, "liga" 1, "dlig" 1;
     text-shadow: var(--ink-bleed-body);
     -webkit-font-smoothing: antialiased;
@@ -148,7 +149,8 @@ html[data-sound="on"] .sound-icon--off, [aria-pressed="true"] .sound-icon--off {
 .reader main { display: flex; flex-direction: column; gap: 22px; overflow-wrap: anywhere; }
 .reader a { color: var(--accent-color); text-decoration: none; }
 .reader a:hover { color: var(--accent-color-darker); text-decoration: underline; text-underline-offset: 3px; }
-.news-topbar :focus-visible, .reader :focus-visible, #site-backtop.news-backtop:focus-visible { outline: 2px solid var(--orn-gold-hi); outline-offset: 2px; }
+.news-topbar :focus-visible, .reader :focus-visible, #site-backtop.news-backtop:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+#site-backtop.news-backtop:focus-visible { box-shadow: 0 0 0 6px var(--focus-halo), var(--glass-shadow); }
 
 .masthead-card, .story-card, .colophon-card {
     position: relative; isolation: isolate;

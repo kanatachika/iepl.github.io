@@ -53,6 +53,22 @@ def _check_css_data_uris(test: unittest.TestCase, label: str, text: str) -> None
     test.assertEqual(ext, [], f'external URLs found in {label}: {ext[:5]}')
 
 
+def _rules_with_context(css: str):
+    """Yield (enclosing preludes, declarations) for every style rule."""
+    stack, buf = [], ''
+    for token in re.split(r'([{}])', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        if token == '{':
+            stack.append(buf.strip())
+        elif token == '}':
+            if stack:
+                prelude = stack.pop()
+                if not prelude.startswith('@'):
+                    yield stack + [prelude], buf
+            buf = ''
+        else:
+            buf = token
+
+
 def _extract_csp(html: str) -> str:
     match = re.search(
         r'<meta\s+[^>]*http-equiv=["\']Content-Security-Policy["\'][^>]*content=(?:"([^"]+)"|\'([^\']+)\')',
@@ -118,6 +134,12 @@ class CspAndCssHygieneTest(unittest.TestCase):
             self.assertIn(f'{var}:', text, f'missing {var} in patterns.css')
         self.assertIn('data:image/svg+xml', text)
         _check_css_data_uris(self, 'src/styles/patterns.css', text)
+
+    def test_cjk_is_never_synthetically_slanted(self) -> None:
+        for name in ('base.css', 'news.css'):
+            css = (ROOT / 'src' / 'styles' / name).read_text(encoding='utf-8')
+            rules = [body for context, body in _rules_with_context(css) if context == ['body']]
+            self.assertTrue(any('font-synthesis-style: none' in body for body in rules), name)
 
     def test_built_css_bundles_include_masks_without_old_brass(self) -> None:
         if not DIST_CSS_DIR.is_dir():

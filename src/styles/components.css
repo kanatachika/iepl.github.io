@@ -623,6 +623,8 @@ span.ren-petal-burst {
     transition: transform 0.55s var(--spring-ease);
 }
 
+.article-image:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
 .article-list > article:hover .article-image img { transform: scale(1.03); }
 
 .article-details {
@@ -876,6 +878,9 @@ span.ren-petal-burst {
     font-family: var(--font-caps); font-size: 1.1rem; letter-spacing: 0.1em; cursor: pointer;
 }
 .copyCodeButton:hover { background: var(--orn-gold); color: #12151e; }
+/* Code blocks and video covers stay dark by day, so their ring stays pale. */
+.copyCodeButton:focus-visible { outline-color: var(--orn-gold-hi); }
+.work-play:focus-visible { outline-color: var(--orn-gold-hi); outline-offset: -4px; }
 
 .article-content img.gallery-image, .article-content img {
     display: block; border-radius: 9px; border: 1px solid var(--metal-line);
