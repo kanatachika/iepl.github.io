@@ -1,6 +1,6 @@
 {
   "repo": "kanatachika/iepl.github.io",
-  "syncedAt": "2026-12-25T10:49:30Z",
+  "syncedAt": "2026-12-25T10:50:02Z",
   "items": [
     {
       "id": "gh-940078294",
@@ -13,7 +13,22 @@
       "updatedAt": "2026-12-25T10:49:15Z",
       "downloads": 0,
       "sha256": "a74835fa93b47a94417d35073fed9e703a6b951e94a29919a0c03fabdffd4310",
-      "description": "Windows 64 位 EasyTier 联机整合包。新增首局三机关（脚步哨/泄压幕/翻窗板）、末 25 秒中央阀、四格背包自动进阶、重整枪法与双持数表、修复默瑟街口 F 键就绪与介绍视频 Baseline 转码。联机协议 10，双方需同时升级。 已完成进度 26%。",
+      "description": "《优势在我》Windows 64 位联机整合包（2026.12.25），解压后运行「优势在我.exe」。**联机协议 10**，请双方同时更新（与协议 9 旧版不可混连）。\n\n- 新增首局即可使用的三种零伤设伏机关（脚步哨 / 泄压幕 / 翻窗板），搭建期按住交互键打开三扇区轮盘选型，可触发、骗触发或直接射击拆除。\n- 保留末 25 秒中央阀争抢（`t ∈ [65, 90)`，1.75 秒卡扣、3.50 秒锁定胜出），新增黄铜手轮与双方存活阀胜战报。\n- 四格背包固定上限，九种基础能力叠层至五层，两项不同基础同时在格自动激活十种进阶能力（两个基础继续有效）。\n- 重整枪法与双持数表（削弱瞬时躯干爆发、保留爆头/狙击/贴脸霰弹奖励，合并攻速上限 1.14×），补齐受击反馈与动作接地。\n- 修复默瑟街口搭建期 `F` 键无法提前准备的问题；介绍视频转码为 H.264 Constrained Baseline 并消除时间戳告警。\n- 包含 `EasyTier-GUI` 与游戏内 `EasyTier` 组件（不含个人配置）。\n\n说明：本次按制作人指令于 Candidate #4（`Duel_20261225-183609`）收口发布；全量 `77/77` 回归与 `proof`/`proofCovered` 31/31 通过记录见工作区 `docs/RELEASE_20261225_REPORT.md`。完整 Q02 长时压测与 Q03 双机模拟试玩已按指令停止，未标为通过。",
+      "tags": [],
+      "source": "GitHub Releases"
+    },
+    {
+      "id": "gh-915448988",
+      "title": "优势在我 Win64 EasyTier 联机整合包 (20261221)",
+      "filename": "YouShiZaiWo_Win64_EasyTier_20261221.zip",
+      "url": "https://github.com/kanatachika/iepl.github.io/releases/download/advantage-20261221/YouShiZaiWo_Win64_EasyTier_20261221.zip",
+      "releaseUrl": "https://github.com/kanatachika/iepl.github.io/releases/tag/advantage-20261221",
+      "version": "advantage-20261221",
+      "sizeBytes": 748695966,
+      "updatedAt": "2026-12-21T11:14:14Z",
+      "downloads": 2,
+      "sha256": "d4e67b593fb71aab7651dcd6fca20e0b2cd1076c7a8575215732df7ee4e2324d",
+      "description": "《优势在我》Windows 64 位联机整合包，解压后运行「优势在我.exe」。联机协议 9，请双方同时更新。\n\n- 水车河岸升级，主菜单、房间大厅、选角、抽牌、对战和结算采用统一的铜版画界面。\n- 默瑟街口采用中心对称布局，中路留给玩家搭建，两侧可绕行。\n- 首次反应保留四粒结晶，靠近旧晶石时可预览接合面。晶石长期未中弹会逐渐开裂、碎裂。\n- 新增果冻燃料，六面回弹，满级可连续拦截枪弹。果冻留满三局，每局清空弹头。\n- 蒸汽烟圈半径增至原来的三倍，修复长剑和拳套的重复手臂显示。\n\n已完成进度 11%。",
       "tags": [],
       "source": "GitHub Releases"
     }
