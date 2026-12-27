@@ -11,6 +11,9 @@ const {
   createAppServer,
   validateGuestbookInput,
   injectOracleScrollIntoHomeHtml,
+  normalizeBilibiliArchive,
+  mergeWorksItems,
+  injectWorksGridIntoHtml,
   isValidWebpForHash,
   getSecurityAndCacheHeaders,
 } = require('../server.js');
@@ -335,5 +338,168 @@ test('server supports Firestore 24h guestbook, dynamic news, media proxy, redire
   } finally {
     fs.rmSync(tmpDist, { recursive: true, force: true });
     fs.rmSync(tmpMediaCache, { recursive: true, force: true });
+  }
+});
+
+test('normalizeBilibiliArchive, mergeWorksItems, and injectWorksGridIntoHtml handle live payloads safely', () => {
+  const liveItem = normalizeBilibiliArchive({
+    bvid: 'BV1NewTest1234',
+    title: '新投稿 $100 <script>alert(1)</script>',
+    pic: 'http://i2.hdslb.com/bfs/archive/abc123.jpg',
+    duration: 101,
+    pubdate: 1798358400,
+    stat: { view: 12345 },
+  });
+  assert.equal(liveItem.bvid, 'BV1NewTest1234');
+  assert.equal(liveItem.cover, 'https://i2.hdslb.com/bfs/archive/abc123.jpg@480w_270h_1c.webp');
+  assert.equal(liveItem.duration, '01:41');
+  assert.equal(liveItem.views, '1.2 万播放');
+  assert.equal(liveItem.url, 'https://www.bilibili.com/video/BV1NewTest1234');
+
+  // Reject unsafe cover host
+  assert.equal(
+    normalizeBilibiliArchive({
+      bvid: 'BV1BadHost1234',
+      title: 'evil',
+      pic: 'https://evil.example/x.jpg',
+      duration: 10,
+      pubdate: 1798358400,
+    }),
+    null
+  );
+
+  const olderBundled = {
+    bvid: 'BV1OldVideo999',
+    cover: 'https://i0.hdslb.com/bfs/archive/old.jpg@480w_270h_1c.webp',
+    duration: '02:30',
+    url: 'https://www.bilibili.com/video/BV1OldVideo999',
+    title: '旧投稿',
+    views: '4372 播放',
+    date: '2019-01-13',
+  };
+  const merged = mergeWorksItems([liveItem], [olderBundled]);
+  assert.deepEqual(
+    merged.map((x) => x.bvid),
+    ['BV1NewTest1234', 'BV1OldVideo999']
+  );
+
+  const samplePage = `<section class="article-content works-content"><div class="works-grid"><div class="work-item">old</div></div></section>`;
+  const rendered = injectWorksGridIntoHtml(samplePage, merged);
+  assert.ok(rendered.includes('新投稿 $100 &lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(rendered.includes('data-bvid="BV1NewTest1234"'));
+  assert.ok(rendered.includes('data-bvid="BV1OldVideo999"'));
+});
+
+test('server dynamically syncs Bilibili works, renders /作品/ SSR, caches to Firestore, and backs off on 412', async () => {
+  const tmpDist = fs.mkdtempSync(path.join(os.tmpdir(), 'tachika-works-dist-'));
+  try {
+    fs.mkdirSync(path.join(tmpDist, '作品'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDist, '作品', 'index.html'),
+      '<!doctype html><section class="article-content works-content"><div class="works-grid"><div class="work-item">stale</div></div></section>',
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(tmpDist, '作品', 'works.json'),
+      JSON.stringify({
+        items: [
+          {
+            bvid: 'BV1BundledOld1',
+            cover: 'https://i0.hdslb.com/bfs/archive/old.jpg@480w_270h_1c.webp',
+            duration: '01:00',
+            url: 'https://www.bilibili.com/video/BV1BundledOld1',
+            title: '历史存档视频',
+            views: '10 播放',
+            date: '2025-01-01',
+          },
+        ],
+      }),
+      'utf8'
+    );
+
+    const fakeFs = makeFakeFirestore();
+    let nowMs = Date.parse('2026-12-27T05:00:00Z');
+    let biliCalls = 0;
+    let biliMode = 'ok';
+    const mockFetch = async (url) => {
+      if (url.includes('/x/series/recArchivesByKeywords')) {
+        biliCalls += 1;
+        if (biliMode === 'waf412') {
+          return { ok: true, status: 200, text: async () => '<!DOCTYPE html><html>412</html>' };
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              code: 0,
+              data: {
+                archives: [
+                  {
+                    bvid: 'BV1FreshUpload1',
+                    title: '刚发的新视频',
+                    pic: 'http://i2.hdslb.com/bfs/archive/fresh.jpg',
+                    duration: 125,
+                    pubdate: Math.floor(nowMs / 1000) - 60,
+                    stat: { view: 88 },
+                  },
+                ],
+              },
+            }),
+        };
+      }
+      return { ok: false, status: 404, text: async () => '' };
+    };
+
+    await withServer(
+      {
+        distDir: tmpDist,
+        firebaseConfig: { projectId: 'demo', firestoreDatabaseId: 'tachika-site-db' },
+        firestore: fakeFs,
+        fetchFn: mockFetch,
+        nowFn: () => nowMs,
+      },
+      async (baseUrl) => {
+        // 1. SSR /作品/ fetches Bilibili live & merges with bundled archive
+        const pageRes = await fetch(`${baseUrl}/${encodeURIComponent('作品')}/`);
+        assert.equal(pageRes.status, 200);
+        const pageHtml = await pageRes.text();
+        assert.ok(pageHtml.includes('刚发的新视频'));
+        assert.ok(pageHtml.includes('历史存档视频'));
+        assert.equal(biliCalls, 1);
+
+        // 2. /api/works serves cached merged list with CORS header without hitting Bilibili again
+        const apiRes = await fetch(`${baseUrl}/api/works`, {
+          headers: { Origin: 'https://kanatachika.github.io' },
+        });
+        assert.equal(apiRes.status, 200);
+        assert.equal(apiRes.headers.get('access-control-allow-origin'), 'https://kanatachika.github.io');
+        const apiJson = await apiRes.json();
+        assert.equal(apiJson.source, 'live');
+        assert.equal(apiJson.count, 2);
+        assert.equal(apiJson.items[0].bvid, 'BV1FreshUpload1');
+        assert.equal(apiJson.items[0].views, '88 播放');
+        assert.equal(biliCalls, 1);
+
+        // Firestore cache persisted
+        const stored = await fakeFs.db.collection('works_cache').doc('latest').get();
+        assert.equal(stored.exists, true);
+        assert.equal(stored.data().total, 2);
+
+        // 3. After TTL expires and Bilibili returns 412 HTML, keep cached works and back off
+        biliMode = 'waf412';
+        nowMs += 31 * 60 * 1000;
+        const after412 = await (await fetch(`${baseUrl}/api/works`)).json();
+        assert.equal(after412.count, 2);
+        assert.equal(biliCalls, 2);
+
+        // Within 10-minute backoff, do NOT hit Bilibili again
+        nowMs += 2 * 60 * 1000;
+        await fetch(`${baseUrl}/api/works`);
+        assert.equal(biliCalls, 2);
+      }
+    );
+  } finally {
+    fs.rmSync(tmpDist, { recursive: true, force: true });
   }
 });

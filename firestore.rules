@@ -13,14 +13,20 @@ rules_version = '2';
 //     editionJson: string (required, size <= 65536),
 //     previewJson: string (required, size <= 8192),
 //     syncedAt: timestamp (required, server-assigned).
+//   Collection works_cache (ID: 'latest') ->
+//     uid: string (required, numeric Bilibili UID),
+//     total: int (required, cached video count),
+//     itemsJson: string (required, size <= 200000),
+//     syncedAt: timestamp (required, server-assigned).
 //
 // Access Matrix:
-//   Both collections are strictly server-owned and accessed exclusively by server.js
-//   via the Firebase Admin SDK (which enforces 24-hour expiration filtering, server
-//   timestamps, input bounds, and rate limiting). No browser client uses the
-//   Firebase Client SDK for Firestore.
+//   All three collections are strictly server-owned and accessed exclusively by
+//   server.js via the Firebase Admin SDK (which enforces 24-hour expiration
+//   filtering, server timestamps, input bounds, rate limiting, and upstream
+//   schema validation). No browser client uses the Firebase Client SDK.
 //   - guestbook_notes/{noteId}: get/list/create/update/delete -> server only (client denied)
 //   - news_cache/{docId}: get/list/create/update/delete -> server only (client denied)
+//   - works_cache/{docId}: get/list/create/update/delete -> server only (client denied)
 //   - All other paths: denied by default.
 
 service cloud.firestore {
@@ -30,6 +36,10 @@ service cloud.firestore {
     }
 
     match /news_cache/{docId} {
+      allow read, write: if false;
+    }
+
+    match /works_cache/{docId} {
       allow read, write: if false;
     }
 

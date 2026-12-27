@@ -66,6 +66,33 @@
         }
       },
       "required": ["date", "updated", "editionJson", "previewJson", "syncedAt"]
+    },
+    "WorksCacheSnapshot": {
+      "title": "Works Cache Snapshot",
+      "description": "Cached Bilibili video submissions for the Works page synced by the server.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Bilibili UP space UID.",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total number of cached videos."
+        },
+        "itemsJson": {
+          "type": "string",
+          "description": "Serialized normalized array of Bilibili video items.",
+          "maxLength": 200000
+        },
+        "syncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore Timestamp when this cache snapshot was stored."
+        }
+      },
+      "required": ["uid", "total", "itemsJson", "syncedAt"]
     }
   },
   "firestore": {
@@ -76,6 +103,10 @@
     "/news_cache/{docId}": {
       "schema": "NewsCacheEdition",
       "description": "Cached daily news snapshots accessed exclusively by the server via Firebase Admin SDK."
+    },
+    "/works_cache/{docId}": {
+      "schema": "WorksCacheSnapshot",
+      "description": "Cached Bilibili video submissions accessed exclusively by the server via Firebase Admin SDK."
     }
   }
 }

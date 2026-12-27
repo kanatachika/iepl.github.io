@@ -1,7 +1,9 @@
 name: Sync advantage zip releases
 'on':
   release:
-    types: [published, edited, deleted, released]
+    # GitHub emits both `published` and `released` on release creation; listen to
+    # `published` (plus edits/deletes) so each release triggers a single clean run.
+    types: [published, edited, deleted]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,12 +38,23 @@ jobs:
           set -euo pipefail
           candidate="$RUNNER_TEMP/releases-cache.json"
           out=p/advantage/releases-cache.json
-          if [[ -f "$out" ]] && jq -es '.[0].repo == .[1].repo and .[0].items == .[1].items' "$out" "$candidate" >/dev/null; then
-            echo 'Advantage release snapshot unchanged'
-            exit 0
-          fi
-          cp -- "$candidate" "$out"
-          git add -- "$out"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync advantage zip releases' -- "$out"
-          git push origin HEAD:refs/heads/main
-          gh workflow run deploy-pages.yml --ref main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            if [[ -f "$out" ]] && jq -es '.[0].repo == .[1].repo and .[0].items == .[1].items' "$out" "$candidate" >/dev/null; then
+              echo 'Advantage release snapshot unchanged'
+              exit 0
+            fi
+            cp -- "$candidate" "$out"
+            git add -- "$out"
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Sync advantage zip releases' -- "$out"
+            if git push origin HEAD:refs/heads/main; then
+              gh workflow run deploy-pages.yml --ref main || echo '::warning::Failed to dispatch deploy-pages.yml after snapshot push'
+              exit 0
+            fi
+            echo "::notice::Push rejected on attempt ${attempt}; rebasing onto latest main and retrying..."
+            sleep 2
+          done
+          echo '::error::Unable to push releases-cache.json after 3 attempts'
+          exit 1

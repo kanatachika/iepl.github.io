@@ -38,6 +38,21 @@ const MAX_MEDIA_CACHE_FILES = 100;
 const MEDIA_PATH_RE = /^\.\/media\/([a-f0-9]{12})\.webp$/;
 const MEDIA_FILENAME_RE = /^([a-f0-9]{12})\.webp$/;
 
+const DEFAULT_BILIBILI_UID = process.env.BILIBILI_UID || '227479506';
+const DEFAULT_BILIBILI_API_BASE =
+  process.env.BILIBILI_API_BASE || 'https://api.bilibili.com';
+const WORKS_CACHE_COLLECTION = 'works_cache';
+const WORKS_CACHE_DOC_ID = 'latest';
+const WORKS_CACHE_TTL_MS = 30 * 60 * 1000;
+const WORKS_ERROR_BACKOFF_MS = 10 * 60 * 1000;
+const WORKS_FORCE_COOLDOWN_MS = 60 * 1000;
+const WORKS_FETCH_TIMEOUT_MS = 6000;
+const WORKS_PAGE_COLD_TIMEOUT_MS = 2000;
+const WORKS_MAX_ITEMS = 200;
+const BVID_RE = /^BV[0-9A-Za-z]{6,20}$/;
+const BILIBILI_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 const ALLOWED_CORS_ORIGINS = new Set([
   'https://kanatachika.cloud.run',
   'https://kanatachika.github.io',
@@ -692,6 +707,352 @@ function createNewsService({
   return { getSnapshot, getMediaBuffer };
 }
 
+function formatBilibiliDuration(value) {
+  if (typeof value === 'string' && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(value.trim())) {
+    return value.trim();
+  }
+  const total = Number(value);
+  if (!Number.isFinite(total) || total < 0) return '00:00';
+  const secs = Math.floor(total);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function formatBilibiliViews(value) {
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return '0 播放';
+  if (n >= 10000) {
+    const wan = (n / 10000).toFixed(1).replace(/\.0$/, '');
+    return `${wan} 万播放`;
+  }
+  return `${Math.floor(n)} 播放`;
+}
+
+function normalizeBilibiliCover(rawPic) {
+  if (typeof rawPic !== 'string') return null;
+  let trimmed = rawPic.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('//')) trimmed = `https:${trimmed}`;
+  else if (trimmed.startsWith('http://')) trimmed = `https://${trimmed.slice('http://'.length)}`;
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
+    if (u.hostname !== 'hdslb.com' && !u.hostname.endsWith('.hdslb.com')) return null;
+    if (!u.pathname.includes('@')) {
+      u.pathname = `${u.pathname}@480w_270h_1c.webp`;
+    }
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeBilibiliArchive(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const bvid = typeof raw.bvid === 'string' ? raw.bvid.trim() : '';
+  if (!BVID_RE.test(bvid)) return null;
+  const title = typeof raw.title === 'string' ? raw.title.replace(/\s+/g, ' ').trim() : '';
+  if (!title) return null;
+  const cover = normalizeBilibiliCover(raw.cover || raw.pic);
+  if (!cover) return null;
+
+  const rawPub = Number(raw.pubdate ?? raw.created);
+  const pubdate = Number.isSafeInteger(rawPub) && rawPub > 0 ? rawPub : undefined;
+  let date = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date.trim())
+    ? raw.date.trim()
+    : '';
+  if (!date && pubdate) {
+    date = BEIJING_DAY_FMT.format(new Date(pubdate * 1000));
+  }
+  if (!date) return null;
+
+  const duration = formatBilibiliDuration(raw.duration ?? raw.length);
+  const views = formatBilibiliViews(raw.views ?? raw.stat?.view ?? raw.play);
+
+  const normalized = {
+    bvid,
+    cover,
+    duration,
+    url: `https://www.bilibili.com/video/${bvid}`,
+    title,
+    views,
+    date,
+  };
+  if (pubdate) normalized.pubdate = pubdate;
+  return normalized;
+}
+
+function workSortScore(item) {
+  if (Number.isSafeInteger(item.pubdate) && item.pubdate > 0) {
+    return item.pubdate * 1000;
+  }
+  const ms = Date.parse(`${item.date}T00:00:00+08:00`);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function mergeWorksItems(primaryItems, secondaryItems) {
+  const byBvid = new Map();
+  for (const raw of secondaryItems || []) {
+    const item = normalizeBilibiliArchive(raw);
+    if (item) byBvid.set(item.bvid, item);
+  }
+  for (const raw of primaryItems || []) {
+    const item = normalizeBilibiliArchive(raw);
+    if (!item) continue;
+    const prev = byBvid.get(item.bvid);
+    byBvid.set(item.bvid, {
+      ...prev,
+      ...item,
+      pubdate: item.pubdate || prev?.pubdate,
+    });
+  }
+  const merged = Array.from(byBvid.values());
+  merged.sort((a, b) => {
+    const diff = workSortScore(b) - workSortScore(a);
+    if (diff !== 0) return diff;
+    return a.bvid < b.bvid ? -1 : a.bvid > b.bvid ? 1 : 0;
+  });
+  return merged.slice(0, WORKS_MAX_ITEMS);
+}
+
+function renderWorksCardsHtml(items) {
+  return items
+    .map((item) => {
+      const pubAttr =
+        Number.isSafeInteger(item.pubdate) && item.pubdate > 0
+          ? ` data-pubdate="${item.pubdate}"`
+          : '';
+      const tEsc = escapeHtml(item.title);
+      return (
+        `      <div class="work-item" data-bvid="${escapeHtml(item.bvid)}"${pubAttr}>\n` +
+        `        <div class="work-video">\n` +
+        `          <img class="work-cover" src="${escapeHtml(item.cover)}" alt="${tEsc}" ` +
+        `width="480" height="270" loading="lazy" decoding="async" referrerpolicy="no-referrer">\n` +
+        `          <button class="work-play" type="button" aria-label="播放：${tEsc}">\n` +
+        `            <span class="work-play-icon" aria-hidden="true"></span>\n` +
+        `            <span class="work-duration">${escapeHtml(item.duration)}</span>\n` +
+        `          </button>\n` +
+        `        </div>\n` +
+        `        <div class="work-meta">\n` +
+        `          <a class="work-title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${tEsc}</a>\n` +
+        `          <div class="work-sub">\n` +
+        `            <span>${escapeHtml(item.views)}</span>\n` +
+        `            <span>${escapeHtml(item.date)}</span>\n` +
+        `          </div>\n` +
+        `        </div>\n` +
+        `      </div>`
+      );
+    })
+    .join('\n');
+}
+
+function injectWorksGridIntoHtml(htmlText, items) {
+  if (!Array.isArray(items) || items.length === 0) return htmlText;
+  const gridRe = /(<div class="works-grid">)[\s\S]*?(<\/div>\s*<\/section>)/;
+  if (!gridRe.test(htmlText)) return htmlText;
+  const cardsHtml = renderWorksCardsHtml(items);
+  return htmlText.replace(gridRe, (_, open, close) => `${open}\n${cardsHtml}\n      ${close}`);
+}
+
+function createWorksService({
+  distDir = DEFAULT_DIST_DIR,
+  uid = DEFAULT_BILIBILI_UID,
+  bilibiliApiBase = DEFAULT_BILIBILI_API_BASE,
+  firestore = null,
+  fetchFn = global.fetch,
+  cacheTtlMs = WORKS_CACHE_TTL_MS,
+  errorBackoffMs = WORKS_ERROR_BACKOFF_MS,
+  forceCooldownMs = WORKS_FORCE_COOLDOWN_MS,
+  nowFn = () => Date.now(),
+} = {}) {
+  let state = {
+    uid: String(uid),
+    items: [],
+    source: 'none',
+    syncedAt: null,
+    checkedAt: 0,
+    nextAllowedAt: 0,
+    firestoreLoaded: false,
+    persistedJson: '',
+  };
+  let inflight = null;
+
+  function loadBundledWorks() {
+    const candidates = [
+      path.join(distDir, '作品', 'works.json'),
+      path.join(ROOT, 'src', 'content', 'pages', 'works.json'),
+    ];
+    for (const filePath of candidates) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        if (parsed && Array.isArray(parsed.items)) {
+          const items = mergeWorksItems(parsed.items, []);
+          if (items.length > 0) return items;
+        }
+      } catch {}
+    }
+    return [];
+  }
+
+  function ensureBundledFallback() {
+    if (state.items.length === 0) {
+      const bundled = loadBundledWorks();
+      if (bundled.length > 0) {
+        state.items = bundled;
+        state.source = 'bundled';
+      }
+    }
+  }
+
+  async function loadFromFirestoreOnce() {
+    if (state.firestoreLoaded || !firestore || !firestore.db) return;
+    state.firestoreLoaded = true;
+    try {
+      const snap = await firestore.db
+        .collection(WORKS_CACHE_COLLECTION)
+        .doc(WORKS_CACHE_DOC_ID)
+        .get();
+      if (!snap.exists) return;
+      const data = snap.data() || {};
+      if (data.uid && String(data.uid) !== state.uid) return;
+      const parsedItems = typeof data.itemsJson === 'string' ? JSON.parse(data.itemsJson) : null;
+      if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+        state.items = mergeWorksItems(parsedItems, state.items);
+        state.persistedJson = JSON.stringify(state.items);
+        const syncedMs = timestampToMs(data.syncedAt);
+        state.syncedAt = syncedMs > 0 ? new Date(syncedMs).toISOString() : null;
+        state.source = 'firestore';
+      }
+    } catch (err) {
+      console.error('Failed to read works cache from Firestore:', err.message);
+    }
+  }
+
+  async function persistToFirestore(items, syncedMs) {
+    if (!firestore || !firestore.db || !Array.isArray(items) || items.length === 0) return;
+    const serialized = JSON.stringify(items);
+    if (serialized.length > 200000 || serialized === state.persistedJson) return;
+    try {
+      await firestore.db
+        .collection(WORKS_CACHE_COLLECTION)
+        .doc(WORKS_CACHE_DOC_ID)
+        .set({
+          uid: state.uid,
+          total: items.length,
+          itemsJson: serialized,
+          syncedAt: createTimestampFromMs(firestore.Timestamp, syncedMs),
+        });
+      state.persistedJson = serialized;
+    } catch (err) {
+      console.error('Failed to persist works cache to Firestore:', err.message);
+    }
+  }
+
+  async function fetchFromBilibili() {
+    if (typeof fetchFn !== 'function') throw new Error('fetch unavailable');
+    const base = bilibiliApiBase.replace(/\/+$/, '');
+    const url = `${base}/x/series/recArchivesByKeywords?mid=${encodeURIComponent(state.uid)}&keywords=&ps=100&pn=1&orderby=pubdate`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), WORKS_FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetchFn(url, {
+        headers: {
+          'User-Agent': BILIBILI_UA,
+          Referer: `https://space.bilibili.com/${state.uid}/video`,
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const err = new Error(`Bilibili HTTP ${res.status}`);
+        err.statusCode = res.status;
+        throw err;
+      }
+      const text = await res.text();
+      if (!text.trim().startsWith('{')) {
+        const err = new Error('Bilibili returned non-JSON response');
+        err.statusCode = 412;
+        throw err;
+      }
+      const payload = JSON.parse(text);
+      if (payload.code !== 0 || !Array.isArray(payload.data?.archives)) {
+        const err = new Error(`Bilibili API code ${payload.code}`);
+        err.code = payload.code;
+        throw err;
+      }
+      const normalized = payload.data.archives
+        .map(normalizeBilibiliArchive)
+        .filter(Boolean);
+      if (normalized.length === 0) {
+        throw new Error('Bilibili archive list empty');
+      }
+      const nowMs = nowFn();
+      state.items = mergeWorksItems(normalized, state.items);
+      state.source = 'live';
+      state.syncedAt = new Date(nowMs).toISOString();
+      state.checkedAt = nowMs;
+      state.nextAllowedAt = nowMs + cacheTtlMs;
+      void persistToFirestore(state.items, nowMs);
+      return state;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function getSnapshot({ force = false, maxWaitMs = WORKS_FETCH_TIMEOUT_MS } = {}) {
+    ensureBundledFallback();
+    const now = nowFn();
+    const withinForceCooldown = now - state.checkedAt < forceCooldownMs;
+    const due = force ? !withinForceCooldown : now >= state.nextAllowedAt;
+
+    if (!due && state.items.length > 0 && (state.firestoreLoaded || !firestore || !firestore.db)) {
+      return state;
+    }
+
+    if (!inflight) {
+      inflight = (async () => {
+        await loadFromFirestoreOnce();
+        const checkNow = nowFn();
+        const shouldFetch = force
+          ? checkNow - state.checkedAt >= forceCooldownMs
+          : checkNow >= state.nextAllowedAt;
+        if (shouldFetch) {
+          try {
+            await fetchFromBilibili();
+          } catch (err) {
+            const failNow = nowFn();
+            state.checkedAt = failNow;
+            state.nextAllowedAt = failNow + errorBackoffMs;
+            console.warn('Bilibili works sync skipped:', err.message);
+          }
+        }
+        return state;
+      })().finally(() => {
+        inflight = null;
+      });
+    }
+
+    if (maxWaitMs > 0 && maxWaitMs < WORKS_FETCH_TIMEOUT_MS && state.items.length > 0) {
+      await Promise.race([
+        inflight,
+        new Promise((resolve) => setTimeout(resolve, maxWaitMs)),
+      ]);
+      return state;
+    }
+
+    await inflight;
+    return state;
+  }
+
+  return { getSnapshot };
+}
+
 function createGuestbookService({
   firestore = null,
   rateLimiter = createRateLimiter(),
@@ -845,9 +1206,14 @@ function createAppServer({
   firebaseConfig = loadFirebaseConfig(),
   firestore = undefined,
   upstreamNewsBase = DEFAULT_NEWS_UPSTREAM,
+  bilibiliUid = DEFAULT_BILIBILI_UID,
+  bilibiliApiBase = DEFAULT_BILIBILI_API_BASE,
   mediaCacheDir = DEFAULT_MEDIA_CACHE_DIR,
   fetchFn = global.fetch,
   newsCacheTtlMs = NEWS_CACHE_TTL_MS,
+  worksCacheTtlMs = WORKS_CACHE_TTL_MS,
+  worksErrorBackoffMs = WORKS_ERROR_BACKOFF_MS,
+  worksForceCooldownMs = WORKS_FORCE_COOLDOWN_MS,
   nowFn = () => Date.now(),
   rateLimiter = createRateLimiter(),
 } = {}) {
@@ -862,6 +1228,18 @@ function createAppServer({
     firestore: resolvedFirestore,
     fetchFn,
     cacheTtlMs: newsCacheTtlMs,
+    nowFn,
+  });
+
+  const worksService = createWorksService({
+    distDir: resolvedDist,
+    uid: bilibiliUid,
+    bilibiliApiBase,
+    firestore: resolvedFirestore,
+    fetchFn,
+    cacheTtlMs: worksCacheTtlMs,
+    errorBackoffMs: worksErrorBackoffMs,
+    forceCooldownMs: worksForceCooldownMs,
     nowFn,
   });
 
@@ -972,6 +1350,30 @@ function createAppServer({
         return;
       }
 
+      // Dynamic Bilibili works API
+      if ((req.method === 'GET' || req.method === 'HEAD') && decodedPathname === '/api/works') {
+        const force = urlObj.searchParams.get('fresh') === '1';
+        const snap = await worksService.getSnapshot({ force });
+        if (!snap.items || snap.items.length === 0) {
+          sendJson(req, res, 503, { error: '暂无可用的作品列表。' });
+          return;
+        }
+        sendJson(
+          req,
+          res,
+          200,
+          {
+            uid: snap.uid,
+            source: snap.source,
+            syncedAt: snap.syncedAt,
+            count: snap.items.length,
+            items: snap.items,
+          },
+          { 'Cache-Control': 'public, max-age=60, must-revalidate' }
+        );
+        return;
+      }
+
       // Dynamic daily news API & same-origin reader JSON/media
       if ((req.method === 'GET' || req.method === 'HEAD') && decodedPathname === '/api/news') {
         const force = urlObj.searchParams.get('fresh') === '1';
@@ -1041,6 +1443,18 @@ function createAppServer({
         const snap = await newsService.getSnapshot({ maxWaitMs: HOME_NEWS_COLD_TIMEOUT_MS });
         if (snap.preview) {
           htmlText = injectOracleScrollIntoHomeHtml(htmlText, snap.preview, '/');
+        }
+        sendBuffer(req, res, 200, Buffer.from(htmlText, 'utf8'), MIME_TYPES['.html'], decodedPathname);
+        return;
+      }
+
+      // Works page dynamic Bilibili submissions SSR injection
+      if (decodedPathname === '/作品/' || decodedPathname === '/作品/index.html') {
+        const worksPagePath = path.join(resolvedDist, '作品', 'index.html');
+        let htmlText = await fsp.readFile(worksPagePath, 'utf8');
+        const snap = await worksService.getSnapshot({ maxWaitMs: WORKS_PAGE_COLD_TIMEOUT_MS });
+        if (snap.items && snap.items.length > 0) {
+          htmlText = injectWorksGridIntoHtml(htmlText, snap.items);
         }
         sendBuffer(req, res, 200, Buffer.from(htmlText, 'utf8'), MIME_TYPES['.html'], decodedPathname);
         return;
@@ -1121,11 +1535,18 @@ module.exports = {
   createAppServer,
   createGuestbookService,
   createNewsService,
+  createWorksService,
   createRateLimiter,
   validateEdition,
   validatePreview,
   buildPreviewFromEdition,
   injectOracleScrollIntoHomeHtml,
+  formatBilibiliDuration,
+  formatBilibiliViews,
+  normalizeBilibiliCover,
+  normalizeBilibiliArchive,
+  mergeWorksItems,
+  injectWorksGridIntoHtml,
   validateGuestbookInput,
   isValidWebpForHash,
   getSecurityAndCacheHeaders,

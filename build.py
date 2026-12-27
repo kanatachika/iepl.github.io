@@ -924,6 +924,7 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         main_html=works_main,
         extra_scripts=f'<script src="{base}assets/js/{js_hrefs["works"]}" defer></script>',
     )
+    shutil.copy2(CONTENT / "pages" / "works.json", output_dir / "作品" / "works.json")
 
     # p/guestbook/ (native 24-hour guestbook backed by server + Firestore)
     gb_body = (CONTENT / "pages" / "guestbook.body.html").read_text(encoding="utf-8").replace(

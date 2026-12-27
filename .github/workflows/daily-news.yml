@@ -24,7 +24,17 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
           cache-dependency-path: tools/requirements-news.txt
-      - run: 'python3 -m pip install --only-binary=:all: -r tools/requirements-news.txt'
+      - name: Install news dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if python3 -m pip install --only-binary=:all: -r tools/requirements-news.txt; then
+              exit 0
+            fi
+            echo "::notice::pip install failed on attempt ${attempt}; retrying..."
+            sleep 3
+          done
+          exit 1
       - run: python3 -B -m unittest discover -s tools -p 'test_news*.py'
       - run: node --test tools/daily-news-reader.test.cjs
       - name: Collect decoupled edition and publish to news-data branch
@@ -55,11 +65,15 @@ jobs:
           prev_edition="$RUNNER_TEMP/prev-edition.json"
           if [[ -f "$stage/edition.json" ]]; then cp -- "$stage/edition.json" "$prev_edition"; fi
 
-          python3 -B tools/update_news.py \
+          if ! python3 -B tools/update_news.py \
             --allow-incomplete \
             --output "$stage/edition.json" \
             --preview-output "$stage/preview.json" \
-            --media-dir "$stage/media"
+            --media-dir "$stage/media"; then
+            echo '::warning::Daily news collector failed transiently; keeping existing snapshot'
+            git worktree remove --force "$work"
+            exit 0
+          fi
 
           if [[ ! -f "$stage/edition.json" ]]; then
             echo '::notice::No complete edition available yet; skipping publish'
@@ -89,22 +103,39 @@ jobs:
             exit 0
           fi
 
-          rm -rf "$work/media"
-          mkdir -p "$work/media"
-          cp -- "$stage/edition.json" "$work/edition.json"
-          cp -- "$stage/preview.json" "$work/preview.json"
-          cp -a -- "$stage/media/." "$work/media/"
+          pushed=false
+          for attempt in 1 2 3; do
+            if [[ "$attempt" -gt 1 ]] && git ls-remote --exit-code --heads origin news-data >/dev/null 2>&1; then
+              git fetch --depth=1 origin news-data:refs/remotes/origin/news-data
+              git -C "$work" reset --hard refs/remotes/origin/news-data
+            fi
+            rm -rf "$work/media"
+            mkdir -p "$work/media"
+            cp -- "$stage/edition.json" "$work/edition.json"
+            cp -- "$stage/preview.json" "$work/preview.json"
+            cp -a -- "$stage/media/." "$work/media/"
 
-          git -C "$work" add -A -- edition.json preview.json media/
-          if git -C "$work" diff --cached --quiet; then
-            echo 'No staged changes on news-data; skipping push'
-            git worktree remove --force "$work"
-            exit 0
+            git -C "$work" add -A -- edition.json preview.json media/
+            if git -C "$work" diff --cached --quiet; then
+              echo 'No staged changes on news-data; skipping push'
+              git worktree remove --force "$work"
+              exit 0
+            fi
+
+            git -C "$work" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update daily news edition'
+            if git -C "$work" push origin HEAD:refs/heads/news-data; then
+              pushed=true
+              break
+            fi
+            echo "::notice::Push to news-data conflicted on attempt ${attempt}; retrying..."
+            sleep 2
+          done
+
+          git worktree remove --force "$work"
+          if [[ "$pushed" != true ]]; then
+            echo '::error::Failed to push news-data after 3 attempts'
+            exit 1
           fi
 
-          git -C "$work" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m 'Update daily news edition'
-          git -C "$work" push origin HEAD:refs/heads/news-data
-          git worktree remove --force "$work"
-
-          gh workflow run deploy-pages.yml --ref main
+          gh workflow run deploy-pages.yml --ref main || echo '::warning::Failed to dispatch deploy-pages.yml after news-data push'
