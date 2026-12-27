@@ -6,7 +6,6 @@ name: Update daily news
     - cron: '0 0,2,4,6,8,10,12,14 * * *'
 permissions:
   contents: write
-  actions: write
 concurrency:
   group: daily-news-edition
   cancel-in-progress: false
@@ -137,5 +136,3 @@ jobs:
             echo '::error::Failed to push news-data after 3 attempts'
             exit 1
           fi
-
-          gh workflow run deploy-pages.yml --ref main || echo '::warning::Failed to dispatch deploy-pages.yml after news-data push'

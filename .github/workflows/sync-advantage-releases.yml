@@ -16,7 +16,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B tools/sync_advantage_releases.py --repo "$GITHUB_REPOSITORY" --manifest p/advantage/files.json --output "$RUNNER_TEMP/releases-cache.json"
-      - name: Commit snapshot and dispatch Pages deploy
+      - name: Commit snapshot to main
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -50,7 +49,6 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -m 'Sync advantage zip releases' -- "$out"
             if git push origin HEAD:refs/heads/main; then
-              gh workflow run deploy-pages.yml --ref main || echo '::warning::Failed to dispatch deploy-pages.yml after snapshot push'
               exit 0
             fi
             echo "::notice::Push rejected on attempt ${attempt}; rebasing onto latest main and retrying..."
