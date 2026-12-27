@@ -22,23 +22,37 @@
                     <li><span>24h</span><small>到期</small></li>
                 </ol>
 
-                <div id="guestbook-app" class="guestbook-app" data-server-url="https://tachika-guestbook-server.vercel.app" data-turnstile-key="" data-path="/p/guestbook/">
-                    <div id="guestbook-unconfigured" class="guestbook-unconfigured">
-                        <p id="guestbook-service-status" class="guestbook-status" role="status" aria-live="polite"><strong>留言服务尚未配置。</strong> 当前只能预览纸面，不能提交；配置服务端地址后才会载入留言客户端。</p>
-                        <form class="guestbook-form" aria-describedby="guestbook-service-status">
-                            <label for="guestbook-nick">昵称（可选）</label>
-                            <input id="guestbook-nick" name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="无名来客" disabled>
+                <div id="guestbook-app" class="guestbook-app" data-api-url="/api/guestbook" data-fallback-api-url="https://kanatachika.cloud.run/api/guestbook" data-path="/p/guestbook/">
+                    <form id="guestbook-form" class="guestbook-form" novalidate>
+                        <label for="guestbook-nick">昵称（可选）</label>
+                        <input id="guestbook-nick" name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="无名来客">
+                        <div class="guestbook-hp" aria-hidden="true">
+                            <label for="guestbook-website">留空</label>
+                            <input id="guestbook-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                        </div>
+                        <div class="guestbook-field-head">
                             <label for="guestbook-message">留言</label>
-                            <textarea id="guestbook-message" name="comment" maxlength="500" required placeholder="一张不必永久保存的纸条……" aria-describedby="guestbook-service-status" disabled></textarea>
-                            <button id="guestbook-submit" class="guestbook-submit" type="submit" disabled>寄出纸片</button>
-                        </form>
+                            <span id="guestbook-counter" class="guestbook-counter" aria-live="off">0 / 500</span>
+                        </div>
+                        <textarea id="guestbook-message" name="message" maxlength="500" required placeholder="一张不必永久保存的纸条……"></textarea>
+                        <div class="guestbook-form-actions">
+                            <button id="guestbook-submit" class="guestbook-submit" type="submit">寄出纸片</button>
+                            <span id="guestbook-submit-status" class="guestbook-inline-status" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+
+                    <div class="guestbook-tray-head">
+                        <span id="guestbook-count" class="guestbook-tray-count">正在核对今日信匣…</span>
+                        <button id="guestbook-refresh" class="guestbook-refresh ren-crest" type="button"><span class="ren-label">刷新信匣</span></button>
                     </div>
-                    <p id="guestbook-loading" class="guestbook-status" role="status" aria-live="polite" hidden>正在铺开信纸…</p>
+
+                    <p id="guestbook-loading" class="guestbook-status" role="status" aria-live="polite">正在铺开信纸…</p>
                     <div id="guestbook-error" class="guestbook-error" role="alert" hidden>
-                        <p>纸片没有寄达。留言客户端未能载入，请检查网络或服务端配置后重试。</p>
-                        <button id="guestbook-retry" class="guestbook-retry" type="button">重新载入</button>
+                        <p id="guestbook-error-text">纸片未能载入，请检查网络连接后重试。</p>
+                        <button id="guestbook-retry" class="guestbook-retry ren-crest" type="button"><span class="ren-label">重新载入</span></button>
                     </div>
-                    <div id="waline" class="guestbook-waline"></div>
+                    <p id="guestbook-empty" class="guestbook-empty" hidden>此刻信纸尚空，写下第一张二十四小时的纸片吧。</p>
+                    <ol id="guestbook-list" class="guestbook-list" aria-live="polite" hidden></ol>
                 </div>
                 <noscript><p class="guestbook-status">需要启用 JavaScript 才能读取或寄出纸片。当前页面没有替你提交任何内容。</p></noscript>
             </section>
@@ -48,4 +62,3 @@
                 <p>没有留言时，这里会保留一张空白信纸。旧纸片到期后由服务端停止公开，不依赖访客浏览器里的倒计时。</p>
                 <p>无需注册或登录；昵称可留空。请把网址、邮箱等联系方式留在纸外，也不要提交隐私或敏感信息。</p>
             </section>
-        

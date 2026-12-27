@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection guestbook_notes (ID: auto-generated) ->
+//     nick: string (required, size <= 40),
+//     message: string (required, 1 <= size <= 500),
+//     path: string (required, size <= 120),
+//     createdAt: timestamp (required, server-assigned, immutable),
+//     expiresAt: timestamp (required, server-assigned createdAt + 24h, immutable).
+//   Collection news_cache (ID: 'latest') ->
+//     date: string (required, YYYY-MM-DD),
+//     updated: string (required, ISO-8601),
+//     editionJson: string (required, size <= 65536),
+//     previewJson: string (required, size <= 8192),
+//     syncedAt: timestamp (required, server-assigned).
+//
+// Access Matrix:
+//   Both collections are strictly server-owned and accessed exclusively by server.js
+//   via the Firebase Admin SDK (which enforces 24-hour expiration filtering, server
+//   timestamps, input bounds, and rate limiting). No browser client uses the
+//   Firebase Client SDK for Firestore.
+//   - guestbook_notes/{noteId}: get/list/create/update/delete -> server only (client denied)
+//   - news_cache/{docId}: get/list/create/update/delete -> server only (client denied)
+//   - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /guestbook_notes/{noteId} {
+      allow read, write: if false;
+    }
+
+    match /news_cache/{docId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -925,10 +925,10 @@ def build_site(base_path: str, output_dir: Path, news_dir: Path, site_origin: st
         extra_scripts=f'<script src="{base}assets/js/{js_hrefs["works"]}" defer></script>',
     )
 
-    # p/guestbook/ (Waline preserved, ZERO PhotoSwipe/Lato/node-vibrant)
+    # p/guestbook/ (native 24-hour guestbook backed by server + Firestore)
     gb_body = (CONTENT / "pages" / "guestbook.body.html").read_text(encoding="utf-8").replace(
-        'class="guestbook-submit" type="submit" disabled>寄出纸片</button>',
-        f'class="guestbook-submit ren-crown" type="submit" disabled><span class="ren-label">寄出纸片</span>{CROWN_ORNAMENTS}</button>',
+        'class="guestbook-submit" type="submit">寄出纸片</button>',
+        f'class="guestbook-submit ren-crown" type="submit"><span class="ren-label">寄出纸片</span>{CROWN_ORNAMENTS}</button>',
     )
     gb_main = (
         f'  <article class="main-article guestbook-article">\n'

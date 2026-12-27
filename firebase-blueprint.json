@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "GuestbookNote": {
+      "title": "Guestbook Note",
+      "description": "Public guestbook paper slip that expires 24 hours after server creation.",
+      "type": "object",
+      "properties": {
+        "nick": {
+          "type": "string",
+          "description": "Optional visitor display name, normalized by server (defaults to 无名来客).",
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "description": "Visitor message text.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "path": {
+          "type": "string",
+          "description": "Guestbook page path.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore Timestamp when the note was published."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore Timestamp exactly 24 hours after createdAt."
+        }
+      },
+      "required": ["nick", "message", "path", "createdAt", "expiresAt"]
+    },
+    "NewsCacheEdition": {
+      "title": "News Cache Edition",
+      "description": "Latest validated daily news edition and homepage preview synced by the server.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Beijing calendar date (YYYY-MM-DD).",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 timestamp when the edition was generated."
+        },
+        "editionJson": {
+          "type": "string",
+          "description": "Serialized validated edition.json payload.",
+          "maxLength": 65536
+        },
+        "previewJson": {
+          "type": "string",
+          "description": "Serialized validated preview.json payload.",
+          "maxLength": 8192
+        },
+        "syncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore Timestamp when this cache entry was stored."
+        }
+      },
+      "required": ["date", "updated", "editionJson", "previewJson", "syncedAt"]
+    }
+  },
+  "firestore": {
+    "/guestbook_notes/{noteId}": {
+      "schema": "GuestbookNote",
+      "description": "24-hour expiring public guestbook notes accessed exclusively by the server via Firebase Admin SDK."
+    },
+    "/news_cache/{docId}": {
+      "schema": "NewsCacheEdition",
+      "description": "Cached daily news snapshots accessed exclusively by the server via Firebase Admin SDK."
+    }
+  }
+}
