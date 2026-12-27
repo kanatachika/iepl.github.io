@@ -486,9 +486,15 @@ test('server dynamically syncs Bilibili works, renders /作品/ SSR, caches to F
         assert.equal(stored.exists, true);
         assert.equal(stored.data().total, 2);
 
-        // 3. After TTL expires and Bilibili returns 412 HTML, keep cached works and back off
+        // 2b. Within 7-day TTL (e.g. 6 days later), do NOT hit Bilibili again
+        nowMs += 6 * 24 * 60 * 60 * 1000;
+        const stillCached = await (await fetch(`${baseUrl}/api/works`)).json();
+        assert.equal(stillCached.count, 2);
+        assert.equal(biliCalls, 1);
+
+        // 3. After 7-day TTL expires and Bilibili returns 412 HTML, keep cached works and back off
         biliMode = 'waf412';
-        nowMs += 31 * 60 * 1000;
+        nowMs += 24 * 60 * 60 * 1000 + 1000;
         const after412 = await (await fetch(`${baseUrl}/api/works`)).json();
         assert.equal(after412.count, 2);
         assert.equal(biliCalls, 2);
@@ -497,6 +503,69 @@ test('server dynamically syncs Bilibili works, renders /作品/ SSR, caches to F
         nowMs += 2 * 60 * 1000;
         await fetch(`${baseUrl}/api/works`);
         assert.equal(biliCalls, 2);
+      }
+    );
+
+    // 4. Simulate a Cloud Run cold start 2 days after the last Firestore sync:
+    //    must hydrate from Firestore without hitting Bilibili, then refresh syncedAt once 7 days elapse.
+    const coldNowStart = Date.parse('2026-12-29T05:00:00Z'); // 2 days after initial sync
+    let coldNow = coldNowStart;
+    let coldBiliCalls = 0;
+    const coldFetch = async (url) => {
+      if (url.includes('/x/series/recArchivesByKeywords')) {
+        coldBiliCalls += 1;
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              code: 0,
+              data: {
+                archives: [
+                  {
+                    bvid: 'BV1FreshUpload1',
+                    title: '刚发的新视频',
+                    pic: 'http://i2.hdslb.com/bfs/archive/fresh.jpg',
+                    duration: 125,
+                    pubdate: Math.floor(Date.parse('2026-12-27T05:00:00Z') / 1000) - 60,
+                    stat: { view: 88 },
+                  },
+                ],
+              },
+            }),
+        };
+      }
+      return { ok: false, status: 404, text: async () => '' };
+    };
+
+    await withServer(
+      {
+        distDir: tmpDist,
+        firebaseConfig: { projectId: 'demo', firestoreDatabaseId: 'tachika-site-db' },
+        firestore: fakeFs,
+        fetchFn: coldFetch,
+        nowFn: () => coldNow,
+      },
+      async (baseUrl) => {
+        const res = await fetch(`${baseUrl}/api/works`);
+        assert.equal(res.status, 200);
+        const body = await res.json();
+        assert.equal(body.source, 'firestore');
+        assert.equal(body.count, 2);
+        assert.equal(body.syncedAt, '2026-12-27T05:00:00.000Z');
+        assert.equal(body.nextSyncAt, '2027-01-03T05:00:00.000Z');
+        assert.equal(coldBiliCalls, 0);
+
+        // Advance past 7 days from initial sync: even with identical items, refreshes Firestore syncedAt
+        coldNow = Date.parse('2027-01-03T05:00:01Z');
+        const refreshed = await (await fetch(`${baseUrl}/api/works`)).json();
+        assert.equal(refreshed.source, 'live');
+        assert.equal(coldBiliCalls, 1);
+        assert.equal(refreshed.syncedAt, '2027-01-03T05:00:01.000Z');
+        assert.equal(refreshed.nextSyncAt, '2027-01-10T05:00:01.000Z');
+
+        const updatedDoc = await fakeFs.db.collection('works_cache').doc('latest').get();
+        assert.equal(updatedDoc.data().syncedAt.toMillis(), Date.parse('2027-01-03T05:00:01Z'));
       }
     );
   } finally {

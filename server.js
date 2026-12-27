@@ -43,7 +43,7 @@ const DEFAULT_BILIBILI_API_BASE =
   process.env.BILIBILI_API_BASE || 'https://api.bilibili.com';
 const WORKS_CACHE_COLLECTION = 'works_cache';
 const WORKS_CACHE_DOC_ID = 'latest';
-const WORKS_CACHE_TTL_MS = 30 * 60 * 1000;
+const WORKS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const WORKS_ERROR_BACKOFF_MS = 10 * 60 * 1000;
 const WORKS_FORCE_COOLDOWN_MS = 60 * 1000;
 const WORKS_FETCH_TIMEOUT_MS = 6000;
@@ -880,6 +880,7 @@ function createWorksService({
     nextAllowedAt: 0,
     firestoreLoaded: false,
     persistedJson: '',
+    persistedSyncedMs: 0,
   };
   let inflight = null;
 
@@ -926,7 +927,14 @@ function createWorksService({
         state.items = mergeWorksItems(parsedItems, state.items);
         state.persistedJson = JSON.stringify(state.items);
         const syncedMs = timestampToMs(data.syncedAt);
-        state.syncedAt = syncedMs > 0 ? new Date(syncedMs).toISOString() : null;
+        if (syncedMs > 0) {
+          state.syncedAt = new Date(syncedMs).toISOString();
+          state.persistedSyncedMs = syncedMs;
+          state.checkedAt = Math.max(state.checkedAt, syncedMs);
+          state.nextAllowedAt = Math.max(state.nextAllowedAt, syncedMs + cacheTtlMs);
+        } else {
+          state.syncedAt = null;
+        }
         state.source = 'firestore';
       }
     } catch (err) {
@@ -937,7 +945,10 @@ function createWorksService({
   async function persistToFirestore(items, syncedMs) {
     if (!firestore || !firestore.db || !Array.isArray(items) || items.length === 0) return;
     const serialized = JSON.stringify(items);
-    if (serialized.length > 200000 || serialized === state.persistedJson) return;
+    const unchanged = serialized === state.persistedJson;
+    const syncStampFresh =
+      state.persistedSyncedMs > 0 && syncedMs - state.persistedSyncedMs < cacheTtlMs;
+    if (serialized.length > 200000 || (unchanged && syncStampFresh)) return;
     try {
       await firestore.db
         .collection(WORKS_CACHE_COLLECTION)
@@ -949,6 +960,7 @@ function createWorksService({
           syncedAt: createTimestampFromMs(firestore.Timestamp, syncedMs),
         });
       state.persistedJson = serialized;
+      state.persistedSyncedMs = syncedMs;
     } catch (err) {
       console.error('Failed to persist works cache to Firestore:', err.message);
     }
@@ -998,7 +1010,7 @@ function createWorksService({
       state.syncedAt = new Date(nowMs).toISOString();
       state.checkedAt = nowMs;
       state.nextAllowedAt = nowMs + cacheTtlMs;
-      void persistToFirestore(state.items, nowMs);
+      await persistToFirestore(state.items, nowMs);
       return state;
     } finally {
       clearTimeout(timer);
@@ -1366,6 +1378,7 @@ function createAppServer({
             uid: snap.uid,
             source: snap.source,
             syncedAt: snap.syncedAt,
+            nextSyncAt: snap.nextAllowedAt > 0 ? new Date(snap.nextAllowedAt).toISOString() : null,
             count: snap.items.length,
             items: snap.items,
           },
