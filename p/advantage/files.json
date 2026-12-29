@@ -4,6 +4,28 @@
   "maxSizeHint": "2 GB",
   "items": [
     {
+      "id": "gh-962240620",
+      "title": "优势在我 Win64 EasyTier 联机整合包",
+      "filename": "YouShiZaiWo_Win64_EasyTier_20261229.zip",
+      "url": "https://github.com/kanatachika/iepl.github.io/releases/download/advantage-20261229/YouShiZaiWo_Win64_EasyTier_20261229.zip",
+      "releaseUrl": "https://github.com/kanatachika/iepl.github.io/releases/tag/advantage-20261229",
+      "version": "2026.12.29",
+      "sizeBytes": 845329581,
+      "updatedAt": "2026-12-29T02:24:52Z",
+      "sha256": "7bf2199654c2c5559a9a270083d350e166079572fbd06e0f3f1281e895fc98ba",
+      "description": "默瑟街口更新了建筑、斜阳和湿路反光。索道菜单支持左轮跟瞄和开枪选牌，选人和争阀提示也已更新。双气搭建新增两点造柱和滚轮调弧果冻管。\n联机协议 11，与 12 月 25 日版不兼容，请双方一起更新。完整解压后运行「优势在我.exe」。",
+      "tags": [
+        "未完成",
+        "Win64",
+        "EasyTier",
+        "联机整合包"
+      ],
+      "pinned": true,
+      "progress": 33,
+      "progressLabel": "开发进度",
+      "source": "GitHub Releases"
+    },
+    {
       "id": "gh-940078294",
       "title": "优势在我 Win64 EasyTier 联机整合包",
       "filename": "YouShiZaiWo_Win64_EasyTier_20261225.zip",
@@ -19,9 +41,7 @@
         "EasyTier",
         "联机整合包"
       ],
-      "pinned": true,
-      "progress": 29,
-      "progressLabel": "已完成进度",
+      "pinned": false,
       "source": "GitHub Releases"
     }
   ]
